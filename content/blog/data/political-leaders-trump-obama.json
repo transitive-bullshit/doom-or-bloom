@@ -1,0 +1,71 @@
+{
+  "kind": "quotes",
+  "title": "Donald Trump and Barack Obama, in their own words",
+  "asOf": "2026-12-07",
+  "provenance": "public-statements",
+  "people": [
+    {
+      "key": "trump",
+      "name": "Donald Trump",
+      "avatar": "/personas/trump.jpg"
+    },
+    {
+      "key": "obama",
+      "name": "Barack Obama",
+      "avatar": "/personas/obama.jpg"
+    }
+  ],
+  "rows": [
+    {
+      "label": "On what AI could do",
+      "quotes": {
+        "trump": {
+          "quote": "AI, and Data Centers, will be the Greatest Economic Development Engine in History — Bigger than Oil, Gold, Diamonds, or even the Internet.",
+          "venue": "Post on Truth Social",
+          "date": "2026-09-14",
+          "href": "https://www.presidency.ucsb.edu/documents/truth-social-posts-september-14-2026"
+        },
+        "obama": {
+          "quote": "It has enormous potential to jumpstart discovery and innovation at speeds and at levels that we have not seen before, and that could improve everybody’s lives enormously.",
+          "venue": "Jefferson Educational Society conversation, Erie",
+          "date": "2025-09-16",
+          "href": "https://barackobama.medium.com/my-conversation-at-the-jefferson-educational-society-b3e82a2c0048"
+        }
+      }
+    },
+    {
+      "label": "On fears that AI takes over",
+      "quotes": {
+        "trump": {
+          "quote": "The claim that “AI is going to take over the World” is a Hoax",
+          "venue": "Post on Truth Social",
+          "date": "2026-09-14",
+          "href": "https://www.presidency.ucsb.edu/documents/truth-social-posts-september-14-2026"
+        },
+        "obama": {
+          "quote": "I’m not an AI accelerationist who believes it will lead to some techno-utopia, and I’m not a doomer who thinks it will inevitably lead to humanity’s destruction.",
+          "venue": "Post on X",
+          "date": "2026-09-14",
+          "href": "https://x.com/BarackObama/status/2099642023922036982"
+        }
+      }
+    },
+    {
+      "label": "On who sets the rules",
+      "quotes": {
+        "trump": {
+          "quote": "We MUST have one Federal Standard instead of a patchwork of 50 State Regulatory Regimes. If we don’t, then China will easily catch us in the AI race.",
+          "venue": "Post on Truth Social",
+          "date": "2025-11-18",
+          "href": "https://www.presidency.ucsb.edu/documents/truth-social-posts-november-18-2025"
+        },
+        "obama": {
+          "quote": "At the end of the day, voluntary standards made by a handful of tech companies won’t be enough.",
+          "venue": "Post on X",
+          "date": "2026-09-14",
+          "href": "https://x.com/BarackObama/status/2099642032557879423"
+        }
+      }
+    }
+  ]
+}

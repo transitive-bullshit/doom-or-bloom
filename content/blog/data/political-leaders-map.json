@@ -1,0 +1,71 @@
+{
+  "kind": "map",
+  "title": "Five political figures on one map, by their simulated worldviews",
+  "asOf": "2026-12-07",
+  "provenance": "simulated-users",
+  "hint": "Pick a pair to highlight it",
+  "points": [
+    {
+      "key": "sanders",
+      "outlook": 0.169,
+      "transformation": 0.851,
+      "label": "Sanders",
+      "name": "Bernie Sanders",
+      "avatar": "/personas/sanders.jpg"
+    },
+    {
+      "key": "warren",
+      "outlook": 0.319,
+      "transformation": 0.611,
+      "label": "Warren",
+      "name": "Elizabeth Warren",
+      "avatar": "/personas/warren.jpg"
+    },
+    {
+      "key": "obama",
+      "outlook": 0.596,
+      "transformation": 0.665,
+      "label": "Obama",
+      "name": "Barack Obama",
+      "avatar": "/personas/obama.jpg"
+    },
+    {
+      "key": "sacks",
+      "outlook": 0.911,
+      "transformation": 0.599,
+      "label": "Sacks",
+      "name": "David Sacks",
+      "side": "left",
+      "avatar": "/personas/sacks.jpg"
+    },
+    {
+      "key": "trump",
+      "outlook": 0.977,
+      "transformation": 0.685,
+      "label": "Trump",
+      "name": "Donald Trump",
+      "side": "left",
+      "avatar": "/personas/trump.jpg"
+    }
+  ],
+  "pairs": [
+    {
+      "key": "trump-obama",
+      "label": "Trump vs Obama",
+      "points": ["trump", "obama"],
+      "note": "Both expect AI to change a great deal; Trump is very hopeful and expects little harm, Obama mixed, expecting large benefits alongside severe or widespread harm"
+    },
+    {
+      "key": "sanders-sacks",
+      "label": "Sanders vs Sacks",
+      "points": ["sanders", "sacks"],
+      "note": "The two sides of the pause debate; Sanders is worried and wants advanced AI paused, Sacks very hopeful and wants it to continue under safeguards"
+    },
+    {
+      "key": "sanders-trump",
+      "label": "Sanders vs Trump",
+      "points": ["sanders", "trump"],
+      "note": "The far ends of the five; both expect AI to change a great deal, but Sanders is worried and Trump very hopeful"
+    }
+  ]
+}

@@ -8858,5 +8858,15 @@
     "imageKind": "social",
     "imageSource": "https://i.ytimg.com/vi/cP5tQGWagKc/hqdefault.jpg",
     "icon": "/resource-previews/74af395e192d-icon.webp"
+  },
+  "https://www.presidency.ucsb.edu/documents/truth-social-posts-september-14-2026": {
+    "source": "https://www.presidency.ucsb.edu/documents/truth-social-posts-september-14-2026",
+    "fetchedAt": "2026-12-07T03:15:20.318Z",
+    "icon": "/resource-previews/9a851c4298ad-icon.webp"
+  },
+  "https://barackobama.medium.com/my-conversation-at-colgate-university-6d4e21b312d3": {
+    "source": "https://barackobama.medium.com/my-conversation-at-colgate-university-6d4e21b312d3",
+    "fetchedAt": "2026-12-07T03:15:20.858Z",
+    "icon": "/resource-previews/c25de4e512d7-icon.webp"
   }
 }
