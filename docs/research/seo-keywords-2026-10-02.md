@@ -14,6 +14,7 @@ Research date: 2 October 2026. Scope: which queries doom-or-bloom.com should tar
 - **Not now:** a separate `/ai-risk` hub. Internal links from `/p-doom`, `/users` and profiles come first.
 - **Follow-up post:** comparing political leaders (Trump, Obama, Sanders and others) for a non-technical audience.
 - **October 6, 2026:** renamed the duplicate "What is P(doom)?" post to "Why P(doom) estimates vary so much" at `/blog/why-p-doom-estimates-vary`, with permanent redirects from `/blog/what-is-p-doom` in every locale, and shortened the `/p-doom` title to "What is P(doom)? Hinton, Musk, LeCun and more" (598px with the brand, down from 737px). The suggested "P(doom) explained: why estimates run from 0% to 99%" was dropped because the post's own data tops out at >90%.
+- **December 14, 2026:** retitled the post "What P(doom) means and why estimates vary" (564px with the brand). Over the 28 days to December 11, Search Console showed it for "p doom meaning" (17 impressions, position 5.4), "p(doom) meaning" (16, 3.9), "probability of doom", "doom number" and "what does p doom stand for", with no clicks; the post had 467 impressions at a 0.9% click rate, while `/p-doom` sat at position 54 for "p doom meaning". The hub keeps "What is P(doom)?".
 
 ## Summary
 
