@@ -49,14 +49,14 @@ export function startServer(port = 0) {
     }
   })
 
-  return new Promise((resolve) =>
+  return new Promise((resolve) => {
     server.listen(port, '127.0.0.1', () =>
       resolve({
         url: `http://127.0.0.1:${server.address().port}/`,
         close: () => server.close()
       })
     )
-  )
+  })
 }
 
 export const chromeArgs = [

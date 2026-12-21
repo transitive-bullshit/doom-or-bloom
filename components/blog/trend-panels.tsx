@@ -145,8 +145,18 @@ function Panel({
   }
 
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault()
+      setIndex(event.key === 'Home' ? 0 : dates.length - 1)
+      return
+    }
+
     const step =
-      event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+      event.key === 'ArrowRight' || event.key === 'ArrowUp'
+        ? 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowDown'
+          ? -1
+          : 0
 
     if (!step) return
     event.preventDefault()
@@ -196,9 +206,13 @@ function Panel({
         </ul>
       )}
       <div
-        role='group'
+        role='slider'
         tabIndex={0}
         aria-label={panel.title}
+        aria-valuemin={0}
+        aria-valuemax={dates.length - 1}
+        aria-valuenow={index ?? dates.length - 1}
+        aria-valuetext={monthYear(shown, tag)}
         onKeyDown={onKey}
         onFocus={() => setIndex((current) => current ?? dates.length - 1)}
         onBlur={() => setIndex(null)}

@@ -112,19 +112,20 @@ const serverPreferences = () => null
 
 function parsePreferences(raw: string | null): DirectoryPreferences {
   try {
-    const saved = JSON.parse(raw ?? 'null')
+    const saved: unknown = JSON.parse(raw ?? 'null')
 
-    if (
-      saved &&
-      typeof saved.sort === 'string' &&
-      (directorySorts as readonly string[]).includes(saved.sort)
-    ) {
+    if (saved && typeof saved === 'object' && 'sort' in saved) {
+      const sort = directorySorts.find((candidate) => candidate === saved.sort)
+      if (!sort) return defaultDirectoryPreferences
+
+      const direction = 'direction' in saved ? saved.direction : undefined
+
       return {
-        sort: saved.sort as DirectorySort,
+        sort,
         direction:
-          saved.direction === 'asc' || saved.direction === 'desc'
-            ? saved.direction
-            : saved.sort === 'followers'
+          direction === 'asc' || direction === 'desc'
+            ? direction
+            : sort === 'followers'
               ? 'desc'
               : 'asc'
       }

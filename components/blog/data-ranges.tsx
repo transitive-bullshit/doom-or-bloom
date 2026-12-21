@@ -47,7 +47,7 @@ export function DataRanges({
                   </span>
                 )}
               </th>
-              <td className='py-3 align-top'>
+              <td aria-label={row.token} className='py-3 align-top'>
                 <div className='flex items-center gap-3'>
                   <div
                     aria-hidden

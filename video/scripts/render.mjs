@@ -17,7 +17,7 @@ const opt = {
 const argv = process.argv.slice(2)
 
 for (let i = 0; i < argv.length; i += 2)
-  opt[argv[i].replace(/^--/, '')] = isNaN(Number(argv[i + 1]))
+  opt[argv[i].replace(/^--/, '')] = Number.isNaN(Number(argv[i + 1]))
     ? argv[i + 1]
     : Number(argv[i + 1])
 
@@ -36,7 +36,7 @@ await mkdir('out/segments', { recursive: true })
 const probe = await chromium.launch({ headless: true, args: chromeArgs })
 const pp = await probe.newPage()
 await pp.goto(url)
-const total = await pp.evaluate(() => window.FRAMES)
+const total = await pp.evaluate(() => globalThis.window.FRAMES)
 await probe.close()
 const from = opt.from
 const to = opt.to ?? total
@@ -92,9 +92,9 @@ await Promise.all(
       { stdio: ['pipe', 'inherit', 'inherit'] }
     )
 
-    const ffDone = new Promise((res, rej) =>
+    const ffDone = new Promise((res, rej) => {
       ff.on('exit', (c) => (c === 0 ? res() : rej(new Error('ffmpeg failed'))))
-    )
+    })
 
     const browser = await chromium.launch({ headless: true, args: chromeArgs })
 
@@ -107,11 +107,11 @@ await Promise.all(
     // Generous timeouts: seven GPU workers start at once.
     page.setDefaultTimeout(180_000)
     await page.goto(url)
-    await page.evaluate(() => window.__ready)
+    await page.evaluate(() => globalThis.window.__ready)
 
     for (let f = a; f < b; f++) {
       await page.evaluate(
-        ([f, s]) => window.renderFrame(f, s),
+        ([f, s]) => globalThis.window.renderFrame(f, s),
         [f, opt.samples]
       )
 
@@ -121,7 +121,9 @@ await Promise.all(
       })
 
       if (!ff.stdin.write(buf))
-        await new Promise((r) => ff.stdin.once('drain', r))
+        await new Promise((r) => {
+          ff.stdin.once('drain', r)
+        })
 
       done++
       if (done % 10 === 0) log()
