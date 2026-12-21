@@ -1,13 +1,33 @@
 import { test as base, expect, type Page } from '@playwright/test'
+import { z } from 'zod'
+import {
+  assessmentSchema,
+  type Assessment,
+  type AssessmentRequest,
+  type AssessmentResponse
+} from '../../lib/assessment/schema'
+import { submitSchema } from '../../lib/assessments/contracts'
+
+const idSchema = z.object({ id: z.string() })
+const sessionSchema = z.object({ user: idSchema }).nullish()
+
+const savedSchema = z.object({
+  assessment: assessmentSchema,
+  unsaved: z.boolean().optional()
+})
+
+function ownerId(session: unknown) {
+  return z.object({ user: idSchema }).parse(session).user.id
+}
 
 export { expect }
 export const test = base.extend({
-  page: async ({ page, baseURL }, use) => {
-    await use(page)
+  page: async ({ page, baseURL }, providePage) => {
+    await providePage(page)
     // Remove only records owned by this test's browser session.
     const response = await page.request.get(`${baseURL}/api/assessments`)
     if (!response.ok()) return
-    const items = (await response.json()) as { id: string }[]
+    const items = z.array(idSchema).parse(await response.json())
 
     for (const item of items)
       await page.request.delete(`${baseURL}/api/assessments/${item.id}`, {
@@ -43,16 +63,14 @@ export async function startAssessment(page: Page) {
 /** UI fixture seam: authorization reads and writes still use saved DB state. */
 export async function mockEvaluation(
   page: Page,
-  evaluate: (
-    input: import('../../lib/assessment/schema').AssessmentRequest
-  ) => Promise<import('../../lib/assessment/schema').AssessmentResponse>
+  evaluate: (input: AssessmentRequest) => Promise<AssessmentResponse>
 ) {
   await page.route(/\/api\/assessments\/[a-f0-9-]+$/, async (route) => {
     if (route.request().method() !== 'POST') return route.continue()
-    const submission = route.request().postDataJSON()
+    const submission = submitSchema.parse(route.request().postDataJSON())
     const read = await page.request.get(route.request().url())
     expect(read.ok()).toBe(true)
-    const saved = await read.json()
+    const saved = savedSchema.parse(await read.json())
 
     const response = await evaluate({
       assessment: saved.assessment,
@@ -61,13 +79,13 @@ export async function mockEvaluation(
       debug: submission.debug
     })
 
-    const session = await (
-      await page.request.get('/api/auth/get-session')
-    ).json()
+    const userId = ownerId(
+      await (await page.request.get('/api/auth/get-session')).json()
+    )
 
     const { execFileSync } = await import('node:child_process')
 
-    const json = JSON.parse(
+    const json: unknown = JSON.parse(
       execFileSync(
         process.execPath,
         [
@@ -80,7 +98,7 @@ export async function mockEvaluation(
           input: JSON.stringify({
             submission,
             response,
-            ownerId: session.user.id,
+            ownerId: userId,
             draft: saved.unsaved ? saved.assessment : undefined
           }),
           encoding: 'utf8'
@@ -92,13 +110,13 @@ export async function mockEvaluation(
   })
 }
 
-export async function seedAssessment(
-  page: Page,
-  assessment: import('../../lib/assessment/schema').Assessment
-) {
+export async function seedAssessment(page: Page, assessment: Assessment) {
   await page.goto('/assessment')
   const origin = new URL(page.url()).origin
-  let session = await (await page.request.get('/api/auth/get-session')).json()
+
+  let session = sessionSchema.parse(
+    await (await page.request.get('/api/auth/get-session')).json()
+  )
 
   if (!session?.user) {
     const response = await page.request.post('/api/auth/sign-in/anonymous', {
@@ -107,26 +125,30 @@ export async function seedAssessment(
     })
 
     expect(response.ok()).toBe(true)
-    session = await response.json()
+    session = sessionSchema.parse(await response.json())
   }
 
   const { execFileSync } = await import('node:child_process')
 
-  const { id } = JSON.parse(
-    execFileSync(
-      process.execPath,
-      [
-        '--conditions=react-server',
-        '--import',
-        'tsx',
-        'tests/browser/seed-assessment.ts'
-      ],
-      {
-        input: JSON.stringify({ ownerId: session.user.id, assessment }),
-        encoding: 'utf8'
-      }
+  const userId = ownerId(session)
+
+  const { id } = idSchema.parse(
+    JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          '--conditions=react-server',
+          '--import',
+          'tsx',
+          'tests/browser/seed-assessment.ts'
+        ],
+        {
+          input: JSON.stringify({ ownerId: userId, assessment }),
+          encoding: 'utf8'
+        }
+      )
     )
-  ) as { id: string }
+  )
 
   if (assessment.draft)
     await page.evaluate(
@@ -148,6 +170,5 @@ export async function savedAssessment(page: Page) {
   const response = await page.request.get(`/api/assessments/${id}`)
   expect(response.ok()).toBe(true)
 
-  return (await response.json())
-    .assessment as import('../../lib/assessment/schema').Assessment
+  return savedSchema.parse(await response.json()).assessment
 }
