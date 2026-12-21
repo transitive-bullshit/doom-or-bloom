@@ -140,7 +140,7 @@ function selfPlacementRequest(persona: Persona): OpenAIRequest {
       history: [],
       recoveryGuidance: null
     }).input
-  )
+  ) as { background: unknown }
 
   return {
     model: referenceModel,

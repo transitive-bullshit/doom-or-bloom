@@ -27,7 +27,7 @@ export function containsJevAnswers(value: unknown) {
     if (next === null || typeof next !== 'object' || visited.has(next)) continue
     visited.add(next)
     if (record(next) && isJevAnswerRecord(next.answers)) return true
-    pending.push(...Object.values(next))
+    pending.push(...Object.values(next as Record<string, unknown>))
   }
 
   return false

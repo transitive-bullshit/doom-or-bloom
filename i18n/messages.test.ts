@@ -11,7 +11,7 @@ import {
 function load(locale: string): Catalog {
   return JSON.parse(
     readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), 'utf8')
-  )
+  ) as Catalog
 }
 
 const byKey = (entries: Map<string, string>) =>

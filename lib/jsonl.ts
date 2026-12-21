@@ -47,6 +47,6 @@ export async function* readJsonl<T>(file: string): AsyncGenerator<T> {
     if (start < chunk.length) pending.push(chunk.subarray(start))
   }
 
-  const last = parse<T>(file, ++line, Buffer.concat(pending))
+  const last = parse<T>(file, line + 1, Buffer.concat(pending))
   if (last !== undefined) yield last
 }

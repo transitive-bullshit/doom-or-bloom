@@ -114,7 +114,7 @@ export function planRun(
 export function readPlan(id: string): RunPlan {
   const file = path.join(runDirectory(id), 'plan.json')
   if (!existsSync(file)) throw new Error(`No benchmark run ${id}`)
-  return JSON.parse(readFileSync(file, 'utf8'))
+  return JSON.parse(readFileSync(file, 'utf8')) as RunPlan
 }
 
 export function readJobRecords(id: string): JobRecord[] {
@@ -124,7 +124,12 @@ export function readJobRecords(id: string): JobRecord[] {
   return readdirSync(directory)
     .filter((file) => file.endsWith('.json'))
     .sort()
-    .map((file) => JSON.parse(readFileSync(path.join(directory, file), 'utf8')))
+    .map(
+      (file) =>
+        JSON.parse(
+          readFileSync(path.join(directory, file), 'utf8')
+        ) as JobRecord
+    )
 }
 
 /**

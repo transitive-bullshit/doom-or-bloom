@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { Pool } from 'pg'
+import { z } from 'zod'
 import { databaseUrl } from '../../lib/db/config'
 import { assessmentSchema } from '../../lib/assessment/schema'
 import { fingerprint } from '../../lib/assessments/repository'
@@ -11,7 +12,12 @@ assert.ok(new URL(connectionString).pathname.endsWith('_test'))
 const pool = new Pool({ connectionString })
 
 try {
-  const input = JSON.parse(readFileSync(0, 'utf8'))
+  const input = z
+    .object({
+      ownerId: z.string(),
+      assessment: z.record(z.string(), z.unknown())
+    })
+    .parse(JSON.parse(readFileSync(0, 'utf8')))
 
   const state = assessmentSchema.parse({
     ...input.assessment,

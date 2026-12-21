@@ -30,7 +30,9 @@ export function englishTranslator<
  * params, and unlike getTranslations this also runs outside a request.
  */
 export async function translatorFor(locale: Locale): Promise<Translator> {
-  const catalog = (await import(`../messages/${locale}.json`)).default
+  const catalog = (
+    (await import(`../messages/${locale}.json`)) as { default: Messages }
+  ).default
 
   return createTranslator({
     locale,

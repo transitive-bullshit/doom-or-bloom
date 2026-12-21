@@ -31,6 +31,16 @@ if (!args.env) throw new Error('Pass --env with the target database settings.')
 if (!args.ids) throw new Error('Pass --ids with the simulated users to import.')
 const slugs = [...new Set(args.ids.split(','))]
 
+type SelectedSimulation = {
+  source_brief: Parameters<
+    ReturnType<typeof personaRepository>['upsertProfile']
+  >[1]
+  seed_key: string
+  format: string
+  digest: string
+  payload: unknown
+}
+
 const selectedQuery = `
   SELECT p.slug, p.metadata, p.source_brief, a.seed_key, s.format, s.digest, s.payload
   FROM personas p
@@ -44,7 +54,10 @@ const catalog = catalogMetadata()
 
 try {
   for (const slug of slugs) {
-    const { rows } = await source.query(selectedQuery, [slug])
+    const { rows } = await source.query<SelectedSimulation>(selectedQuery, [
+      slug
+    ])
+
     const local = rows[0]
     if (!local) throw new Error(`${slug}: no selected local simulation`)
 
@@ -57,7 +70,9 @@ try {
     if (!metadata)
       throw new Error(`${slug}: not in components/landing/people.ts`)
 
-    const before = (await target.query(selectedQuery, [slug])).rows[0]
+    const before = (
+      await target.query<SelectedSimulation>(selectedQuery, [slug])
+    ).rows[0]
 
     const state = !before
       ? 'new profile'
@@ -73,7 +88,10 @@ try {
     const repo = personaRepository(target)
     const personaId = await repo.upsertProfile(metadata, local.source_brief)
     await repo.publish(personaId, local.seed_key, payload)
-    const after = (await target.query(selectedQuery, [slug])).rows[0]
+
+    const after = (
+      await target.query<SelectedSimulation>(selectedQuery, [slug])
+    ).rows[0]
 
     if (after?.digest !== local.digest)
       throw new Error(`${slug}: the target selected a different run`)

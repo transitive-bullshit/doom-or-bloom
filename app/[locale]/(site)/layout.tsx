@@ -12,6 +12,7 @@ export default async function SiteLayout({
 }: {
   children: ReactNode
 }) {
-  if (!isLocale(await locale())) notFound()
+  const getLocale = locale as () => Promise<unknown>
+  if (!isLocale(await getLocale())) notFound()
   return children
 }

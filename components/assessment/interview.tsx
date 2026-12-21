@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import type { Operation } from '@/lib/assessment/schema'
 import { loadDebugOperations } from '@/lib/debug/trace-storage'
 import type { SavedDebugOperation } from '@/lib/debug/trace-storage'
 import type { DebugTrace } from '@/lib/assessment/schema'
@@ -104,10 +105,7 @@ export function Interview({
   const [previewRevision, setPreviewRevision] = useState<number | null>(null)
   const forkKey = useRef<string | null>(null)
 
-  async function act(
-    operation: import('@/lib/assessment/schema').Operation,
-    retry = false
-  ) {
+  async function act(operation: Operation, retry = false) {
     if (
       operation.type === 'project' &&
       state.result?.evidenceRevision === state.evidenceRevision

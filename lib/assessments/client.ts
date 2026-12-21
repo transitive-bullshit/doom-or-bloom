@@ -28,7 +28,7 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   })
 
   const text = await response.text()
-  let body
+  let body: unknown
 
   try {
     body = text ? JSON.parse(text) : null
@@ -36,10 +36,15 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
     throw new ApiError(response.status, 'unreachable')
   }
 
-  if (!response.ok && !body?.operation)
+  const envelope =
+    body !== null && typeof body === 'object'
+      ? (body as Record<string, unknown>)
+      : undefined
+
+  if (!response.ok && !envelope?.operation)
     throw new ApiError(
       response.status,
-      assessmentErrorCode(response.status, body?.code)
+      assessmentErrorCode(response.status, envelope?.code)
     )
 
   return body as T
@@ -112,9 +117,16 @@ const pendingKey = (id: string) => `doom-or-bloom:pending:${id}`
 
 export function readDraft(id: string, promptId: string) {
   try {
-    const value = JSON.parse(localStorage.getItem(draftKey(id)) ?? 'null')
+    const value: unknown = JSON.parse(
+      localStorage.getItem(draftKey(id)) ?? 'null'
+    )
 
-    return value?.promptId === promptId && typeof value.text === 'string'
+    return value !== null &&
+      typeof value === 'object' &&
+      'promptId' in value &&
+      value.promptId === promptId &&
+      'text' in value &&
+      typeof value.text === 'string'
       ? value.text
       : ''
   } catch {
