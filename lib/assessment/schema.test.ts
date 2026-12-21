@@ -11,17 +11,20 @@ test('historical results parse without experimental fields and receive compatibi
     loadBundle().rubric,
     false
   )
+
   const {
     fingerprint: _fingerprint,
     sources: _sources,
     experiment: _experiment,
     ...historical
   } = result
+
   expect(resultSchema.parse(historical)).toEqual({
     ...historical,
     fingerprint: [],
     sources: []
   })
+
   expect(
     resultSchema.safeParse({ ...historical, evidenceRevision: -1 }).success
   ).toBe(false)
@@ -29,10 +32,12 @@ test('historical results parse without experimental fields and receive compatibi
 
 test('submitted answers accept exactly 20,000 characters and reject an extra character', () => {
   const text = 'a'.repeat(20_000)
+
   expect(operationSchema.parse({ type: 'answer', text })).toEqual({
     type: 'answer',
     text
   })
+
   expect(
     operationSchema.safeParse({ type: 'answer', text: `${text}a` }).success
   ).toBe(false)
@@ -42,9 +47,12 @@ test('legacy sessions migrate to answer-level support without losing drafts, ver
   const state = createAssessment('legacy')
   state.versions.assessment = '0.2.1'
   state.result = baseResult(state, [], loadBundle().rubric, false)
+
   const text =
     'I expect useful AI within ten years, with considerable uncertainty.'
+
   const span = { id: 'legacy:s0', start: 0, end: text.length, text }
+
   const old = {
     ...state,
     schemaVersion: 1,
@@ -102,11 +110,13 @@ test('legacy sessions migrate to answer-level support without losing drafts, ver
       }
     ]
   }
+
   const migrated = assessmentSchema.parse(old)
   expect(migrated.schemaVersion).toBe(2)
   expect(migrated.draft).toBe(old.draft)
   expect(migrated.versions).toEqual(old.versions)
   expect(migrated.result).toEqual(old.result)
+
   expect(migrated.answers[0]).toEqual({
     id: 'legacy:a',
     promptInstanceId: state.prompts[0]!.id,
@@ -116,6 +126,7 @@ test('legacy sessions migrate to answer-level support without losing drafts, ver
     hasHorizon: true,
     hasConviction: true
   })
+
   expect(migrated.evidence[0]).toEqual({
     id: 'legacy:e',
     answerId: 'legacy:a',
@@ -125,6 +136,7 @@ test('legacy sessions migrate to answer-level support without losing drafts, ver
     referenceIds: [],
     contextReferenceIds: []
   })
+
   expect(migrated.judgments).toEqual([])
   expect(JSON.stringify(migrated)).not.toMatch(/spanId|SpanId|"spans"/)
   expect(assessmentSchema.parse(migrated)).toEqual(migrated)
@@ -135,6 +147,7 @@ test.each(['0.2.1', '0.6.0'])(
   (version) => {
     const state = createAssessment('legacy-paperclips')
     state.versions.assessment = version
+
     state.recovery = {
       evaluated: 2,
       clearMisses: 2,
@@ -142,6 +155,7 @@ test.each(['0.2.1', '0.6.0'])(
       paperclipActive: true,
       reason: 'non_answer'
     }
+
     const migrated = assessmentSchema.parse({ ...state, status: 'paused' })
     expect(migrated.status).toBe('recovery')
     expect(migrated.recovery.paperclipActive).toBe(false)
@@ -160,11 +174,13 @@ test.each(['0.6.0', '0.7.5'])(
     state = recordDisposition(state, 'non_answer', 1, 'two')
     state.recovery.paperclipActive = false
     state = recordDisposition(state, 'non_answer', 1, 'three')
+
     expect(state.recovery).toMatchObject({
       evaluated: 2,
       paperclipShown: true,
       reason: 'non_answer'
     })
+
     expect(assessmentSchema.parse(state)).toEqual(state)
   }
 )

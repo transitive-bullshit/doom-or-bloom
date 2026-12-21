@@ -11,19 +11,25 @@ const { values } = parseArgs({
     send: { type: 'boolean', default: false }
   }
 })
+
 assert.ok(values.send, 'Supply --send to authorize four synthetic API requests')
 const env = parseEnv(await readFile('.env.production.local', 'utf8'))
 assert.ok(env.TYPESAFE_API_KEY?.trim(), 'Missing TYPESAFE_API_KEY')
+
 const directory = resolve(
   'work/diagnostics/jev-context',
   new Date().toISOString().replaceAll(':', '-')
 )
+
 await mkdir(directory, { recursive: true, mode: 0o700 })
+
 const question = {
   type: 'noul',
   instructions: 'Does the state contain a greeting?'
 }
+
 const base = { model: 'jev-1.13.0', state: 'hello', questions: { q: question } }
+
 const cases = [
   {
     name: 'state-30000-words',
@@ -55,8 +61,10 @@ const cases = [
     body: JSON.stringify(base) + ' '.repeat(350_000)
   }
 ]
+
 for (const { name, body } of cases) {
   const started = performance.now()
+
   const response = await fetch('https://api.typesafe.ai/v1/systemone', {
     method: 'POST',
     headers: {
@@ -66,16 +74,20 @@ for (const { name, body } of cases) {
     body,
     signal: AbortSignal.timeout(30_000)
   })
+
   const text = await response.text()
   let parsed: unknown = text
+
   try {
     parsed = JSON.parse(text)
   } catch {
     /* Preserve non-JSON firewall errors. */
   }
+
   const error = response.ok
     ? undefined
     : APIError.fromResponse(response.status, parsed, response.headers)
+
   const result = {
     name,
     createdAt: new Date().toISOString(),
@@ -93,11 +105,14 @@ for (const { name, body } of cases) {
         }
       : undefined
   }
+
   await writeFile(
     resolve(directory, `${name}.json`),
     JSON.stringify(result, null, 2),
     { mode: 0o600 }
   )
+
   console.log(JSON.stringify(result))
 }
+
 console.log(JSON.stringify({ directory }))

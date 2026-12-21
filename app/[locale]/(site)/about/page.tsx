@@ -15,6 +15,7 @@ import { methodologyCitations, repositoryUrl } from '@/lib/about/methodology'
 // page is cached until the next deployment.
 export const dynamic = 'error'
 export const revalidate = false
+
 export function generateMetadata() {
   return publicPageMetadata('about')
 }
@@ -25,7 +26,7 @@ const external = (href: string, rel = 'noopener noreferrer') =>
       <a
         className='underline underline-offset-4'
         href={href}
-        rel={rel}
+        rel={rel.includes('noreferrer') ? rel : `${rel} noreferrer`}
         target='_blank'
       >
         {chunks}
@@ -35,6 +36,7 @@ const external = (href: string, rel = 'noopener noreferrer') =>
 
 export default async function About() {
   const personaId = 'abundance-risk-taker'
+
   const [examples, assessment, t, pages, locale] = await Promise.all([
     loadExamples(),
     loadPersonaAssessment(personaId),
@@ -42,8 +44,10 @@ export default async function About() {
     getTranslations('Pages'),
     getLocale()
   ])
+
   const person = examples.find((example) => example.id === personaId)
   const { numbers, footnotes } = methodologyCitations()
+
   return (
     <article className='content-column space-y-10 py-14 text-base leading-relaxed'>
       {/* Hidden, so it adds no gap or margin. */}
@@ -163,6 +167,7 @@ export default async function About() {
               <a
                 className='underline underline-offset-4'
                 href='https://cultural-alignment.com'
+                rel='noreferrer'
                 target='_blank'
               >
                 {chunks}

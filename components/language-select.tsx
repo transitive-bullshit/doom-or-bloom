@@ -22,17 +22,21 @@ export function LanguageSelect() {
   const t = useTranslations('Footer')
   // Unprefixed route path, e.g. /users/simonw on both /users/simonw and /es/users/simonw.
   const pathname = usePathname()
+
   return (
     <Select
       value={locale}
       onValueChange={(next) => {
         if (!isLocale(next) || next === locale) return
+
         // Written here, never by a page response, so pages stay CDN-cacheable.
         document.cookie = localeCookieString(
           next,
           window.location.protocol === 'https:'
         )
+
         const { search, hash } = window.location
+
         // A full load swaps the root layout, <html lang> and the client catalog.
         window.location.replace(
           `${localizedPath(pathname, next)}${search}${hash}`

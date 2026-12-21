@@ -19,9 +19,11 @@ export function MapActions({ svg }: { svg: RefObject<SVGSVGElement | null> }) {
   const t = useTranslations('Map')
   const locale = useLocale()
   const [busy, setBusy] = useState(false)
+
   const exportImage = async (copy: boolean) => {
     if (!svg.current || busy) return
     setBusy(true)
+
     try {
       if (
         copy &&
@@ -31,10 +33,12 @@ export function MapActions({ svg }: { svg: RefObject<SVGSVGElement | null> }) {
           'Image copying is unavailable here. Choose Download PNG instead.'
         )
       }
+
       const png = mapPng(svg.current, {
         title: t('question', { axis: 'transformation' }),
         locale
       })
+
       if (copy) {
         // Start the clipboard write inside the user gesture, including on Safari.
         await navigator.clipboard.write([
@@ -43,6 +47,7 @@ export function MapActions({ svg }: { svg: RefObject<SVGSVGElement | null> }) {
       } else {
         downloadBlob(await png, 'doom-or-bloom-map.png')
       }
+
       toast.success(copy ? t('copied') : t('downloaded'))
     } catch {
       toast.error(copy ? t('copyFailed') : t('downloadFailed'))
@@ -50,6 +55,7 @@ export function MapActions({ svg }: { svg: RefObject<SVGSVGElement | null> }) {
       setBusy(false)
     }
   }
+
   return (
     <div className='relative'>
       <DropdownMenu>

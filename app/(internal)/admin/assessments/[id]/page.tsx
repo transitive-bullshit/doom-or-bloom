@@ -27,6 +27,7 @@ import type { AdminSearch } from '@/lib/admin/filters'
 
 const coordinate = (value: number | null) =>
   value === null ? 'unplaced' : Math.round(value * 100)
+
 const mapPoint = ({ x, y }: { x: number | null; y: number | null }) =>
   `Doom–Bloom ${coordinate(x)} · transformation ${coordinate(y)}`
 
@@ -44,6 +45,7 @@ export default async function Page({
   if (!saved) notFound()
   const { row, state, simulation } = saved
   const comparisons = state?.result ? await adminComparisons() : []
+
   return (
     <>
       <div className='flex flex-wrap gap-2'>

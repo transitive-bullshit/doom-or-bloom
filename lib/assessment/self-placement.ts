@@ -18,6 +18,7 @@ export function resultPoint(result: {
     result.experiment?.evidenceRevision === result.evidenceRevision
       ? result.experiment
       : undefined
+
   return {
     x: result.horizontal.value,
     y: experiment?.transformation.value ?? null
@@ -43,6 +44,7 @@ export const placementQuestions = {
   'placement.less-change':
     'Your answers suggest bigger changes than you expect. What do you think will stay the same?'
 } as const
+
 export type PlacementQuestionId = keyof typeof placementQuestions
 
 /**
@@ -58,6 +60,7 @@ export function placementQuestion(
   const dx = guess.x - placed.x
   const dy = guess.y - placed.y
   if (Math.max(Math.abs(dx), Math.abs(dy)) <= placementQuestionGap) return null
+
   const id: PlacementQuestionId =
     Math.abs(dx) >= Math.abs(dy)
       ? dx > 0
@@ -66,6 +69,7 @@ export function placementQuestion(
       : dy > 0
         ? 'placement.more-change'
         : 'placement.less-change'
+
   return { id, text: placementQuestions[id] }
 }
 
@@ -86,15 +90,20 @@ export function placementComparison(
 ) {
   if (placed.x === null || placed.y === null)
     return t('Placement.comparison.unplaced')
+
   const dx = placed.x - guess.x
   const dy = placed.y - guess.y
+
   const outlook =
     Math.abs(dx) > tolerance ? (dx < 0 ? 'worried' : 'hopeful') : null
+
   const scale = Math.abs(dy) > tolerance ? (dy > 0 ? 'more' : 'less') : null
+
   if (outlook && scale)
     return t(
       `Placement.comparison.${outlook}${scale === 'more' ? 'More' : 'Less'}`
     )
+
   if (outlook ?? scale) return t(`Placement.comparison.${(outlook ?? scale)!}`)
   return t('Placement.comparison.close')
 }

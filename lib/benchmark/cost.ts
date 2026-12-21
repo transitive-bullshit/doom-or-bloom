@@ -36,11 +36,14 @@ export function estimateRunCost(
   const cost = (style: AnswerStyle, answers: number) =>
     answers * (observedUsd.participant[style] + observedUsd.jevPerAnswer) +
     (options.inspect ? answers : 1) * observedUsd.projection
+
   const typical = options.continueAfterResult
     ? options.maxAnswers
     : Math.min(options.maxAnswers, typicalAnswers)
+
   const sum = (answers: number) =>
     jobs.reduce((total, job) => total + cost(job.style, answers), 0)
+
   return {
     interviews: jobs.length,
     typicalAnswers: typical,

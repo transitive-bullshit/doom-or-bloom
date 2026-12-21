@@ -10,6 +10,7 @@ import type { Tweet } from 'react-tweet/api'
 
 const tweetText =
   'Synthetic source post for testing embedded tweets and responsive source layouts.'
+
 const tweet = (id: string): Tweet => ({
   __typename: 'Tweet',
   id_str: id,
@@ -43,12 +44,15 @@ test('persona bookmarks precede a separate themed tweet masonry', async ({
   page
 }, testInfo) => {
   const hydrationErrors: string[] = []
+
   page.on('console', (message) => {
     if (message.type() === 'error' && /hydrat/i.test(message.text()))
       hydrationErrors.push(message.text())
   })
+
   // The server cannot see this preference; tweets must still hydrate cleanly.
   await page.emulateMedia({ colorScheme: 'dark' })
+
   await page.route('**/api/tweet?*', (route) =>
     route.fulfill({
       json: {
@@ -56,6 +60,7 @@ test('persona bookmarks precede a separate themed tweet masonry', async ({
       }
     })
   )
+
   await page.goto('/users/sama')
   const sources = page.getByRole('region', { name: 'Sources', exact: true })
   await expect(sources.locator('.resource-tweet article').first()).toBeVisible()
@@ -68,13 +73,16 @@ test('persona bookmarks precede a separate themed tweet masonry', async ({
   expect(sourceBox.width).toBe(720)
   expect(masonryBox.width).toBeGreaterThan(sourceBox.width)
   expect(masonryBox.width).toBeLessThanOrEqual(1152)
+
   expect(
     Math.abs(
       masonryBox.x + masonryBox.width / 2 - (sourceBox.x + sourceBox.width / 2)
     )
   ).toBeLessThan(1)
+
   const bookmarks = sources.locator('[data-resource-layout=list]')
   await expect(bookmarks.locator('.resource-tweet')).toHaveCount(0)
+
   expect(
     await bookmarks.evaluate((element) =>
       Boolean(
@@ -82,6 +90,7 @@ test('persona bookmarks precede a separate themed tweet masonry', async ({
       )
     )
   ).toBe(true)
+
   await sources.screenshot({ path: testInfo.outputPath('tweet-masonry.png') })
   const card = sources.locator('.resource-tweet .react-tweet-theme').first()
   await expect(card).toHaveCSS('background-color', 'rgb(21, 32, 43)')
@@ -90,9 +99,11 @@ test('persona bookmarks precede a separate themed tweet masonry', async ({
   await expect(card).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(layout).toHaveCSS('column-count', '1')
+
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(390)
+
   expect(hydrationErrors).toEqual([])
 })
 
@@ -101,12 +112,14 @@ test('assessment resources embed tweets and keep a bookmark when a post cannot l
 }) => {
   await page.route('**/api/tweet?*', (route) => {
     const id = new URL(route.request().url()).searchParams.get('id')!
+
     return route.fulfill(
       id === '123'
         ? { json: { data: tweet(id) } }
         : { status: 502, json: { data: null } }
     )
   })
+
   await mockEvaluation(page, async (input) => {
     const response = JSON.parse(
       execFileSync(
@@ -120,8 +133,10 @@ test('assessment resources embed tweets and keep a bookmark when a post cannot l
         { input: JSON.stringify(input), encoding: 'utf8' }
       )
     )
+
     // Early answers have no result yet; resources attach once one exists.
     if (!response.assessment.result) return response
+
     response.assessment.result.resources = [
       {
         id: 'resource.tweet',
@@ -143,34 +158,45 @@ test('assessment resources embed tweets and keep a bookmark when a post cannot l
       purpose: 'Test source',
       effort: 'Short read'
     }))
+
     return response
   })
+
   await startAssessment(page)
+
   for (let i = 0; i < 4; i++) {
     await page
       .getByLabel('Your answer', { exact: true })
       .fill(
         'I expect useful tools and serious risks, with outcomes depending on oversight. Independent tests could change my view.'
       )
+
     await page.getByRole('button', { name: /^Continue/ }).click()
+
     if (i < 3)
       await expect(page.getByLabel('Your answer', { exact: true })).toHaveValue(
         ''
       )
   }
+
   await skipSelfPlacement(page)
   await expect(page.locator('.resource-tweet article')).toHaveCount(1)
+
   await expect(page.locator('[data-resource-layout=masonry]')).toHaveAttribute(
     'data-resource-layout',
     'masonry'
   )
+
   await expect(
     page.getByRole('link', { name: /Unavailable source post/ })
   ).toHaveAttribute('href', 'https://twitter.com/test_source/status/456')
+
   const regular = page.locator('[data-resource-layout=list]')
+
   await expect(
     regular.getByRole('link', { name: /A regular article/ })
   ).toBeVisible()
+
   expect(
     await regular.evaluate((element) =>
       Boolean(

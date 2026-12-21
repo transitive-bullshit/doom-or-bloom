@@ -47,7 +47,9 @@ export type Example = {
     publishedAt?: string
   }>
 }
+
 export type VariantProps = { examples: Example[]; variant?: number }
+
 export type MapExample = Pick<
   Example,
   | 'id'
@@ -67,6 +69,7 @@ export type MapExample = Pick<
   | 'harm'
   | 'influence'
 >
+
 export const resultHref = (slug: string, variant?: number) =>
   variant
     ? `/prototypes/landing/personas/${slug}?v=${variant}`
@@ -148,14 +151,18 @@ export function PreviewMap({ examples, variant }: VariantProps) {
       const index = featuredOrder.indexOf(id)
       return index < 0 ? featuredOrder.length : index
     }
+
     return rank(a.id) - rank(b.id)
   })
+
   const plot = useRef<HTMLDivElement>(null)
   const [highlighted, setHighlighted] = useState<string | null>(null)
   const [size, setSize] = useState({ width: 480, height: 260 })
+
   useEffect(() => {
     const element = plot.current
     if (!element) return
+
     const observer = new ResizeObserver(([entry]) => {
       if (entry && entry.contentRect.width > 0)
         setSize({
@@ -163,18 +170,24 @@ export function PreviewMap({ examples, variant }: VariantProps) {
           height: entry.contentRect.height
         })
     })
+
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
+
   const plotted = examples.filter(
     (p) => p.outlook !== null && p.transformation !== null
   )
+
   const diameter = size.width < 320 ? 32 : 40
+
   const anchors = plotted.map((p) => ({
     x: p.outlook! * size.width,
     y: (1 - p.transformation!) * size.height
   }))
+
   const portraits = placePortraits(anchors, size.width, size.height, diameter)
+
   return (
     <TooltipProvider delayDuration={150}>
       <div className='landing-map' data-highlighting={highlighted !== null}>
@@ -199,6 +212,7 @@ export function PreviewMap({ examples, variant }: VariantProps) {
           >
             {anchors.map((anchor, i) => {
               const portrait = portraits[i]!
+
               return Math.hypot(anchor.x - portrait.x, anchor.y - portrait.y) >
                 3 ? (
                 <g

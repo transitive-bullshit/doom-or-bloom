@@ -20,6 +20,7 @@ it('rejects numbers and outcomes in our own words', () => {
       'Writer who puts her P(doom) at 75% and backs an international pause on frontier AI development.'
     )
   ).toContain('states a P(doom) or percentage')
+
   expect(
     oneLinerProblems(
       'Researcher who argues that racing to superhuman AI with current methods likely kills everyone.'
@@ -30,10 +31,13 @@ it('rejects numbers and outcomes in our own words', () => {
 it('allows an outcome only inside the verified quote', () => {
   const line =
     'MIRI co-founder and co-author of “If Anyone Builds It, Everyone Dies,” who calls for an international halt to building superintelligence.'
+
   expect(oneLinerProblems(line, book)).toEqual([])
+
   expect(oneLinerProblems(line)).toContain(
     'quotes words that are not a verified quote'
   )
+
   expect(
     oneLinerProblems(
       'Co-author of “If Anyone Builds It, Everyone Dies,” who expects human extinction from superintelligence.',
@@ -46,6 +50,7 @@ it('keeps lines short, plain and punctuated', () => {
   expect(oneLinerProblems('Builds agents.')).toContain(
     'is 14 characters, outside 60–150'
   )
+
   expect(
     oneLinerProblems(
       'Developer who builds coding agents; writes about context engineering and reliable tools'

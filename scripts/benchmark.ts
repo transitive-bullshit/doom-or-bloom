@@ -85,6 +85,7 @@ const { values, positionals } = (() => {
     console.error(
       `${err instanceof Error ? err.message : 'Invalid options'}\n\n${usage}`
     )
+
     process.exit(1)
   }
 })()
@@ -97,35 +98,44 @@ function integer(
 ) {
   if (value === undefined) return undefined
   const n = Number(value)
+
   if (!Number.isInteger(n) || n < min || n > max)
     throw new Error(`--${name} must be an integer from ${min} to ${max}`)
+
   return n
 }
+
 const list = (value: string | undefined) =>
   value
     ?.split(',')
     .map((item) => item.trim())
     .filter(Boolean)
+
 const money = (usd: number) => `$${usd.toFixed(2)}`
 
 // Paid work needs an explicit flag, both credentials and a bounded budget.
 function paidSetup() {
   if (values['dry-run'] && values['allow-paid'])
     throw new Error('Choose --dry-run or --allow-paid')
+
   const maxCost = Number(values['max-cost'])
+
   if (!Number.isFinite(maxCost) || maxCost <= 0 || maxCost > 20)
     throw new Error('--max-cost must be greater than 0 and at most $20')
+
   return {
     maxCost,
     concurrency: integer('concurrency', values.concurrency, 1, 8)!,
     paid: values['allow-paid']
   }
 }
+
 function requireCredentials(openai = true) {
   const missing = [
     ...(process.env.TYPESAFE_API_KEY?.trim() ? [] : ['TYPESAFE_API_KEY']),
     ...(!openai || process.env.OPENAI_API_KEY?.trim() ? [] : ['OPENAI_API_KEY'])
   ]
+
   if (missing.length)
     throw new Error(
       `Missing ${missing.join(' and ')}. TYPESAFE_API_KEY comes from .env.development.local; OPENAI_API_KEY from your shell environment.`
@@ -134,16 +144,20 @@ function requireCredentials(openai = true) {
 
 function describePlan(plan: RunPlan, maxCost: number) {
   const counts = new Map<string, number>()
+
   for (const job of plan.jobs) {
     const key = `${job.group}/${job.style}`
     counts.set(key, (counts.get(key) ?? 0) + 1)
   }
+
   const estimate = estimateRunCost(plan.jobs, plan)
   const store = loadReferences()
   const personas = [...new Set(plan.jobs.map((job) => job.persona))]
+
   const missing = personas.filter(
     (id) => !store.personas[id]?.r2 || !store.personas[id]?.r3
   )
+
   const stale = personas.filter((id) =>
     (['r2', 'r3'] as const).some(
       (kind) =>
@@ -151,6 +165,7 @@ function describePlan(plan: RunPlan, maxCost: number) {
         store.personas[id][kind].briefHash !== briefHash(findPersona(id))
     )
   )
+
   console.log(
     [
       `Run ${plan.id}: set "${plan.set}" (${plan.personaSets}), ${plan.jobs.length} interview${plan.jobs.length === 1 ? '' : 's'}`,
@@ -173,6 +188,7 @@ function describePlan(plan: RunPlan, maxCost: number) {
 async function run() {
   const { maxCost, concurrency, paid } = paidSetup()
   let plan: RunPlan
+
   if (values.resume) {
     const selection = [
       'set',
@@ -184,15 +200,19 @@ async function run() {
       'inspect',
       'id'
     ] as const
+
     if (selection.some((name) => values[name] !== undefined))
       throw new Error(
         '--resume continues the saved plan; drop selection options'
       )
+
     plan = readPlan(values.resume)
   } else {
     const styles = list(values.styles)
+
     if (styles?.some((style) => !answerStyles.includes(style as AnswerStyle)))
       throw new Error(`--styles must be among ${answerStyles.join(', ')}`)
+
     plan = planRun(
       loadPersonaSets(),
       {
@@ -206,59 +226,75 @@ async function run() {
       },
       values.id
     )
+
     if (existsSync(path.join(runDirectory(plan.id), 'plan.json')))
       throw new Error(`Run ${plan.id} exists; use --resume=${plan.id}`)
   }
+
   const done = new Set(
     readJobRecords(plan.id)
       .filter((record) => record.status === 'complete')
       .map((record) => record.job.key)
   )
+
   if (done.size === plan.jobs.length) {
     console.log(
       `Run ${plan.id} is complete. Score it with: pnpm benchmark:score ${plan.id}`
     )
+
     return
   }
+
   if (values.resume) {
     const current = runHashes([...new Set(plan.jobs.map((job) => job.persona))])
+
     const changed = Object.entries(current).filter(
       ([key, hash]) => plan.hashes[key as keyof typeof current] !== hash
     )
+
     if (changed.length)
       throw new Error(
         `The ${changed.map(([key]) => key).join(', ')} changed since this run started; start a new run to compare them.`
       )
   }
+
   describePlan(
     { ...plan, jobs: plan.jobs.filter((job) => !done.has(job.key)) },
     maxCost
   )
+
   if (!paid) {
     if (!values['dry-run'])
       throw new Error(
         'Runs make paid calls: pass --allow-paid, or --dry-run to preview'
       )
+
     console.log('Dry run: no network calls made and nothing written.')
     return
   }
+
   requireCredentials()
   const outcome = await executeRun(plan, { maxCost, concurrency })
+
   console.log(
     `Run ${plan.id}: ${outcome.complete} of ${plan.jobs.length} interviews complete, ${outcome.failed} failed, ${outcome.notRun} not run; spent about ${money(outcome.spentUsd)} of ${money(outcome.maximumUsd)}.${outcome.complete < plan.jobs.length ? ` Continue with --resume=${plan.id}.` : ''} Score with: pnpm benchmark:score ${plan.id}`
   )
+
   if (outcome.failed || outcome.budgetReached) process.exitCode = 1
 }
 
 async function refs() {
   const { maxCost, concurrency, paid } = paidSetup()
   const kinds = list(values.only) as ReferenceKind[] | undefined
+
   if (!kinds?.length || kinds.some((kind) => !referenceKinds.includes(kind)))
     throw new Error(
       `--only must list references among ${referenceKinds.join(', ')}`
     )
+
   if (values.set && values.personas)
     throw new Error('Choose --set or --personas')
+
   const ids = values.personas
     ? list(values.personas)!.map((id) => findPersona(id).id)
     : [
@@ -268,13 +304,17 @@ async function refs() {
           )
         )
       ]
+
   // The audit's sample counts: engine ×3, judge ×2, self-placement ×3.
   const count = integer('samples', values.samples, 1, 5)
   const samples = { r1: count ?? 3, r2: count ?? 2, r3: count ?? 3 }
+
   const selected = Object.fromEntries(
     kinds.filter((kind) => kind !== 'r4').map((kind) => [kind, samples[kind]])
   )
+
   const estimate = estimateReferenceCost(ids.length, selected)
+
   console.log(
     `Rebuild ${kinds.join(', ')} for ${ids.length} personas (${
       Object.entries(selected)
@@ -282,25 +322,32 @@ async function refs() {
         .join(', ') || 'public statements only'
     }); estimated ${money(estimate)}, cap ${money(maxCost)}.`
   )
+
   if (values['dry-run']) {
     console.log('Dry run: no network calls made and nothing written.')
     return
   }
+
   // R4 copies verified public statements from the catalog and costs nothing.
   const needsNetwork = kinds.some((kind) => kind !== 'r4')
+
   if (needsNetwork && !paid)
     throw new Error(
       'Rebuilding R1–R3 makes paid calls: pass --allow-paid, or --dry-run'
     )
+
   if (needsNetwork)
     requireCredentials(kinds.some((k) => k === 'r2' || k === 'r3'))
+
   const ledger = path.join(
     runsDirectory,
     'refs',
     `${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`
   )
+
   mkdirSync(path.dirname(ledger), { recursive: true })
   const meter = createMeter(ledger, maxCost)
+
   const { store, failed } = await buildReferences({
     store: loadReferences(values.references),
     ids,
@@ -314,10 +361,13 @@ async function refs() {
         `${id}: ${error ? `kept previous references (${failureMessage(error)})` : 'rebuilt'}; spent about ${money(meter.spent())}`
       )
   })
+
   saveReferences(store, values.references)
+
   console.log(
     `Saved ${values.references}; spent about ${money(meter.spent())}. Review and commit its diff.${failed.length ? ` Not rebuilt: ${failed.join(', ')}.` : ''}`
   )
+
   if (failed.length) process.exitCode = 1
 }
 
@@ -331,6 +381,7 @@ function save(
     path.join(directory, `${name}.json`),
     `${JSON.stringify(json, null, 2)}\n`
   )
+
   writeFileSync(path.join(directory, `${name}.md`), markdown)
   console.log(markdown)
   console.log(`Saved ${path.join(directory, name)}.{json,md}`)
@@ -340,11 +391,13 @@ function score() {
   const [id] = positionals.slice(1)
   if (!id || positionals.length !== 2) throw new Error(usage)
   const plan = readPlan(id)
+
   const result = scoreRun(
     plan,
     readJobRecords(id),
     loadReferences(values.references)
   )
+
   save(runDirectory(id), 'score', result, renderScore(result))
 }
 
@@ -353,6 +406,7 @@ function compare() {
   if (!a || !b || positionals.length !== 3) throw new Error(usage)
   readPlan(a)
   readPlan(b)
+
   const comparison = compareRuns(
     readJobRecords(a),
     readJobRecords(b),
@@ -362,6 +416,7 @@ function compare() {
       reps: integer('reps', values.reps, 100, 100_000)
     }
   )
+
   save(
     runDirectory(b),
     `compare-${a}`,
@@ -372,6 +427,7 @@ function compare() {
 
 const commands: Record<string, () => unknown> = { run, refs, score, compare }
 const command = commands[positionals[0] ?? '']
+
 if (!command) {
   console.error(usage)
   process.exitCode = 1

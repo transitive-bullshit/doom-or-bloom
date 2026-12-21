@@ -32,9 +32,11 @@ export function cleanUrl(url: string) {
   try {
     const parsed = new URL(url)
     parsed.hash = ''
+
     const tracking = [...parsed.searchParams.keys()].filter((key) =>
       key.startsWith('utm_')
     )
+
     for (const key of tracking) parsed.searchParams.delete(key)
     return parsed.toString()
   } catch {
@@ -49,7 +51,9 @@ export const modelRates = {
   'gpt-6-luna': { input: 0.1, output: 0.5 },
   'gpt-5-mini': { input: 0.25, output: 2 }
 } as const
+
 export type CitationModel = keyof typeof modelRates
+
 /** Each web search costs $10 per 1,000; the pages it reads bill as input. */
 const webSearchUsd = 0.01
 
@@ -62,6 +66,7 @@ export type Usage = {
 
 export function replyCost(model: CitationModel, usage: Usage) {
   const rates = modelRates[model]
+
   return (
     (usage.inputTokens * rates.input + usage.outputTokens * rates.output) /
       1_000_000 +
@@ -146,6 +151,7 @@ const unique = <T>(values: T[]) => [...new Set(values)]
 export function unusableReply(reply: Pick<Reply, 'status' | 'text'>) {
   if (reply.status !== 'completed' && reply.status !== 'incomplete')
     return `reply ${reply.status}`
+
   if (!reply.text.trim()) return `${reply.status} reply without text`
   return null
 }
@@ -153,14 +159,18 @@ export function unusableReply(reply: Pick<Reply, 'status' | 'text'>) {
 /** The answer, its citations and the pages its searches read. */
 export function readReply(body: unknown): Reply {
   const reply = replySchema.parse(body)
+
   const searches = reply.output.filter(
     (item) => item.type === 'web_search_call'
   )
+
   const parts = reply.output
     .filter((item) => item.type === 'message')
     .flatMap((item) => item.content ?? [])
     .filter((part) => part.type === 'output_text')
+
   const cited = new Map<string, string>()
+
   for (const part of parts)
     for (const annotation of (part.annotations ?? []).toSorted(
       (a, b) => (a.start_index ?? 0) - (b.start_index ?? 0)
@@ -169,6 +179,7 @@ export function readReply(body: unknown): Reply {
         const url = cleanUrl(annotation.url)
         if (!cited.has(url)) cited.set(url, annotation.title ?? '')
       }
+
   return {
     status: reply.status,
     text: parts
@@ -224,6 +235,7 @@ export type AnsweredQuestion = AiQuestion & {
   usage: Usage
   usd: number
 }
+
 type FailedQuestion = AiQuestion & { status: 'failed'; error: string }
 export type QuestionResult = AnsweredQuestion | FailedQuestion
 
@@ -233,6 +245,7 @@ export function answeredQuestion(
   usd: number
 ): AnsweredQuestion {
   const own = reply.citations.filter((citation) => citation.own)
+
   return {
     ...question,
     status: 'answered',
@@ -277,6 +290,7 @@ export const runFileName = (date: string, model: string) =>
 /** The newest earlier run by the same model, from a directory listing. */
 export function previousRunFile(names: string[], date: string, model: string) {
   const suffix = `-${model}.json`
+
   return names
     .filter(
       (name) =>
@@ -291,14 +305,17 @@ export function previousRunFile(names: string[], date: string, model: string) {
 /** Cited domains by how many answers cite them, then by citations. */
 export function topDomains(results: QuestionResult[], limit = 10) {
   const counts = new Map<string, { answers: number; citations: number }>()
+
   for (const result of answered(results)) {
     for (const citation of result.citations) {
       const count = counts.get(citation.domain) ?? { answers: 0, citations: 0 }
       count.citations++
       counts.set(citation.domain, count)
     }
+
     for (const domain of result.domains) counts.get(domain)!.answers++
   }
+
   return [...counts]
     .map(([domain, count]) => ({ domain, ...count }))
     .toSorted(
@@ -324,16 +341,20 @@ export function compareRuns(
   const earlierById = new Map(
     answered(previous.results).map((result) => [result.id, result])
   )
+
   const pairs = answered(current.results).flatMap((later) => {
     const earlier = earlierById.get(later.id)
     return earlier ? [{ earlier, later }] : []
   })
+
   // Rank domains over the same answered questions in both runs, so a failed
   // or added question doesn't move a domain in or out of the top.
   const top = (results: QuestionResult[]) =>
     topDomains(results, limit).map(({ domain }) => domain)
+
   const topBefore = top(pairs.map(({ earlier }) => earlier))
   const topNow = top(pairs.map(({ later }) => later))
+
   return {
     previousDate: previous.date,
     citedBefore: answered(previous.results).filter((result) => result.cited)
@@ -366,6 +387,7 @@ export function compareRuns(
 }
 
 const ranks = (values: number[]) => values.map((rank) => `#${rank}`).join(', ')
+
 const path = (url: string) => {
   try {
     return new URL(url).pathname
@@ -378,10 +400,13 @@ const path = (url: string) => {
 export function formatSummary(run: CitationRun, previous?: CitationRun | null) {
   const results = answered(run.results)
   const cited = results.filter((result) => result.cited)
+
   const consulted = results.filter(
     (result) => !result.cited && result.consulted
   )
+
   const failed = run.results.filter((result) => result.status === 'failed')
+
   const lines = [
     `${run.date}: ${run.model} answered ${results.length} of ${run.results.length} questions for about $${run.costUsd.toFixed(3)}`,
     '',
@@ -395,48 +420,61 @@ export function formatSummary(run: CitationRun, previous?: CitationRun | null) {
         ).join(', ')})`
     )
   ]
+
   if (consulted.length)
     lines.push(
       `Read but not cited in ${consulted.length}: ${consulted.map((result) => result.question).join('; ')}`
     )
+
   if (failed.length)
     lines.push(
       `Failed: ${failed.map((result) => `${result.question} (${result.error})`).join('; ')}`
     )
+
   const domains = topDomains(run.results)
   lines.push('', 'Top cited domains (answers citing them, citations):')
+
   for (const { domain, answers, citations } of domains)
     lines.push(
       `  ${String(answers).padStart(2)} ${String(citations).padStart(3)}  ${domain}`
     )
+
   if (!previous) {
     lines.push('', 'No earlier run to compare with.')
     return lines.join('\n')
   }
+
   const changes = compareRuns(previous, run)
+
   lines.push(
     '',
     `Since ${changes.previousDate} (cited in ${changes.citedBefore} of ${changes.answeredBefore} answers then):`
   )
+
   const list = (label: string, items: string[]) => {
     if (items.length) lines.push(`  ${label}: ${items.join('; ')}`)
   }
+
   list(
     'Now cited',
     changes.gained.map((item) => `${item.question} (${ranks(item.ranks)})`)
   )
+
   list(
     'No longer cited',
     changes.lost.map((item) => item.question)
   )
+
   list(
     'Best rank moved',
     changes.moved.map(
       (item) => `${item.question} (#${item.before} to #${item.after})`
     )
   )
+
   list('New in the top domains', changes.domainsIn)
   list('Left the top domains', changes.domainsOut)
+
   if (
     !changes.gained.length &&
     !changes.lost.length &&
@@ -445,5 +483,6 @@ export function formatSummary(run: CitationRun, previous?: CitationRun | null) {
     !changes.domainsOut.length
   )
     lines.push('  No changes in the site’s citations or the top domains.')
+
   return lines.join('\n')
 }

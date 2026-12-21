@@ -8,6 +8,7 @@ export function createQuestions(templates: QuestionTemplates) {
     criteria?: Record<string, string | null> | string[]
   ) => {
     const template = templates.questions[id]
+
     const instructions = template.instructions.replaceAll(
       /\{\{(\w+)\}\}/g,
       (_match, key: string) => {
@@ -15,14 +16,17 @@ export function createQuestions(templates: QuestionTemplates) {
         return slots[key]!
       }
     )
+
     return questionSchema.parse(
       criteria
         ? { ...template, instructions, criteria }
         : { ...template, instructions }
     )
   }
+
   const statusQuestion = (meaning: string, source: string) =>
     authoredQuestion('presence', { meaning, source })
+
   const rubricQuestions = (rubric: Rubric, source: string) =>
     Object.fromEntries(
       rubric.dimensions.map((d) => [
@@ -34,6 +38,7 @@ export function createQuestions(templates: QuestionTemplates) {
         )
       ])
     )
+
   return {
     authoredQuestion,
     statusQuestion,

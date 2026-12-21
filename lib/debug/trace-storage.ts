@@ -11,11 +11,13 @@ const usage = z.strictObject({
   input_tokens: z.number().int().nonnegative(),
   output_tokens: z.number().int().nonnegative()
 })
+
 const response = z.strictObject({
   model: z.string(),
   answers: z.record(z.string(), modelAnswerSchema),
   usage
 })
+
 const stage = response.extend({
   name: z.string(),
   state: z.unknown(),
@@ -38,6 +40,7 @@ const stage = response.extend({
     .max(32)
     .optional()
 })
+
 const traceSchema = z.strictObject({
   requestId: z.string(),
   baseRevision: z.number().int().nonnegative(),
@@ -47,6 +50,7 @@ const traceSchema = z.strictObject({
   ),
   elapsedMs: z.number().nonnegative()
 })
+
 const operationSchema = z.strictObject({
   trace: traceSchema,
   provider: z.enum(['live', 'fixture']),
@@ -55,6 +59,7 @@ const operationSchema = z.strictObject({
   assessment: currentAssessmentSchema.optional(),
   error: z.string().optional()
 })
+
 export type SavedDebugOperation = {
   trace: DebugTrace
   provider: 'live' | 'fixture'
@@ -63,35 +68,43 @@ export type SavedDebugOperation = {
   assessment?: Assessment
   error?: string
 }
+
 const recordSchema = z.strictObject({
   assessmentId: z.string(),
   operations: z.array(operationSchema).max(64)
 })
+
 const databaseName = 'doom-or-bloom:debug:v1'
 const storeName = 'sessions'
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(databaseName, 1)
+
     request.onupgradeneeded = () =>
       request.result.createObjectStore(storeName, { keyPath: 'assessmentId' })
+
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
   })
 }
+
 function readOperations(raw: unknown): SavedDebugOperation[] {
   return raw === undefined ? [] : recordSchema.parse(raw).operations
 }
+
 export async function loadDebugOperations(
   assessmentId: string
 ): Promise<SavedDebugOperation[]> {
   const db = await openDatabase()
+
   try {
     return await new Promise((resolve, reject) => {
       const request = db
         .transaction(storeName, 'readonly')
         .objectStore(storeName)
         .get(assessmentId)
+
       request.onsuccess = () => {
         try {
           resolve(readOperations(request.result))
@@ -99,24 +112,28 @@ export async function loadDebugOperations(
           reject(err)
         }
       }
+
       request.onerror = () => reject(request.error)
     })
   } finally {
     db.close()
   }
 }
+
 export async function saveDebugOperation(
   assessmentId: string,
   operation: SavedDebugOperation
 ): Promise<SavedDebugOperation[]> {
   operationSchema.parse(operation)
   const db = await openDatabase()
+
   try {
     return await new Promise((resolve, reject) => {
       const transaction = db.transaction(storeName, 'readwrite')
       const store = transaction.objectStore(storeName)
       const request = store.get(assessmentId)
       let operations: SavedDebugOperation[] = []
+
       request.onsuccess = () => {
         try {
           operations = [
@@ -125,20 +142,24 @@ export async function saveDebugOperation(
             ),
             operation
           ].slice(-64)
+
           // Evict entire oldest operations; never trim a recorded request body.
           while (
             operations.length > 1 &&
             new Blob([JSON.stringify(operations)]).size > 32_000_000
           )
             operations.shift()
+
           store.put({ assessmentId, operations })
         } catch (err) {
           transaction.abort()
           reject(err)
         }
       }
+
       transaction.oncomplete = () => resolve(operations)
       transaction.onerror = () => reject(transaction.error)
+
       transaction.onabort = () =>
         reject(
           transaction.error ||

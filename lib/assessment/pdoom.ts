@@ -56,10 +56,12 @@ export const doomBands = {
 
 // Band edges of 0 and 1 are clamped so every band has a finite log-odds span.
 const edge = 0.0002
+
 const logit = (p: number) => {
   const q = Math.min(1 - edge, Math.max(edge, p))
   return Math.log(q / (1 - q))
 }
+
 const expit = (z: number) => 1 / (1 + Math.exp(-z))
 // Simulated retakes of the same worldview moved P(doom) by roughly 0.3–0.5
 // log-odds, so no displayed range is narrower than this half-width.
@@ -78,32 +80,42 @@ export function inferPdoom(distribution: Record<string, number>) {
     bounds: band.bounds,
     mass: distribution[Object.keys(doomBands)[index]!] ?? 0
   }))
+
   const mass = bands.reduce((sum, band) => sum + band.mass, 0)
   if (mass <= 0) return null
+
   const center =
     bands.reduce(
       (sum, band) => sum + (band.mass * (band.low + band.high)) / 2,
       0
     ) / mass
+
   // Uniform interpolation within a band is an authored display approximation.
   const quantile = (target: number) => {
     let cumulative = 0
+
     for (const band of bands) {
       const weight = band.mass / mass
+
       if (weight > 0 && cumulative + weight >= target)
         return (
           band.low + ((target - cumulative) / weight) * (band.high - band.low)
         )
+
       cumulative += weight
     }
+
     return bands.at(-1)!.high
   }
+
   const padding = 2 * Math.max(0, 1 - mass)
+
   const rawEstimate =
     bands.reduce(
       (sum, band) => sum + (band.mass * (band.bounds[0] + band.bounds[1])) / 2,
       0
     ) / mass
+
   return {
     estimate: expit(center),
     bounds: [
@@ -136,6 +148,7 @@ const forms = (words: readonly string[]) => [
     )
   )
 ]
+
 const alternatives = (words: readonly string[]) =>
   forms(words)
     .toSorted((a, b) => b.length - a.length)
@@ -159,6 +172,7 @@ const below = words(
   'น้อยกว่า|ไม่ถึง|ต่ำกว่า|ไม่เกิน|อย่างมาก',
   'अधिक से अधिक|ज़्यादा से ज़्यादा|ज्यादा से ज्यादा'
 )
+
 const above = words(
   'more than|over|above|at least|>',
   'más de|más del|al menos|por lo menos|como mínimo|por encima de|por encima del',
@@ -171,6 +185,7 @@ const above = words(
   'มากกว่า|เกินกว่า|สูงกว่า|อย่างน้อย',
   'कम से कम'
 )
+
 const about = words(
   'about|around|roughly|approximately|~',
   'alrededor de|alrededor del|cerca de|cerca del|aproximadamente|unos|unas|en torno al|en torno a',
@@ -183,10 +198,12 @@ const about = words(
   'ประมาณ|ราว ๆ|ราวๆ|ราว',
   'लगभग|करीब|क़रीब|तकरीबन|तक़रीबन'
 )
+
 // Suffix qualifiers, as Japanese, Chinese, Thai and Hindi place them.
 const belowAfter = words('未満|以下|以内', 'ลงมา', 'से कम|से नीचे')
 const aboveAfter = words('以上|超', 'ขึ้นไป', 'से अधिक|से ज़्यादा|से ज्यादा|से ऊपर')
 const aboutAfter = words('左右|くらい|ぐらい|程度|前後|ほど')
+
 const percentWords = words(
   'percent',
   'por ciento|porcentaje|por cento',
@@ -194,6 +211,7 @@ const percentWords = words(
   'パーセント|เปอร์เซ็นต์|เปอร์เซนต์',
   'प्रतिशत|फ़ीसदी|फीसदी'
 )
+
 const digit = '0-9０-９०-९๐-๙'
 const number = `[${digit}]+(?:[.,．][${digit}]+)?`
 const percent = `(?:\\s*[%％﹪]|\\s*(?:${alternatives(percentWords)}))`
@@ -233,11 +251,13 @@ const chineseDigits: Record<string, number> = {
   八: 8,
   九: 9
 }
+
 /** A Chinese numeral from 0 to 100, with an optional 点 decimal. */
 function chineseValue(text: string) {
   const [whole = '', fraction] = text.split('点')
   let value = 0
   let current = 0
+
   for (const char of whole) {
     if (char === '百') {
       value += (current || 1) * 100
@@ -247,7 +267,9 @@ function chineseValue(text: string) {
       current = 0
     } else current = chineseDigits[char] ?? 0
   }
+
   value += current
+
   return fraction
     ? `${value}.${Array.from(fraction, (char) => chineseDigits[char] ?? 0).join('')}`
     : String(value)
@@ -279,11 +301,13 @@ const prefixed = (words: string[]) =>
     `^(?:${alternatives(words.map((word) => word.normalize('NFKC')))})`,
     'iu'
   )
+
 const suffixed = (words: string[]) =>
   new RegExp(
     `(?:${alternatives(words.map((word) => word.normalize('NFKC')))})$`,
     'iu'
   )
+
 const isBelow = [prefixed(below), suffixed(belowAfter)]
 const isAbove = [prefixed(above), suffixed(aboveAfter)]
 

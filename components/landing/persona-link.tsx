@@ -20,5 +20,6 @@ export function PersonaLink({
     () => intent.isActive(prefetchKey),
     serverSnapshot
   )
+
   return <Link {...props} data-prefetch-key={prefetchKey} prefetch={active} />
 }

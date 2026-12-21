@@ -16,21 +16,27 @@ async function main() {
       process.argv.slice(2).filter((arg) => !arg.startsWith('--persona='))
     )
   )
+
   const suite = suiteSchema.parse(
     await createLocalJourneyStore(process.cwd()).latest()
   )
+
   const bundle = loadBundle()
   const observations = []
+
   const selection = process.argv
     .find((arg) => arg.startsWith('--persona='))
     ?.slice('--persona='.length)
+
   for (const personaId of selection
     ? selection.split(',')
     : ['dogmatic-doomer', 'high-risk-accelerator', 'worried-novice']) {
     const opening = suite.journeys
       .find((j) => j.personaId === personaId)
       ?.steps.find((s) => s.disposition === 'usable')
+
     if (!opening?.answer) continue
+
     const response = await runAssessment(
       {
         requestId: `opening-${personaId}`,
@@ -42,10 +48,13 @@ async function main() {
       bundle,
       true
     )
+
     const interpretation = response.debug!.stages.find(
       (stage) => stage.name === 'A: interpret'
     )!
+
     const state = response.assessment
+
     const observation = {
       personaId,
       status: state.status,
@@ -56,7 +65,9 @@ async function main() {
       result: state.result,
       trace: response.debug
     }
+
     observations.push(observation)
+
     console.log(
       JSON.stringify({
         ...observation,
@@ -68,6 +79,7 @@ async function main() {
       })
     )
   }
+
   await writeFile(
     'eval/runs/opening-experiment.json',
     JSON.stringify(
@@ -82,9 +94,11 @@ async function main() {
     ) + '\n'
   )
 }
+
 void main().catch(() => {
   console.error(
     'Opening experiment stopped; inspect the request budget and last successful observation. Provider errors are omitted.'
   )
+
   process.exitCode = 1
 })

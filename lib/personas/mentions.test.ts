@@ -27,11 +27,13 @@ describe('profile mentions', () => {
 
   test('share first mentions across calls with one set', () => {
     const linked = new Set<string>()
+
     expect(mention('Ask Dario Amodei.', linked)).toEqual([
       { text: 'Ask ' },
       { text: 'Dario Amodei', slug: 'darioamodei' },
       { text: '.' }
     ])
+
     expect(mention('Dario Amodei replied.', linked)).toEqual([
       { text: 'Dario Amodei replied.' }
     ])
@@ -45,12 +47,14 @@ describe('profile mentions', () => {
       'Amodei alone'
     ])
       expect(mention(text)).toEqual([{ text }])
+
     expect(mention('Fei-Fei Li, Emily Bender and Emily M. Bender')).toEqual([
       { text: 'Fei-Fei Li', slug: 'drfeifei' },
       { text: ', ' },
       { text: 'Emily Bender', slug: 'emilymbender' },
       { text: ' and Emily M. Bender' }
     ])
+
     expect(mention('Noah Smith')).toEqual([
       { text: 'Noah Smith', slug: 'noahpinion' }
     ])
@@ -60,11 +64,13 @@ describe('profile mentions', () => {
     expect(profileMentions([])('Dario Amodei')).toEqual([
       { text: 'Dario Amodei' }
     ])
+
     expect(mention('')).toEqual([{ text: '' }])
   })
 
   test('give every multi-word catalog name its own profile', () => {
     const all = profileMentions(people)
+
     for (const { name, slug } of people.filter(({ name }) =>
       name.includes(' ')
     ))

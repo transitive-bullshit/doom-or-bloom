@@ -44,6 +44,7 @@ export function pageMetadata({
   // A page without translated content describes itself as its English original.
   const canonical = translated ? locale : defaultLocale
   const fullTitle = siteTitle(title)
+
   // Import the generated file so its dimensions and cache-busting URL track
   // regeneration (`pnpm social-image:generate`). Every social image is a PNG.
   const images = [
@@ -55,6 +56,7 @@ export function pageMetadata({
       type: 'image/png'
     }
   ]
+
   const openGraph: NonNullable<Metadata['openGraph']> = {
     ...(article ? { type: 'article', ...article } : { type: 'website' }),
     locale: openGraphLocale(canonical),
@@ -63,17 +65,21 @@ export function pageMetadata({
     description,
     url: url(canonical)
   }
+
   const twitter: NonNullable<Metadata['twitter']> = {
     card: 'summary_large_image',
     title: fullTitle,
     description
   }
+
   openGraph.images = images
   twitter.images = images
+
   if (translated) {
     openGraph.alternateLocale = locales
       .filter((other) => other !== locale)
       .map(openGraphLocale)
+
     return {
       title: fullTitle,
       description,
@@ -88,6 +94,7 @@ export function pageMetadata({
       twitter
     }
   }
+
   return {
     title: fullTitle,
     description,
@@ -110,6 +117,7 @@ export async function publicPageMetadata(
 ) {
   const page = publicPages.find((entry) => entry.key === key)!
   const [locale, t] = await Promise.all([getLocale(), getTranslations('Pages')])
+
   return pageMetadata({
     path: page.path,
     title: t(`${key}.title`),

@@ -25,6 +25,7 @@ function Swatch({ color, mark }: { color: string; mark: Mark }) {
         style={{ background: color }}
       />
     )
+
   return (
     <span
       aria-hidden
@@ -60,9 +61,11 @@ export function DataEstimates({
   // On wide screens each row is text, track, number; the number column fits
   // the longest figure so every track starts and ends at the same place.
   const longest = Math.max(...chart.rows.map((row) => row.figure.length))
+
   const columns = {
     '--estimate-template': `minmax(0, 1fr) minmax(0, 1.15fr) ${Math.max(3.5, longest * 0.5 + 0.5)}rem`
   } as CSSProperties
+
   return (
     <ChartFigure
       slot='blog-data-estimates'
@@ -146,16 +149,20 @@ function Row({
   mention: ProfileMentions
 }) {
   const color = toneColor[row.tone]
+
   // A stated single number ("≈3%") is a range of one point: draw it as a dot.
   const single =
     row.value === undefined && row.low !== undefined && row.low === row.high
+
   const range =
     !single && row.low !== undefined && row.high !== undefined
       ? { low: at(row.low), high: at(row.high) }
       : null
+
   const value = row.value ?? (single ? row.low : undefined)
   const point = value === undefined ? null : at(value)
   const below = Boolean(point?.below || range?.high.below)
+
   return (
     <div className='estimate-grid gap-x-4 gap-y-1' style={columns}>
       <div className='flex flex-col gap-1'>

@@ -47,6 +47,7 @@ export async function loadAssets() {
       document.fonts.add(face)
     })
   )
+
   await Promise.all(
     personas.map(async (p) => {
       const img = await loadImage(`personas/${p.img}`)
@@ -54,8 +55,10 @@ export async function loadAssets() {
       images.set(p.slug, img)
     })
   )
+
   // Warm up every font/weight combination so the first frame is not special.
   const c = document.createElement('canvas').getContext('2d')!
+
   for (const f of [
     '900 40px "Inter Tight"',
     '800 40px "Inter Tight"',
@@ -71,6 +74,7 @@ export async function loadAssets() {
     c.font = f
     c.fillText('Doom or Bloom?', 0, 40)
   }
+
   await document.fonts.ready
 }
 

@@ -1,6 +1,7 @@
 import { createLocalJourneyStore } from '../../lib/journeys/local-store'
 import { expect, test } from '@playwright/test'
 import type { JourneySuite } from '../../lib/journeys/schema'
+
 const suite = (await createLocalJourneyStore(
   process.cwd()
 ).latest()) as JourneySuite
@@ -15,31 +16,39 @@ test('persona page orders results, sources, answers and closing CTA, with no deb
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/users/amcafee')
+
   const ctas = page.getByRole('link', {
     name: 'Map your own worldview',
     exact: true
   })
+
   await expect(ctas).toHaveCount(2)
   const header = page.locator('main header')
   await expect(header).toHaveCSS('margin-top', '0px')
+
   await expect(
     header.getByRole('link', { name: 'Map your own worldview' })
   ).toHaveCount(0)
+
   // Public profiles carry only final results and answers, no evaluator state.
   await expect(page.getByRole('button', { name: 'Debug info' })).toHaveCount(0)
   await expect(page.getByText('completeParticipantEvidence')).toHaveCount(0)
+
   const assessment = page.getByRole('region', {
     name: 'Simulated Assessment',
     exact: true
   })
+
   const assessmentToggle = assessment.getByRole('button', {
     name: /View questions and simulated answers/
   })
+
   const answers = journey.steps.filter((step) => step.answer !== null)
   await expect(assessmentToggle).toHaveAttribute('aria-expanded', 'false')
   // Closed answers stay in the page's HTML.
   await expect(assessment.locator('article')).toHaveCount(answers.length)
   await expect(assessment.locator('article').first()).toBeHidden()
+
   const positions = await Promise.all(
     [
       page.locator('[data-slot="worldview-map"]'),
@@ -49,26 +58,34 @@ test('persona page orders results, sources, answers and closing CTA, with no deb
       ctas.last()
     ].map((locator) => locator.boundingBox())
   )
+
   for (let i = 1; i < positions.length; i++)
     expect(positions[i]!.y).toBeGreaterThan(positions[i - 1]!.y)
+
   await assessmentToggle.click()
   await expect(assessment.locator('article')).toHaveCount(answers.length)
+
   for (const [index, answer] of answers.entries()) {
     const article = assessment.locator('article').nth(index)
+
     await expect(article.getByRole('heading', { level: 3 })).toHaveText(
       answer.prompt.text
     )
+
     await expect(article).toContainText(answer.answer!)
   }
+
   await expect(
     assessment.getByRole('button', {
       name: 'Results after this answer',
       exact: true
     })
   ).toHaveCount(0)
+
   await page.setViewportSize({ width: 390, height: 844 })
   const mobileHeader = await header.boundingBox()
   expect(mobileHeader!.width).toBeLessThan(390)
+
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth
@@ -82,14 +99,18 @@ test('JSON field tooltips anchor to their text on wide screens', async ({
   await page.setViewportSize({ width: 1800, height: 1000 })
   // About's methodology example shows a recorded result in the JSON viewer.
   await page.goto('/about')
+
   const result = page.getByRole('region', {
     name: /simulated assessment result$/
   })
+
   // The example opens one level deep; field descriptions start below it.
   await result.getByRole('button', { name: /Expand .*\.experiment$/ }).click()
+
   const row = result.getByRole('button', {
     name: /(?:Expand|Collapse) .*\.influence$/
   })
+
   const key = row.locator('[data-json-token=key]')
   await key.hover()
   await expect(page.getByRole('tooltip')).toBeVisible()
@@ -110,12 +131,15 @@ test('persona profile labels use the handle and empty milestone timelines are om
   page
 }) => {
   await page.goto('/users/tszzl')
+
   await expect(
     page
       .locator('main header')
       .getByRole('link', { name: 'x.com/tszzl', exact: true })
   ).toBeVisible()
+
   await expect(page.getByText(/milestone timeline$/)).toHaveCount(0)
+
   await expect(
     page.getByText(/No milestone timing was established/)
   ).toHaveCount(0)

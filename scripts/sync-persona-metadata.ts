@@ -26,15 +26,20 @@ const { positionals, values: args } = parseArgs({
     all: { type: 'boolean', default: false }
   }
 })
+
 const mode = positionals[0]
+
 if (mode !== 'plan' && mode !== 'write')
   throw new Error('Choose plan or write.')
+
 if (!args.env) throw new Error('Pass --env with the target database settings.')
 if (!args.ids === !args.all) throw new Error('Pass either --ids or --all.')
 const catalog = catalogMetadata()
+
 const slugs = args.all
   ? catalog.map((profile) => profile.slug)
   : [...new Set(args.ids!.split(','))]
+
 const desired = slugs.map((slug) => {
   const metadata = catalog.find((profile) => profile.slug === slug)
   if (!metadata) throw new Error(`${slug}: not in components/landing/people.ts`)
@@ -43,6 +48,7 @@ const desired = slugs.map((slug) => {
 })
 
 const show = (value: unknown) => JSON.stringify(value) ?? 'missing'
+
 function changedFields(before: PersonaMetadata, after: PersonaMetadata) {
   return [...new Set([...Object.keys(before), ...Object.keys(after)])]
     .filter(
@@ -59,41 +65,51 @@ function changedFields(before: PersonaMetadata, after: PersonaMetadata) {
 }
 
 const target = targetPool(args.env, mode === 'write')
+
 async function current() {
   const { rows } = await target.query<{ slug: string; metadata: unknown }>(
     'SELECT slug, metadata FROM personas WHERE slug = ANY($1)',
     [slugs]
   )
+
   return new Map(
     rows.map((row) => [row.slug, personaMetadataSchema.parse(row.metadata)])
   )
 }
+
 try {
   const before = await current()
   const missing = desired.filter((profile) => !before.has(profile.slug))
+
   const changes = desired.filter(
     (profile) =>
       before.has(profile.slug) &&
       changedFields(before.get(profile.slug)!, profile).length
   )
+
   for (const profile of changes)
     console.log(
       `${profile.slug}:\n${changedFields(before.get(profile.slug)!, profile).join('\n')}`
     )
+
   for (const profile of missing)
     console.log(`${profile.slug}: not in the target; import it with its run`)
+
   console.log(
     `${changes.length} to update, ${desired.length - changes.length - missing.length} unchanged, ${missing.length} not in the target.`
   )
+
   if (mode === 'write' && changes.length) {
     const updated = await personaRepository(target).updateProfiles(changes)
     const after = await current()
+
     for (const profile of changes)
       if (
         !updated.includes(profile.slug) ||
         !isDeepStrictEqual(after.get(profile.slug), profile)
       )
         throw new Error(`${profile.slug}: the target did not keep the update`)
+
     console.log(`Updated and verified ${updated.length} profiles.`)
   }
 } finally {

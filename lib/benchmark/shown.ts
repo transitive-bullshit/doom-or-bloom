@@ -20,6 +20,7 @@ export function shownResult(result: Result): Shown {
     result.experiment?.evidenceRevision === result.evidenceRevision
       ? presentPdoom(result.experiment.pdoom)
       : null
+
   const shown: Shown = {
     ...resultPlacement(result),
     pdoom: pdoom?.estimate ?? null,
@@ -27,8 +28,10 @@ export function shownResult(result: Result): Shown {
     pdoomSource: pdoom?.source ?? null,
     insufficient: result.insufficient
   }
+
   if (pdoom?.estimate === undefined && pdoom?.bounds)
     shown.pdoomBounds = pdoom.bounds
+
   return shown
 }
 

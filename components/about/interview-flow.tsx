@@ -23,6 +23,7 @@ function Lane({ title, items }: { title: string; items: string[] }) {
  */
 export function InterviewFlow() {
   const t = useTranslations('About.methodology.flow')
+
   return (
     <figure aria-label={t('label')} className='flex flex-col gap-2 text-sm'>
       <ol className='grid grid-cols-1 gap-2 sm:grid-cols-4'>

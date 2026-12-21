@@ -11,6 +11,7 @@ export async function createReportZip(
     resultsImage.arrayBuffer(),
     mapImage.arrayBuffer()
   ])
+
   return new Promise((resolve, reject) => {
     zip(
       {

@@ -10,6 +10,7 @@ export type PublicProfileRow = NonNullable<
 >
 
 const sources = personaProfileSchema.pick({ sources: true })
+
 const answersSchema = z.array(
   z.strictObject({
     id: z.string(),

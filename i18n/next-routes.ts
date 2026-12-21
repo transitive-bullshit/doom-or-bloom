@@ -57,6 +57,7 @@ export function localeRedirects() {
       const has = [
         { type: 'cookie' as const, key: localeCookie.name, value: locale }
       ]
+
       return [
         { source: '/', has, destination: `/${locale}`, permanent: false },
         {

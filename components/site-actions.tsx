@@ -6,9 +6,11 @@ import { Moon, Sun } from 'lucide-react'
 import { SiteSocialLinks } from '@/components/site-social-links'
 import { HeaderAccount } from '@/components/header-account'
 import { Button } from '@/components/ui/button'
+
 export function SiteActions() {
   const { resolvedTheme, setTheme } = useTheme()
   const t = useTranslations('Header')
+
   return (
     <nav
       className='flex max-w-full flex-wrap items-center justify-end gap-1'

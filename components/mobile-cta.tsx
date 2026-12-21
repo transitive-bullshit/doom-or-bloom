@@ -13,6 +13,7 @@ export function MobileCta({
   label?: string
 } = {}) {
   const t = useTranslations('Cta')
+
   return (
     <>
       <div aria-hidden='true' className='h-16 sm:hidden' />

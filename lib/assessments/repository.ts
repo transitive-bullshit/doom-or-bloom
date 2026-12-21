@@ -41,18 +41,24 @@ export function fingerprint(value: unknown): string {
               .map(([k, val]) => [k, canonical(val)])
           )
         : v
+
   return createHash('sha256')
     .update(JSON.stringify(canonical(value)))
     .digest('hex')
 }
+
 type RecordRow = typeof assessments.$inferSelect
 type OperationRow = typeof assessmentOperations.$inferSelect
+
 const missing = () =>
   new AssessmentError('not_found', 404, 'Assessment not found.')
+
 const conflict = (message: string, code = 'conflict') =>
   new AssessmentError(code, 409, message)
+
 const expired = (op: OperationRow) =>
   op.status === 'running' && op.deadline.getTime() <= Date.now()
+
 function operationView(op: OperationRow) {
   return {
     id: op.id,
@@ -68,7 +74,9 @@ function operationView(op: OperationRow) {
     retryOf: op.retryOf
   }
 }
+
 type OperationView = ReturnType<typeof operationView>
+
 export type OwnedAssessment = {
   assessment: Assessment
   visibility: RecordRow['visibility']
@@ -78,16 +86,19 @@ export type OwnedAssessment = {
   operation: OperationView | null
   unsaved?: boolean
 }
+
 export type OperationOutcome = {
   debug?: DebugTrace
   provider?: 'live' | 'fixture'
   operation: OperationView
   assessment?: Assessment
 }
+
 type ExecutionStats = {
   physicalRequestCount: number
   failures: Array<{ stage: string; status: number | null; attempt: number }>
 }
+
 export type Evaluator = (
   state: Assessment,
   input: Submission,
@@ -97,14 +108,18 @@ export type Evaluator = (
 
 export function assessmentRepository(pool: Pool) {
   const db = drizzle(pool)
+
   type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
   async function nextTitle(tx: Transaction, ownerId: string) {
     const [row] = await tx
       .select({ total: count() })
       .from(assessments)
       .where(eq(assessments.ownerId, ownerId))
+
     return `Your AI worldview #${row!.total + 1}`
   }
+
   async function owned(
     tx: typeof db | Transaction,
     ownerId: string,
@@ -115,10 +130,12 @@ export function assessmentRepository(pool: Pool) {
       .select()
       .from(assessments)
       .where(and(eq(assessments.id, id), eq(assessments.ownerId, ownerId)))
+
     const [row] = await (lock ? query.for('update') : query)
     if (!row) throw missing()
     return row
   }
+
   async function snapshot(
     tx: typeof db | Transaction,
     assessmentId: string,
@@ -133,11 +150,13 @@ export function assessmentRepository(pool: Pool) {
           eq(assessmentSnapshots.assessmentId, assessmentId)
         )
       )
+
     if (!row || row.format !== 'assessment_v1') throw missing()
     const state = assessmentSchema.parse(row.payload)
     if (!row.hasResult) state.result = null
     return state
   }
+
   async function interruptExpired(tx: Transaction, id: string) {
     await tx
       .update(assessmentOperations)
@@ -154,8 +173,10 @@ export function assessmentRepository(pool: Pool) {
         )
       )
   }
+
   async function assertIdle(tx: Transaction, id: string) {
     await interruptExpired(tx, id)
+
     const [running] = await tx
       .select({ id: assessmentOperations.id })
       .from(assessmentOperations)
@@ -165,6 +186,7 @@ export function assessmentRepository(pool: Pool) {
           eq(assessmentOperations.status, 'running')
         )
       )
+
     if (running)
       throw new AssessmentError(
         'busy',
@@ -172,17 +194,20 @@ export function assessmentRepository(pool: Pool) {
         'An operation is still processing. Please wait.'
       )
   }
+
   async function insertSnapshot(
     tx: Transaction,
     state: Assessment,
     operationId: string | null = null
   ) {
     const id = randomUUID()
+
     const payload = assessmentSchema.parse({
       ...state,
       draft: '',
       eventMarkers: []
     })
+
     await tx.insert(assessmentSnapshots).values({
       id,
       assessmentId: state.id,
@@ -194,21 +219,26 @@ export function assessmentRepository(pool: Pool) {
       operationId,
       hasResult: payload.result !== null
     })
+
     return id
   }
+
   async function outcome(
     tx: typeof db | Transaction,
     op: OperationRow
   ): Promise<OperationOutcome> {
     const result: OperationOutcome = { operation: operationView(op) }
+
     if (op.resultingSnapshotId)
       result.assessment = await snapshot(
         tx,
         op.assessmentId,
         op.resultingSnapshotId
       )
+
     return result
   }
+
   return {
     async create(
       ownerId: string,
@@ -218,18 +248,21 @@ export function assessmentRepository(pool: Pool) {
       country: string | null = null
     ) {
       const digest = fingerprint({ model, onlyIfEmpty })
+
       return db.transaction(async (tx) => {
         const [owner] = await tx
           .select({ id: user.id })
           .from(user)
           .where(eq(user.id, ownerId))
           .for('update')
+
         if (!owner)
           throw new AssessmentError(
             'unauthorized',
             401,
             'Start a new browser session.'
           )
+
         const [previous] = await tx
           .select()
           .from(assessments)
@@ -239,24 +272,31 @@ export function assessmentRepository(pool: Pool) {
               eq(assessments.createRequestKey, requestKey)
             )
           )
+
         if (previous) {
           if (previous.createFingerprint !== digest)
             throw conflict(
               'This creation key was already used for different input.'
             )
+
           return { id: previous.id }
         }
+
         if (onlyIfEmpty) {
           const [existing] = await tx
             .select({ id: assessments.id })
             .from(assessments)
             .where(eq(assessments.ownerId, ownerId))
             .limit(1)
+
           if (existing) return { id: null }
         }
+
         const id = randomUUID(),
           snapshotId = randomUUID()
+
         const state = createAssessment(id, model)
+
         await tx.insert(assessments).values({
           id,
           ownerId,
@@ -267,6 +307,7 @@ export function assessmentRepository(pool: Pool) {
           createFingerprint: digest,
           country
         })
+
         await tx.insert(assessmentSnapshots).values({
           id: snapshotId,
           assessmentId: id,
@@ -277,6 +318,7 @@ export function assessmentRepository(pool: Pool) {
           evidenceRevision: 0,
           hasResult: false
         })
+
         return { id }
       })
     },
@@ -285,6 +327,7 @@ export function assessmentRepository(pool: Pool) {
         .select()
         .from(usedAssessmentDrafts)
         .where(eq(usedAssessmentDrafts.id, id))
+
       return Boolean(row)
     },
     async list(ownerId: string) {
@@ -306,6 +349,7 @@ export function assessmentRepository(pool: Pool) {
         )
         .where(eq(assessments.ownerId, ownerId))
         .orderBy(desc(assessments.createdAt))
+
       return rows.map((row, index) => ({
         ...row,
         title: row.title ?? `Your AI worldview #${rows.length - index}`
@@ -315,6 +359,7 @@ export function assessmentRepository(pool: Pool) {
       return db.transaction(
         async (tx) => {
           const row = await owned(tx, ownerId, id)
+
           const [op] = await tx
             .select()
             .from(assessmentOperations)
@@ -324,6 +369,7 @@ export function assessmentRepository(pool: Pool) {
               desc(assessmentOperations.id)
             )
             .limit(1)
+
           return {
             assessment: await snapshot(tx, id, row.currentSnapshotId),
             visibility: row.visibility,
@@ -342,6 +388,7 @@ export function assessmentRepository(pool: Pool) {
       requestKey: string
     ) {
       await owned(db, ownerId, assessmentId)
+
       const [op] = await db
         .select()
         .from(assessmentOperations)
@@ -351,6 +398,7 @@ export function assessmentRepository(pool: Pool) {
             eq(assessmentOperations.requestKey, requestKey)
           )
         )
+
       if (!op) throw missing()
       return outcome(db, op)
     },
@@ -367,6 +415,7 @@ export function assessmentRepository(pool: Pool) {
         operation: input.operation,
         retryOf: input.retryOf ?? null
       })
+
       const accepted = await db.transaction(async (tx) => {
         if (draft) {
           if (
@@ -375,13 +424,16 @@ export function assessmentRepository(pool: Pool) {
             input.operation.type !== 'answer'
           )
             throw conflict('Submit an answer to start this assessment.')
+
           const [reserved] = await tx
             .insert(usedAssessmentDrafts)
             .values({ id: draft.id })
             .onConflictDoNothing()
             .returning()
+
           if (reserved) {
             const snapshotId = randomUUID()
+
             await tx.insert(assessments).values({
               id: draft.id,
               ownerId,
@@ -392,6 +444,7 @@ export function assessmentRepository(pool: Pool) {
               createFingerprint: fingerprint(draft),
               country
             })
+
             await tx.insert(assessmentSnapshots).values({
               id: snapshotId,
               assessmentId: draft.id,
@@ -404,7 +457,9 @@ export function assessmentRepository(pool: Pool) {
             })
           }
         }
+
         const row = await owned(tx, ownerId, input.assessmentId, true)
+
         const [prior] = await tx
           .select()
           .from(assessmentOperations)
@@ -414,21 +469,27 @@ export function assessmentRepository(pool: Pool) {
               eq(assessmentOperations.requestKey, input.requestKey)
             )
           )
+
         if (prior) {
           if (prior.fingerprint !== digest)
             throw conflict(
               'This request key was already used for different input.'
             )
+
           return { replay: await outcome(tx, prior) }
         }
+
         await assertIdle(tx, row.id)
+
         if (row.visibility === 'public')
           throw conflict(
             'This assessment is published. Continue in a new assessment or make it private.',
             'published'
           )
+
         if (row.revision !== input.expectedRevision)
           throw conflict('This assessment changed. Refresh before submitting.')
+
         if (input.retryOf) {
           const [priorAttempt] = await tx
             .select()
@@ -439,6 +500,7 @@ export function assessmentRepository(pool: Pool) {
                 eq(assessmentOperations.assessmentId, row.id)
               )
             )
+
           if (
             !priorAttempt ||
             !['failed', 'interrupted'].includes(priorAttempt.status) ||
@@ -449,7 +511,9 @@ export function assessmentRepository(pool: Pool) {
               'This operation cannot be retried from the current assessment.'
             )
         }
+
         const state = await snapshot(tx, row.id, row.currentSnapshotId)
+
         const [op] = await tx
           .insert(assessmentOperations)
           .values({
@@ -465,21 +529,27 @@ export function assessmentRepository(pool: Pool) {
             retryOf: input.retryOf
           })
           .returning()
+
         return { op: op!, state }
       })
+
       if ('replay' in accepted) return accepted.replay!
       const { op, state } = accepted
       const stats: ExecutionStats = { physicalRequestCount: 0, failures: [] }
+
       try {
         const deadlineSignal = AbortSignal.timeout(
           Math.max(1, op.deadline.getTime() - Date.now())
         )
+
         const operationSignal = signal
           ? AbortSignal.any([signal, deadlineSignal])
           : deadlineSignal
+
         operationSignal.throwIfAborted()
         const response = await evaluate(state, input, operationSignal, stats)
         operationSignal.throwIfAborted()
+
         const next = assessmentSchema.parse({
           ...restoreLocalInteraction(
             state,
@@ -490,8 +560,10 @@ export function assessmentRepository(pool: Pool) {
           draft: '',
           eventMarkers: []
         })
+
         if (next.id !== state.id || next.revision !== state.revision + 1)
           throw new Error('Invalid evaluator revision')
+
         return await db.transaction(async (tx) => {
           // Owner may be claimed during inference. Identity was authorized on acceptance;
           // commit requires the same operation, assessment, and unchanged revision.
@@ -500,11 +572,14 @@ export function assessmentRepository(pool: Pool) {
             .from(assessments)
             .where(eq(assessments.id, state.id))
             .for('update')
+
           if (!row) throw missing()
+
           const [current] = await tx
             .select()
             .from(assessmentOperations)
             .where(eq(assessmentOperations.id, op.id))
+
           if (
             !current ||
             current.status !== 'running' ||
@@ -515,16 +590,20 @@ export function assessmentRepository(pool: Pool) {
             throw conflict(
               'This operation is no longer current. Refresh to see the saved state.'
             )
+
           const snapshotId = await insertSnapshot(tx, next, op.id)
+
           const changes: Partial<typeof assessments.$inferInsert> = {
             revision: next.revision,
             currentSnapshotId: snapshotId,
             updatedAt: new Date()
           }
+
           await tx
             .update(assessments)
             .set(changes)
             .where(eq(assessments.id, row.id))
+
           const [done] = await tx
             .update(assessmentOperations)
             .set({
@@ -536,11 +615,14 @@ export function assessmentRepository(pool: Pool) {
             })
             .where(eq(assessmentOperations.id, op.id))
             .returning()
+
           const result = await outcome(tx, done!)
+
           if (response.debug) {
             result.debug = response.debug
             result.provider = response.provider
           }
+
           return result
         })
       } catch (err) {
@@ -550,14 +632,17 @@ export function assessmentRepository(pool: Pool) {
           .select()
           .from(assessmentOperations)
           .where(eq(assessmentOperations.id, op.id))
+
         if (!saved) throw missing()
         if (saved.status !== 'running') return outcome(db, saved)
+
         // A budget block keeps its own category so the owner sees why; the
         // submitted input stays in this operation for an explicit retry.
         const category =
           err instanceof AssessmentError
             ? err.code
             : (budgetFailureCategory(err) ?? 'evaluation_failed')
+
         const [failed] = await db
           .update(assessmentOperations)
           .set({
@@ -574,11 +659,14 @@ export function assessmentRepository(pool: Pool) {
             )
           )
           .returning()
+
         if (failed) return outcome(db, failed)
+
         const [resolved] = await db
           .select()
           .from(assessmentOperations)
           .where(eq(assessmentOperations.id, op.id))
+
         if (!resolved) throw missing()
         return outcome(db, resolved)
       }
@@ -592,11 +680,14 @@ export function assessmentRepository(pool: Pool) {
       await db.transaction(async (tx) => {
         const row = await owned(tx, ownerId, id, true)
         await assertIdle(tx, id)
+
         if (row.revision !== expectedRevision)
           throw conflict('This assessment changed. Refresh before publishing.')
+
         // Repeating publication must not attach a profile to an anonymous publication.
         if (row.visibility === visibility) return
         const state = await snapshot(tx, id, row.currentSnapshotId)
+
         if (
           visibility === 'public' &&
           (!state.result ||
@@ -606,7 +697,9 @@ export function assessmentRepository(pool: Pool) {
             'View your results before publishing.',
             'results_required'
           )
+
         let publishedProfile: Publisher | null = null
+
         if (visibility === 'public') {
           const [publisher] = await tx
             .select({
@@ -617,6 +710,7 @@ export function assessmentRepository(pool: Pool) {
             })
             .from(user)
             .where(eq(user.id, ownerId))
+
           if (publisher && !publisher.anonymous) {
             const [identity] = await tx
               .select({ accountId: account.accountId })
@@ -628,6 +722,7 @@ export function assessmentRepository(pool: Pool) {
                 )
               )
               .limit(1)
+
             publishedProfile = {
               name: publisher.name,
               username: identity ? publisher.username : null,
@@ -638,6 +733,7 @@ export function assessmentRepository(pool: Pool) {
             }
           }
         }
+
         const changes: Partial<typeof assessments.$inferInsert> = {
           visibility,
           publishedProfile,
@@ -645,6 +741,7 @@ export function assessmentRepository(pool: Pool) {
             visibility === 'public' ? row.currentSnapshotId : null,
           updatedAt: new Date()
         }
+
         await tx.update(assessments).set(changes).where(eq(assessments.id, id))
       })
     },
@@ -669,7 +766,9 @@ export function assessmentRepository(pool: Pool) {
             .where(
               and(eq(assessments.id, id), eq(assessments.visibility, 'public'))
             )
+
           if (!row?.publishedSnapshotId) throw missing()
+
           if (row.origin === 'simulation') {
             const [saved] = await tx
               .select()
@@ -680,11 +779,14 @@ export function assessmentRepository(pool: Pool) {
                   eq(assessmentSnapshots.assessmentId, id)
                 )
               )
+
             const [profile] = await tx
               .select()
               .from(personas)
               .where(eq(personas.id, row.personaId!))
+
             if (!saved || !profile) throw missing()
+
             return {
               kind: 'simulation' as const,
               id: row.id,
@@ -694,7 +796,9 @@ export function assessmentRepository(pool: Pool) {
               simulation: simulationPayload.parse(saved.payload)
             }
           }
+
           const state = await snapshot(tx, id, row.publishedSnapshotId)
+
           return {
             kind: 'participant' as const,
             id: row.id,
@@ -725,9 +829,11 @@ export function assessmentRepository(pool: Pool) {
           .from(user)
           .where(eq(user.id, ownerId))
           .for('update')
+
         if (!owner) throw missing()
         const source = await owned(tx, ownerId, sourceId, true)
         await assertIdle(tx, sourceId)
+
         if (
           source.origin !== 'participant' ||
           source.visibility !== 'public' ||
@@ -736,10 +842,12 @@ export function assessmentRepository(pool: Pool) {
           throw conflict(
             'Only your published assessment can be continued in a new assessment.'
           )
+
         const digest = fingerprint({
           sourceId,
           snapshot: source.publishedSnapshotId
         })
+
         const [prior] = await tx
           .select()
           .from(assessments)
@@ -749,24 +857,31 @@ export function assessmentRepository(pool: Pool) {
               eq(assessments.createRequestKey, requestKey)
             )
           )
+
         if (prior) {
           if (prior.createFingerprint !== digest)
             throw conflict('Creation key already used for different input.')
+
           return { id: prior.id }
         }
+
         const inherited = await snapshot(
           tx,
           sourceId,
           source.publishedSnapshotId
         )
+
         if (inherited.prompts.length >= 30)
           throw conflict(
             'This conversation has reached 30 questions. Start a new assessment.',
             'question_limit'
           )
+
         const id = randomUUID(),
           snapshotId = randomUUID()
+
         const state = forkAssessment(inherited, id)
+
         await tx.insert(assessments).values({
           id,
           ownerId,
@@ -782,6 +897,7 @@ export function assessmentRepository(pool: Pool) {
           promptCeiling: state.promptCeiling,
           country
         })
+
         await tx.insert(assessmentSnapshots).values({
           id: snapshotId,
           assessmentId: id,
@@ -792,6 +908,7 @@ export function assessmentRepository(pool: Pool) {
           evidenceRevision: state.evidenceRevision,
           hasResult: state.result !== null
         })
+
         return { id }
       })
     },
@@ -799,6 +916,7 @@ export function assessmentRepository(pool: Pool) {
     async remove(ownerId: string, id: string) {
       return db.transaction(async (tx) => {
         await owned(tx, ownerId, id, true)
+
         // The row lock waits for a link being created, so none is missed.
         const links = await tx
           .select({ id: shareSnapshots.id })
@@ -809,6 +927,7 @@ export function assessmentRepository(pool: Pool) {
               isNull(shareSnapshots.revokedAt)
             )
           )
+
         await tx.delete(assessments).where(eq(assessments.id, id))
         return { shareLinkIds: links.map((link) => link.id) }
       })

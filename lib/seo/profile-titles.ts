@@ -37,6 +37,7 @@ export const titleTopicIds = [
   'future',
   'pdoom'
 ] as const
+
 export type TitleTopic = (typeof titleTopicIds)[number]
 
 /** Topics whose full form names AI. */
@@ -50,6 +51,7 @@ const namesAi = new Set<TitleTopic>([
   'bubble',
   'future'
 ])
+
 /** Topics with a shorter form once an earlier topic has named AI. */
 const shortens = new Set<TitleTopic>([
   'safety',
@@ -99,6 +101,7 @@ export const profileTitleStudy = profileTitleStudySchema.parse(study)
 
 /** Map bands, from the October 2 decision page: outlook below 0.4, 0.4 to below 0.8, 0.8 and up. */
 const outlookBands = { concern: 0.4, bloom: 0.8 } as const
+
 export type OutlookBand = 'concern' | 'middle' | 'bloom'
 
 export function outlookBand(outlook: number | null): OutlookBand | null {
@@ -122,15 +125,19 @@ type Profile = { slug: string; name: string; outlook: number | null }
  */
 function topicPhrases(t: Translator, topics: TitleTopic[]) {
   const ordered = titleTopicIds.filter((topic) => topics.includes(topic))
+
   // "The future of AI" leads unless another topic already names AI; then it
   // closes the list as "the future".
   const futureLeads =
     ordered.includes('future') &&
     !ordered.some((topic) => topic !== 'future' && namesAi.has(topic))
+
   const sequence = futureLeads
     ? (['future', ...ordered.filter((topic) => topic !== 'future')] as const)
     : ordered
+
   let aiNamed = false
+
   const phrases = sequence.map((topic) => {
     const phrase =
       aiNamed && shortens.has(topic)
@@ -138,9 +145,11 @@ function topicPhrases(t: Translator, topics: TitleTopic[]) {
             `Profiles.titleTopicAfterAi.${topic}` as 'Profiles.titleTopicAfterAi.safety'
           )
         : t(`Profiles.titleTopic.${topic}`)
+
     if (namesAi.has(topic)) aiNamed = true
     return phrase
   })
+
   return aiNamed ? phrases : [t('Profiles.titleTopic.ai'), ...phrases]
 }
 
@@ -169,6 +178,7 @@ export function renderProfileTitle(
 }
 
 const english = englishTranslator()
+
 const fits = (title: string) =>
   googleTitleWidth(siteTitle(title)) <= googleTitleLimit
 
@@ -183,15 +193,19 @@ export function profileTitleChoice({
   outlook
 }: Profile): ProfileTitleChoice {
   const topics = profileTitleStudy.people[slug]?.topics ?? []
+
   for (let count = topics.length; count > 0; count--) {
     const choice = { source: 'search', topics: topics.slice(0, count) } as const
     if (fits(renderProfileTitle(english, 'en', name, choice))) return choice
   }
+
   const band = outlookBand(outlook)
+
   if (band) {
     const choice = { source: 'map', band } as const
     if (fits(renderProfileTitle(english, 'en', name, choice))) return choice
   }
+
   return { source: 'fallback' }
 }
 

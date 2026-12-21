@@ -6,6 +6,7 @@ validateServerEnv(process.env, { testDatabase: true })
 
 const baseURL = portlessUrl('browser-tests.doom-or-bloom')
 const database = process.env.TEST_DATABASE_URL
+
 if (!database || !new URL(database).pathname.endsWith('_test'))
   throw new Error('Set TEST_DATABASE_URL to a dedicated native test database')
 export default defineConfig({

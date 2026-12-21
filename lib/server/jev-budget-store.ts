@@ -21,6 +21,7 @@ import {
 } from './jev-budget'
 
 const provider = 'typesafe'
+
 // Signals carry only aggregate spend and limits, never participant data.
 const signal = (
   event: string,
@@ -37,10 +38,13 @@ const signal = (
 // A malformed budget keeps the default ceiling instead of failing startup:
 // a typo while raising the budget must not take the site down.
 let reportedInvalidConfig = false
+
 function configuredLimits() {
   const configured = jevBudgetLimits()
+
   if (configured.invalid.length && !reportedInvalidConfig) {
     reportedInvalidConfig = true
+
     signal(
       'jev_budget_config_invalid',
       {
@@ -50,18 +54,21 @@ function configuredLimits() {
       'error'
     )
   }
+
   return configured
 }
 
 export function jevBudgetStore(pool: Pool) {
   const db = drizzle(pool)
   const limitsFor = (limits?: JevBudgetLimits) => limits ?? configuredLimits()
+
   return {
     async state(
       now = new Date(),
       limits?: JevBudgetLimits
     ): Promise<JevBudgetState> {
       const periods = budgetPeriods(now)
+
       const { rows } = await db.execute<{
         month: string | null
         day: string | null
@@ -74,7 +81,9 @@ export function jevBudgetStore(pool: Pool) {
             where ${jevSpend.period} = 'day' and ${jevSpend.periodStart} = ${periods.day}) as day,
           (select ${jevProviderStatus.outOfCreditsAt} from ${jevProviderStatus}
             where ${jevProviderStatus.provider} = ${provider}) as out_of_credits_at`)
+
       const row = rows[0]
+
       return budgetState(
         {
           spent: { month: Number(row?.month ?? 0), day: Number(row?.day ?? 0) },
@@ -91,6 +100,7 @@ export function jevBudgetStore(pool: Pool) {
       const cost = jevCostNanoUsd(usage)
       if (!usage.requests && !cost) return []
       const periods = budgetPeriods(now)
+
       const values = (['month', 'day'] as const).map((period) => ({
         period,
         periodStart: periods[period],
@@ -100,6 +110,7 @@ export function jevBudgetStore(pool: Pool) {
         requests: usage.requests,
         updatedAt: now
       }))
+
       // One statement locks month then day in a fixed order: concurrent
       // writers serialize on each row and every increment is retained.
       const rows = await db
@@ -120,7 +131,9 @@ export function jevBudgetStore(pool: Pool) {
           periodStart: jevSpend.periodStart,
           costNanoUsd: jevSpend.costNanoUsd
         })
+
       const configured = limitsFor(limits)
+
       const crossings = rows.flatMap((row) =>
         crossedThresholds(
           row.costNanoUsd - cost,
@@ -128,6 +141,7 @@ export function jevBudgetStore(pool: Pool) {
           configured[row.period as BudgetPeriod]
         ).map((threshold) => ({ ...row, threshold }))
       )
+
       for (const crossing of crossings)
         signal(
           'jev_budget_threshold_crossed',
@@ -146,6 +160,7 @@ export function jevBudgetStore(pool: Pool) {
           },
           crossing.threshold >= 1 ? 'error' : 'warn'
         )
+
       return crossings
     },
     /** Starts a provider hold; true only for the request that started it. */
@@ -164,6 +179,7 @@ export function jevBudgetStore(pool: Pool) {
           setWhere: sql`${jevProviderStatus.outOfCreditsAt} <= excluded.out_of_credits_at - ${`${providerHoldMs} milliseconds`}::interval`
         })
         .returning({ provider: jevProviderStatus.provider })
+
       if (rows.length)
         signal(
           'jev_provider_out_of_credits',
@@ -174,10 +190,12 @@ export function jevBudgetStore(pool: Pool) {
           },
           'error'
         )
+
       return rows.length > 0
     }
   }
 }
+
 export type JevBudgetStore = ReturnType<typeof jevBudgetStore>
 
 /**
@@ -189,6 +207,7 @@ export type JevBudgetStore = ReturnType<typeof jevBudgetStore>
 export function jevBudgetGuard(store: JevBudgetStore) {
   let checked: Promise<void> | undefined
   const usage: JevUsage = { input_tokens: 0, output_tokens: 0, requests: 0 }
+
   return {
     check() {
       checked ??= store.state().then(
@@ -204,6 +223,7 @@ export function jevBudgetGuard(store: JevBudgetStore) {
           })
         }
       )
+
       return checked
     },
     add: (call: Omit<JevUsage, 'requests'>) => {
@@ -213,6 +233,7 @@ export function jevBudgetGuard(store: JevBudgetStore) {
     },
     async failed(error: unknown) {
       if (!isProviderOutOfCredits(error)) return
+
       await store.markProviderOutOfCredits().catch((err: unknown) =>
         reportServerError('jev_budget_unavailable', err, {
           boundary: 'jev_budget',
@@ -225,6 +246,7 @@ export function jevBudgetGuard(store: JevBudgetStore) {
       if (!usage.requests) return
       const recorded = { ...usage }
       usage.input_tokens = usage.output_tokens = usage.requests = 0
+
       await store.record(recorded).catch((err: unknown) =>
         reportServerError('jev_budget_unavailable', err, {
           boundary: 'jev_budget',
@@ -246,6 +268,7 @@ export async function participantBudgetBlocked(store: JevBudgetStore) {
       boundary: 'jev_budget',
       application: { effect: 'budget_notice_skipped' }
     })
+
     return null
   }
 }

@@ -63,9 +63,11 @@ export function PairPlot({
   const [selected, setSelected] = useState(pairs[0]!.key)
   const pair = pairs.find((entry) => entry.key === selected)!
   const chosen = new Set<string>(pair.points)
+
   const [first, second] = pair.points.map((key) =>
     points.find((point) => point.key === key)!
   )
+
   return (
     <div className='flex flex-col gap-4'>
       <ToggleGroup
@@ -150,6 +152,7 @@ export function PairPlot({
           )}
           {points.map((point, index) => {
             const on = Boolean(point.key && chosen.has(point.key))
+
             return (
               <circle
                 key={point.key ?? index}
@@ -191,10 +194,12 @@ export function PairPlot({
         {points.map((point, index) => {
           if (!point.label) return null
           const on = Boolean(point.key && chosen.has(point.key))
+
           const gap =
             on && point.avatar
               ? `calc(${portrait} / 2 + 4px)`
               : `calc(${on ? radius.pair : radius.other} * 100cqw / ${width} + 4px)`
+
           const style: CSSProperties = {
             left: `${(px(point.outlook) / width) * 100}%`,
             top: `calc(${(py(point.transformation) / height) * 100}% + ${point.shift ?? 0}px)`,
@@ -203,6 +208,7 @@ export function PairPlot({
                 ? `translate(calc(-100% - ${gap}), -50%)`
                 : `translate(${gap}, -50%)`
           }
+
           return (
             <span
               key={point.key ?? index}

@@ -26,12 +26,16 @@ export async function renderShareCard(
   const people = data.closestPersonaIds.length
     ? await loadPersonaComparisons()
     : []
+
   const selected = data.closestPersonaIds.map((id) => {
     const person = people.find((person) => person.id === id)
+
     if (!person)
       throw Object.assign(new LimitError('Unknown persona'), { status: 400 })
+
     return person
   })
+
   const matches = await Promise.all(
     selected.map(async ({ id, name, avatar }) => ({
       id,
@@ -39,6 +43,7 @@ export async function renderShareCard(
       portrait: await loadSocialPortrait(avatar)
     }))
   )
+
   const date = data.generatedAt
     ? new Intl.DateTimeFormat(languageTag(options.locale), {
         month: 'short',
@@ -47,6 +52,7 @@ export async function renderShareCard(
         timeZone: 'UTC'
       }).format(new Date(data.generatedAt))
     : undefined
+
   return render(
     <div style={{ width: 1200, height: 630, display: 'flex' }}>
       {ShareCard({

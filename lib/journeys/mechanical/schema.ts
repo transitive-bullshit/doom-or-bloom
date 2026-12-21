@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { limits, vectorSchema } from '@/lib/assessment/schema'
+
 export const mechanicalCaseSchema = z.strictObject({
   id: z.string().regex(/^[a-z][a-z0-9-]+$/),
   name: z.string(),
@@ -36,4 +37,5 @@ export const mechanicalCaseSchema = z.strictObject({
   }),
   recoveryPrelude: z.array(z.string()).max(2)
 })
+
 export type MechanicalCase = z.infer<typeof mechanicalCaseSchema>

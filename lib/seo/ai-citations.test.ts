@@ -25,9 +25,11 @@ describe('domains', () => {
 
   test('hosts lose www. and case, and keep other subdomains', () => {
     expect(domainOf('https://WWW.Example.com/a?b=1')).toBe('example.com')
+
     expect(domainOf('https://en.wikipedia.org/wiki/P%28doom%29')).toBe(
       'en.wikipedia.org'
     )
+
     expect(domainOf('not a url')).toBe('')
   })
 
@@ -44,6 +46,7 @@ describe('domains', () => {
     expect(
       cleanUrl('https://en.wikipedia.org/wiki/P%28doom%29?utm_source=openai')
     ).toBe('https://en.wikipedia.org/wiki/P%28doom%29')
+
     expect(cleanUrl('https://a.com/x?id=3&utm_medium=x#top')).toBe(
       'https://a.com/x?id=3'
     )
@@ -127,6 +130,7 @@ describe('reading a reply', () => {
     const { citations, text, status } = readReply(reply)
     expect(status).toBe('completed')
     expect(text).toBe('P(doom) is a stated probability of catastrophe from AI.')
+
     expect(citations).toEqual([
       {
         rank: 1,
@@ -154,11 +158,13 @@ describe('reading a reply', () => {
 
   test('sources, queries and billed searches come from the search calls', () => {
     const { sources, searchQueries, usage } = readReply(reply)
+
     expect(sources).toEqual([
       'https://en.wikipedia.org/wiki/P%28doom%29',
       'https://www.doom-or-bloom.com/p-doom',
       'https://pauseai.info/pdoom'
     ])
+
     expect(searchQueries).toEqual(['P(doom) meaning', 'P(doom) estimates list'])
     expect(usage).toEqual({ inputTokens: 8812, outputTokens: 547, searches: 1 })
     // Without tool usage, searches count the calls that searched.
@@ -172,6 +178,7 @@ describe('reading a reply', () => {
       output: [],
       usage: { input_tokens: 10, output_tokens: 0 }
     })
+
     expect(plain).toMatchObject({ text: '', citations: [], sources: [] })
     expect(plain.usage.searches).toBe(0)
   })
@@ -188,6 +195,7 @@ describe('reading a reply', () => {
 
   test('an answered question records the site’s ranks and domains', () => {
     const result = answeredQuestion(aiQuestions[0]!, readReply(reply), 0.011)
+
     expect(result).toMatchObject({
       id: 'what-is-pdoom',
       status: 'answered',
@@ -220,6 +228,7 @@ const answer = (id: string, urls: string[]): QuestionResult => ({
     0.01
   )
 })
+
 const failure = (id: string): QuestionResult => ({
   id,
   question: `Question ${id}?`,
@@ -227,6 +236,7 @@ const failure = (id: string): QuestionResult => ({
   status: 'failed',
   error: 'HTTP 500 after 3 tries'
 })
+
 const runOf = (date: string, results: QuestionResult[]): CitationRun => ({
   version: 1,
   date,
@@ -237,6 +247,7 @@ const runOf = (date: string, results: QuestionResult[]): CitationRun => ({
   costUsd: 0.2,
   results
 })
+
 const own = 'https://www.doom-or-bloom.com/p-doom'
 const wiki = 'https://en.wikipedia.org/wiki/P%28doom%29'
 const pause = 'https://pauseai.info/pdoom'
@@ -249,11 +260,13 @@ test('top domains count answers first, then citations', () => {
     answer('c', [pause]),
     failure('d')
   ]
+
   expect(topDomains(results)).toEqual([
     { domain: 'en.wikipedia.org', answers: 2, citations: 3 },
     { domain: 'pauseai.info', answers: 2, citations: 2 },
     { domain: 'reddit.com', answers: 1, citations: 1 }
   ])
+
   expect(topDomains(results, 1)).toHaveLength(1)
 })
 
@@ -267,6 +280,7 @@ describe('comparing runs', () => {
     failure('failed-then'),
     answer('dropped-question', [own])
   ])
+
   const current = runOf('2026-10-06', [
     answer('gained', [wiki, own]),
     answer('lost', [wiki]),
@@ -295,11 +309,13 @@ describe('comparing runs', () => {
       answer('kept', [wiki]),
       answer('fails-later', [pause])
     ])
+
     const after = runOf('2026-10-06', [
       answer('kept', [wiki]),
       failure('fails-later'),
       answer('added', [reddit])
     ])
+
     expect(compareRuns(before, after)).toMatchObject({
       domainsIn: [],
       domainsOut: []
@@ -308,15 +324,19 @@ describe('comparing runs', () => {
 
   test('the summary lists the site’s citations and the changes', () => {
     const summary = formatSummary(current, previous)
+
     expect(summary).toContain(
       '2026-10-06: gpt-5-nano answered 6 of 7 questions for about $0.200'
     )
+
     expect(summary).toContain('Cited in 5 of 6 answers:')
     expect(summary).toContain('  #2  Question gained?  (/p-doom)')
     expect(summary).toContain('Failed: Question failed-now? (HTTP 500')
+
     expect(summary).toContain(
       'Since 2026-09-06 (cited in 5 of 6 answers then):'
     )
+
     expect(summary).toContain('  Now cited: Question gained? (#2)')
     expect(summary).toContain('  No longer cited: Question lost?')
     expect(summary).toContain('  Best rank moved: Question moved? (#3 to #1)')
@@ -341,6 +361,7 @@ describe('comparing runs', () => {
         'gpt-5-nano'
       )
     ).toBe('2026-09-06-gpt-5-nano.json')
+
     expect(
       previousRunFile(
         ['2026-10-06-gpt-5-nano.json'],
@@ -348,6 +369,7 @@ describe('comparing runs', () => {
         'gpt-5-nano'
       )
     ).toBeUndefined()
+
     expect(runFileName('2026-10-06', 'gpt-5-mini')).toBe(
       '2026-10-06-gpt-5-mini.json'
     )
@@ -362,8 +384,10 @@ test('question ids are unique', () => {
 test('a reply counts only when completed, or incomplete with text', () => {
   expect(unusableReply({ status: 'completed', text: 'An answer' })).toBeNull()
   expect(unusableReply({ status: 'incomplete', text: 'Part of it' })).toBeNull()
+
   expect(unusableReply({ status: 'incomplete', text: ' ' })).toBe(
     'incomplete reply without text'
   )
+
   expect(unusableReply({ status: 'failed', text: '' })).toBe('reply failed')
 })

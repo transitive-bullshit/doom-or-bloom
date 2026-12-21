@@ -47,6 +47,7 @@ export type AuthoredText = {
   /** Rubric level texts by vector, in level order. */
   levels: Record<string, AuthoredEntry[]>
 }
+
 type Authored = AuthoredText | null | undefined
 
 const authoredEntry = (entry: AuthoredEntry | undefined, saved: string) =>
@@ -80,6 +81,7 @@ export function resourceText<
 >(authored: Authored, resource: T): T {
   const fields = authored?.resources[resource.id]
   if (!fields) return resource
+
   return {
     ...resource,
     title: authoredEntry(fields.title, resource.title),
@@ -131,11 +133,13 @@ function levelText(
   authored?: Authored
 ) {
   const index = levelTexts.get(vector)?.indexOf(claim) ?? -1
+
   if (index < 0)
     return (
       authored?.levels[vector]?.find((level) => level.source === claim)?.text ??
       null
     )
+
   const key = `Claims.levels.${vector}.${index}`
   return has(t, key) ? t(key as `Claims.levels.${LevelId}.0`) : null
 }
@@ -152,24 +156,30 @@ export function claimText(
 ) {
   if (Object.hasOwn(fixedClaims, claim))
     return t(fixedClaims[claim as keyof typeof fixedClaims])
+
   if (has(t, `Claims.unplacedUncertain.${vector}`)) {
     const id = vector as UnplacedId
+
     if (claim === unplacedClaim(id, true))
       return t(`Claims.unplacedUncertain.${id}`)
+
     if (claim === unplacedClaim(id, false))
       return t(`Claims.unplacedUnestablished.${id}`)
   }
+
   const answer = timelineClaimAnswer(claim)
   if (answer !== null) return t('Claims.timelineExpressed', { number: answer })
   const level = levelText(t, vector, claim, authored)
   if (level !== null) return level
   const readings = claimReadings(claim)
+
   if (readings)
     return t('Claims.readings', {
       readings: readings
         .map((reading) => levelText(t, vector, reading, authored) ?? reading)
         .join(' / ')
     })
+
   return claim
 }
 
@@ -221,6 +231,7 @@ export function hingeQuestion(
 ) {
   const key = `Claims.hingeQuestions.${hinge.id}`
   const saved = hinges.find(({ id }) => id === hinge.id)?.question
+
   return has(t, key) && (subject || saved === hinge.question)
     ? t(key as 'Claims.hingeQuestions.update', subjectArgs(subject))
     : hinge.question
@@ -243,6 +254,7 @@ export function promptText(
   authored?: Authored
 ) {
   const quotes = prompt.quotedClaims
+
   if (
     prompt.variant === 'tension' &&
     quotes?.length === 2 &&
@@ -252,8 +264,10 @@ export function promptText(
       first: quotes[0]!.text,
       second: quotes[1]!.text
     })
+
   const target = prompt.claimTarget ?? prompt.target
   const parts = clarification.exec(prompt.text)
+
   if (
     prompt.family === 'clarification' &&
     parts &&
@@ -264,5 +278,6 @@ export function promptText(
       topic: t(`Claims.topics.${target}` as 'Claims.topics.risk_landscape'),
       claim: claimText(t, parts[2]!, target, authored)
     })
+
   return authoredPrompt(authored, prompt.promptId, prompt.text)
 }

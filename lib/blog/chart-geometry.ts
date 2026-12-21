@@ -28,6 +28,7 @@ export function dateShare(date: string, from: string, to: string) {
 export function yearTicks(from: string, to: string) {
   const first = Number(from.slice(0, 4)) + (from.endsWith('-01-01') ? 0 : 1)
   const last = Number(to.slice(0, 4))
+
   return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => {
     const year = first + index
     return { year, date: `${year}-01-01` }
@@ -44,9 +45,11 @@ export function thinTicks<Tick>(ticks: readonly Tick[], most: number) {
 /** The index of the share nearest a target share. */
 export function nearestIndex(shares: readonly number[], target: number) {
   let best = 0
+
   for (let index = 1; index < shares.length; index++)
     if (Math.abs(shares[index]! - target) < Math.abs(shares[best]! - target))
       best = index
+
   return best
 }
 

@@ -14,6 +14,7 @@ export function PersonaHeader({
   }
 }) {
   const t = useTranslations('Persona')
+
   return (
     <ProfileHeader
       name={person.name}

@@ -15,6 +15,7 @@ function savedResult(): Result {
   const state = createAssessment('presented')
   const result = baseResult(state, [], loadBundle().rubric)
   const input = { completeParticipantEvidence: [], activeSupport: [] }
+
   result.experiment = buildWorldviewExperiment(
     input,
     experimentCandidates(input),
@@ -22,21 +23,25 @@ function savedResult(): Result {
     state.evidenceRevision,
     'fixture-v1'
   )
+
   result.horizontal = {
     ...result.horizontal,
     value: 0.5,
     range: [0.5, 0.5]
   }
+
   result.experiment.transformation = {
     ...emptyComponent('transformation', 'Scale of transformation'),
     value: 1,
     range: [1, 1]
   }
+
   return result
 }
 
 test('saved sharpened P(doom) values are recomputed from their stored bands', () => {
   const bandProbabilities = { remote: 0.2, very_unlikely: 0.5, unlikely: 0.3 }
+
   const presented = presentPdoom({
     source: 'inferred',
     basis: 'direct',
@@ -50,6 +55,7 @@ test('saved sharpened P(doom) values are recomputed from their stored bands', ()
       bandProbabilities
     }
   })!
+
   const expected = inferPdoom(bandProbabilities)!
   expect(presented.estimate).toBeCloseTo(expected.estimate)
   expect(presented.bounds).toEqual(expected.bounds)
@@ -66,7 +72,9 @@ test('inferred values are headlined by their point estimate, and stated qualifie
     estimate: 0.03,
     bounds: [0.008, 0.1]
   })
+
   expect(contextual?.token).toBe('≈3%')
+
   const stated = presentPdoom({
     source: 'stated',
     token: 'less than 1%',
@@ -75,6 +83,7 @@ test('inferred values are headlined by their point estimate, and stated qualifie
     answerNumber: 1,
     text: 'less than 1%'
   })
+
   expect(stated?.bounds).toEqual([0, 0.01])
   expect(stated?.estimate).toBe(0.005)
   const t = englishTranslator()
@@ -105,6 +114,7 @@ test('a split reading is headlined as unclear rather than by a midpoint', () => 
       }
     }
   })
+
   expect(split?.token).toBe('Unclear')
   expect(split?.bounds?.[0]).toBeLessThan(0.1)
   expect(split?.bounds?.[1]).toBeGreaterThan(0.9)
@@ -130,6 +140,7 @@ test('a wide range within the low end keeps its point estimate', () => {
       }
     }
   })
+
   expect(low?.bounds?.[1]).toBeLessThan(0.3)
   expect(low?.token).toBe('<1%')
 })
@@ -140,6 +151,7 @@ test('public statements are shown exactly as recorded', () => {
     token: '10–20%',
     bounds: [0.1, 0.2] as [number, number]
   }
+
   expect(presentPdoom(statement)).toBe(statement)
 })
 
@@ -158,6 +170,7 @@ test('an unplaced map explains what is missing instead of claiming a placement',
   const result = savedResult()
   result.horizontal = { ...result.horizontal, value: null, range: [0, 1] }
   expect(presentResult(result).reason).toContain('don’t place you on the map')
+
   expect(presentResult({ ...result, capped: true }).reason).toContain(
     'question limit'
   )

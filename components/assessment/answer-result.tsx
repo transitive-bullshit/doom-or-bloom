@@ -19,6 +19,7 @@ export function AnswerResult({
   const [traceOpen, setTraceOpen] = useState(false)
   const snapshot = operation?.assessment
   const result = snapshot?.result
+
   return (
     <Collapsible
       open={open}

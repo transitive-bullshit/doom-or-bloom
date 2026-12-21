@@ -26,10 +26,12 @@ import {
 
 const readData = (file: string): unknown =>
   JSON.parse(readFileSync(path.join(blogDirectory, 'data', file), 'utf8'))
+
 const valid =
   (schema: { safeParse: (data: unknown) => { success: boolean } }) =>
   (data: unknown) =>
     schema.safeParse(data).success
+
 const base = {
   title: 'A chart',
   source: 'Somewhere.',
@@ -48,26 +50,33 @@ describe('chart geometry', () => {
 
   it('places dates and labels years without crowding', () => {
     expect(dateShare('2021-01-01', '2021-01-01', '2023-01-01')).toBe(0)
+
     expect(dateShare('2022-01-01', '2021-01-01', '2023-01-01')).toBeCloseTo(
       0.5,
       2
     )
+
     expect(dateShare('2030-01-01', '2021-01-01', '2023-01-01')).toBe(1)
+
     expect(
       yearTicks('2021-01-01', '2026-12-31').map(({ year }) => year)
     ).toEqual([2021, 2022, 2023, 2024, 2025, 2026])
+
     expect(
       yearTicks('2021-03-01', '2023-12-31').map(({ year }) => year)
     ).toEqual([2022, 2023])
+
     expect(thinTicks([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 6)).toEqual([
       1, 3, 5, 7, 9
     ])
+
     expect(thinTicks([1, 2, 3], 6)).toEqual([1, 2, 3])
   })
 
   it('snaps a crosshair to the nearest survey across series', () => {
     expect(nearestIndex([0, 0.4, 0.9], 0.62)).toBe(1)
     expect(nearestIndex([0, 0.4, 0.9], 0.7)).toBe(2)
+
     expect(
       unionDates([
         { points: [{ date: '2024-01-01' }, { date: '2022-01-01' }] },
@@ -84,6 +93,7 @@ describe('estimates charts', () => {
     value: 0.1,
     tone: 'teal'
   }
+
   const chart = (rows: unknown[], provenance: unknown = base.provenance) => ({
     ...base,
     provenance,
@@ -91,14 +101,17 @@ describe('estimates charts', () => {
     scale: { min: 0.001, max: 1, ticks: [{ value: 0.001 }, { value: 1 }] },
     rows
   })
+
   const ok = valid(estimatesDataSchema)
 
   it('need a value or a whole range, in order', () => {
     expect(ok(chart([row]))).toBe(true)
     expect(ok(chart([{ ...row, value: undefined }]))).toBe(false)
+
     expect(ok(chart([{ ...row, value: undefined, low: 0.1, high: 0.2 }]))).toBe(
       true
     )
+
     expect(ok(chart([{ ...row, low: 0.1 }]))).toBe(false)
     expect(ok(chart([{ ...row, low: 0.2, high: 0.3 }]))).toBe(false)
   })
@@ -119,22 +132,28 @@ describe('estimates charts', () => {
         file.endsWith('.json') &&
         (readData(file) as { kind?: string }).kind === 'estimates'
     )
+
     expect(files).toContain('ai-extinction-estimates.json')
+
     for (const file of files) {
       const parsed = estimatesDataSchema.parse(readData(file))
+
       const only =
         parsed.provenance === 'public-statements'
           ? 'public-statements'
           : undefined
+
       for (const entry of parsed.rows.filter(
         (item) => (item.provenance ?? only) === 'public-statements'
       )) {
         const statement = Object.values(publicPdoomStatements).find(
           (candidate) => candidate.url === entry.href
         )
+
         expect({ file, label: entry.label, found: Boolean(statement) }).toEqual(
           { file, label: entry.label, found: true }
         )
+
         expect({
           figure: entry.figure,
           bounds: [entry.low, entry.high]
@@ -150,13 +169,17 @@ describe('estimates charts', () => {
       asOf: string
       pdoom: Record<'typed' | 'inferred', { n: number; median: number }>
     }
+
     const { pdoom } = aggregates
+
     const parsed = estimatesDataSchema.parse(
       readData('ai-extinction-estimates.json')
     )
+
     const participants = parsed.rows.filter(
       (entry) => entry.provenance === 'participants'
     )
+
     expect(
       participants.map(({ value, n, inferred }) => ({
         value,
@@ -167,6 +190,7 @@ describe('estimates charts', () => {
       { value: pdoom.typed.median, n: pdoom.typed.n, inferred: false },
       { value: pdoom.inferred.median, n: pdoom.inferred.n, inferred: true }
     ])
+
     expect(parsed.source).toContain('October 3, 2026')
     expect(aggregates.asOf).toBe('2026-10-03')
   })
@@ -182,6 +206,7 @@ describe('landscape charts', () => {
     reach: 'Thousands.',
     href: 'https://example.com/polls'
   }
+
   const chart = (points: unknown[]) => ({
     ...base,
     kind: 'landscape',
@@ -190,6 +215,7 @@ describe('landscape charts', () => {
     hint: 'Hover a point',
     points
   })
+
   const ok = valid(landscapeDataSchema)
 
   it('carry a group size of 10 or more for participant points', () => {
@@ -199,18 +225,23 @@ describe('landscape charts', () => {
       label: 'Ours',
       provenance: 'participants'
     }
+
     const mixed = (entry: unknown) => ({
       ...chart([point, entry]),
       provenance: ['published-research', 'participants']
     })
+
     const polls = { ...point, provenance: 'published-research' }
+
     expect(
       ok({
         ...mixed({ ...ours, n: 953 }),
         points: [polls, { ...ours, n: 953 }]
       })
     ).toBe(true)
+
     expect(ok({ ...mixed(ours), points: [polls, ours] })).toBe(false)
+
     expect(ok({ ...mixed(ours), points: [polls, { ...ours, n: 8 }] })).toBe(
       false
     )
@@ -220,9 +251,11 @@ describe('landscape charts', () => {
     const aggregates = JSON.parse(
       readFileSync('content/blog/aggregates/participants.json', 'utf8')
     ) as { map: { overall: { outlook: { n: number } } } }
+
     const parsed = landscapeDataSchema.parse(
       readData('ai-opinion-landscape.json')
     )
+
     const ours = parsed.points.filter((p) => p.provenance === 'participants')
     expect(ours.map((p) => p.n)).toEqual([aggregates.map.overall.outlook.n])
   })
@@ -231,6 +264,7 @@ describe('landscape charts', () => {
     const other = { ...point, key: 'quizzes', label: 'Quizzes' }
     expect(ok({ ...chart([point, other]), axes: 'middle' })).toBe(true)
     expect(ok({ ...chart([point, other]), axes: 'center' })).toBe(false)
+
     expect(
       landscapeDataSchema.parse(readData('ai-debate-words-map.json')).axes
     ).toBe('middle')
@@ -238,13 +272,16 @@ describe('landscape charts', () => {
 
   it('tint the highlighted point’s quadrant, or none without a highlight', () => {
     const point = { x: 0.9, y: 0.93 }
+
     expect(highlightQuadrant([point, { ...point, highlight: true }])).toEqual({
       right: true,
       top: true
     })
+
     expect(
       highlightQuadrant([{ x: 0.1, y: 0.2, highlight: true }, point])
     ).toEqual({ right: false, top: false })
+
     expect(highlightQuadrant([point, { x: 0.1, y: 0.2 }])).toBeNull()
   })
 
@@ -253,6 +290,7 @@ describe('landscape charts', () => {
     expect(ok(chart([point, other]))).toBe(true)
     expect(ok(chart([point, { ...other, key: 'polls' }]))).toBe(false)
     expect(ok(chart([point, { ...other, x: 1.2 }]))).toBe(false)
+
     expect(
       ok(
         chart([
@@ -271,11 +309,14 @@ describe('scorecard charts', () => {
     { key: 'no', label: 'Doesn’t' },
     { key: 'na', label: 'Not needed' }
   ]
+
   const columns = [
     { key: 'sample', label: 'Sample', detail: 'Who?' },
     { key: 'wording', label: 'Wording', detail: 'How?' }
   ]
+
   const cell = { level: 'yes', note: 'Why' }
+
   const chart = (cells: Record<string, unknown>, levelList = levels) => ({
     ...base,
     kind: 'scorecard',
@@ -284,12 +325,14 @@ describe('scorecard charts', () => {
     columns,
     rows: [{ key: 'polls', label: 'Polls', cells }]
   })
+
   const ok = valid(scorecardDataSchema)
 
   it('rate every row on every column, and nothing else', () => {
     expect(ok(chart({ sample: cell, wording: cell }))).toBe(true)
     expect(ok(chart({ sample: cell }))).toBe(false)
     expect(ok(chart({ sample: cell, wording: cell, other: cell }))).toBe(false)
+
     expect(
       ok(chart({ sample: cell, wording: { level: 'maybe', note: 'Why' } }))
     ).toBe(false)
@@ -310,13 +353,16 @@ describe('scorecard charts', () => {
     const parsed = scorecardDataSchema.parse(
       chart({ sample: { level: 'no', note: 'Why' }, wording: cell })
     )
+
     expect(scorecardLevelsUsed(parsed).map((entry) => entry.key)).toEqual([
       'yes',
       'no'
     ])
+
     const polls = scorecardDataSchema.parse(
       readData('ai-opinion-scorecard.json')
     )
+
     expect(scorecardLevelsUsed(polls)).toEqual(polls.levels)
   })
 })
@@ -337,6 +383,7 @@ describe('trend charts', () => {
       }
     ]
   }
+
   const chart = (panels: unknown[], provenance: unknown = base.provenance) => ({
     ...base,
     provenance,
@@ -346,13 +393,16 @@ describe('trend charts', () => {
     hint: 'Hover a panel',
     panels
   })
+
   const ok = valid(trendDataSchema)
+
   const withPoints = (points: unknown[]) => [
     { ...panel, series: [{ ...panel.series[0], points }] }
   ]
 
   it('keep points on the axes and in date order', () => {
     expect(ok(chart([panel]))).toBe(true)
+
     expect(
       ok(
         chart(
@@ -363,6 +413,7 @@ describe('trend charts', () => {
         )
       )
     ).toBe(false)
+
     expect(
       ok(
         chart(
@@ -373,6 +424,7 @@ describe('trend charts', () => {
         )
       )
     ).toBe(false)
+
     expect(
       ok(
         chart(
@@ -402,10 +454,12 @@ describe('research chart translations', () => {
       const strings = dataStrings(data)
       const paths = strings.map(([at]) => at)
       const values = strings.map(([, text]) => text)
+
       // Nothing machine-readable is offered for translation.
       for (const text of values) {
         expect(text).not.toMatch(/^https?:/u)
         expect(text).not.toMatch(/^\d{4}-\d{2}-\d{2}$/u)
+
         expect([
           'blue',
           'coral',
@@ -417,24 +471,30 @@ describe('research chart translations', () => {
           'na'
         ]).not.toContain(text)
       }
+
       const translated = translateData(
         data,
         new Map(strings.map(([at, text]) => [at, `«${text}»`]))
       )
+
       expect(dataTranslationProblems(data, translated)).toEqual([])
       expect(paths.length).toBeGreaterThan(5)
     }
+
     const landscape = dataStrings(readData('ai-opinion-landscape.json')).map(
       ([at]) => at
     )
+
     expect(landscape).toContain('.points[0].method')
     expect(landscape).toContain('.points[0].reach')
     expect(landscape).toContain('.x.start')
     expect(landscape).toContain('.hint')
     expect(landscape).not.toContain('.points[0].key')
+
     const estimates = dataStrings(readData('ai-extinction-estimates.json')).map(
       ([at]) => at
     )
+
     expect(estimates).toContain('.rows[0].wording')
     expect(estimates).toContain('.rows[0].figure')
   })
@@ -446,6 +506,7 @@ describe('the AI polls post', () => {
       path.join(blogDirectory, 'why-polls-on-ai-disagree.mdx'),
       'utf8'
     )
+
     for (const link of ['](/p-doom)', '](/)', '](/about)'])
       expect(source).toContain(link)
   })

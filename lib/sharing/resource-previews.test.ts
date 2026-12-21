@@ -10,6 +10,7 @@ test('resource icons are valid local WebPs, including Marginal Revolution', asyn
     ([url]) => new URL(url).hostname === 'marginalrevolution.com'
   ))
     expect((entry as { icon?: string }).icon).toBeDefined()
+
   for (const entry of Object.values(previews)) {
     const icon = (entry as { icon?: string }).icon
     if (!icon) continue
@@ -27,6 +28,7 @@ test('every authored non-tweet source has local bookmark artwork and a descripti
     string,
     { image?: string; icon?: string; description?: string | null }
   >
+
   for (const source of personas.flatMap((person) => person.sources)) {
     expect(new URL(source.url).hostname).not.toBe('independent.prose.md')
     if (tweetIdFromUrl(source.url)) continue

@@ -67,7 +67,9 @@ export const personaSchema = z.strictObject({
   background: z.string().min(1),
   beliefs: z.array(z.string().min(1)).min(1)
 })
+
 export type Persona = z.infer<typeof personaSchema>
+
 export const personaProfileSchema = personaSchema.strip()
 const narrativePersonas: Persona[] = [
   ...publicPersonas,

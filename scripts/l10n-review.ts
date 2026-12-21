@@ -44,14 +44,20 @@ const { values } = parseArgs({
     model: { type: 'string', default: 'gpt-5.6-sol' }
   }
 })
+
 const locale = values.locale as CatalogCode
+
 if (!catalogCodes.includes(locale) || locale === defaultLocale)
   throw new Error('--locale must be a non-English locale code')
+
 if (values['back-translate'] && !values['allow-paid'])
   throw new Error('--back-translate makes paid calls: add --allow-paid')
+
 const root = process.cwd()
+
 const readJson = (file: string): unknown =>
   JSON.parse(readFileSync(path.join(root, file), 'utf8'))
+
 const language = languageName(locale)
 
 type Item = {
@@ -67,6 +73,7 @@ type Item = {
 const release = readRelease(versions.content)
 const releaseFile = readL10n(locale, 'release', versions.content)
 const rubricFile = readL10n(locale, 'rubric', versions.rubric)
+
 const current = (
   file: typeof releaseFile,
   key: string,
@@ -74,8 +81,10 @@ const current = (
 ): Pick<Item, 'translation' | 'status'> => {
   const entry = file?.entries[key]
   if (!entry) return { translation: null, status: 'missing' }
+
   if (entry.sourceHash !== sourceHash(english))
     return { translation: entry.text, status: 'stale' }
+
   return {
     translation: entry.text,
     status: entry.reviewer
@@ -83,19 +92,24 @@ const current = (
       : entry.reviewStatus
   }
 }
+
 const items: Item[] = []
 const rootPrompt = release.prompts.find((prompt) => prompt.id === 'root')!
+
 items.push({
   section: 'root',
   key: l10nKey.prompt('root', 'text'),
   english: rootPrompt.text,
   ...current(releaseFile, l10nKey.prompt('root', 'text'), rootPrompt.text)
 })
+
 // Recovery copy repeats across questions: review each distinct English once.
 const recovery = new Map<string, Item>()
+
 for (const source of releaseSources(release))
   if (source.review && source.key !== l10nKey.prompt('root', 'text')) {
     const seen = recovery.get(source.source)
+
     if (seen) seen.uses = (seen.uses ?? 1) + 1
     else
       recovery.set(source.source, {
@@ -106,7 +120,9 @@ for (const source of releaseSources(release))
         ...current(releaseFile, source.key, source.source)
       })
   }
+
 items.push(...recovery.values())
+
 for (const source of rubricSources(readRubric(versions.rubric)))
   items.push({
     section: 'claims',
@@ -118,16 +134,21 @@ for (const source of rubricSources(readRubric(versions.rubric)))
 // UI messages: retry and recovery copy, and claim wording built in code.
 const english = flattenMessages(readJson('messages/en.json') as Catalog)
 const catalogFile = `messages/${locale}.json`
+
 const translated = existsSync(path.join(root, catalogFile))
   ? flattenMessages(readJson(catalogFile) as Catalog)
   : new Map<string, string>()
+
 const metaFile = messageMetaPath(locale)
+
 const meta = existsSync(path.join(root, metaFile))
   ? messageMetaSchema.parse(readJson(metaFile))
   : null
+
 for (const [key, source] of english)
   if (reviewedMessageKeys.test(key)) {
     const entry = meta?.entries[key]
+
     items.push({
       section: key.startsWith('Claims.') ? 'claims' : 'recovery',
       key,
@@ -146,30 +167,37 @@ for (const [key, source] of english)
 if (values.approve) {
   // Record a completed review on every current entry of the packet.
   const reviewer = values.approve
+
   const approve = <T extends { reviewStatus: string; reviewer?: string }>(
     entry: T
   ) => Object.assign(entry, { reviewStatus: 'reviewed', reviewer })
+
   let count = 0
   const keys = new Set(items.map(({ key }) => key))
+
   for (const [kind, version, file] of [
     ['release', versions.content, releaseFile],
     ['rubric', versions.rubric, rubricFile]
   ] as const) {
     if (!file) continue
+
     for (const source of kind === 'release'
       ? releaseSources(release).filter(({ review }) => review)
       : rubricSources(readRubric(versions.rubric))) {
       const entry = file.entries[source.key]
+
       if (entry && entry.sourceHash === sourceHash(source.source)) {
         approve(entry)
         count++
       }
     }
+
     writeFileSync(
       path.join(root, l10nPath(locale, kind, version)),
       `${JSON.stringify(file, null, 2)}\n`
     )
   }
+
   if (meta) {
     for (const [key, entry] of Object.entries(meta.entries))
       if (
@@ -179,11 +207,13 @@ if (values.approve) {
         approve(entry)
         count++
       }
+
     writeFileSync(
       path.join(root, metaFile),
       `${JSON.stringify(meta, null, 2)}\n`
     )
   }
+
   execFileSync(
     'pnpm',
     [
@@ -195,23 +225,29 @@ if (values.approve) {
     ].filter((file) => existsSync(path.join(root, file))),
     { stdio: 'ignore' }
   )
+
   console.log(`Marked ${count} ${language} entries reviewed by ${reviewer}.`)
   process.exit(0)
 }
 
 // Optional machine back-translation, as a second reading for reviewers.
 const back = new Map<string, string>()
+
 if (values['back-translate']) {
   const maxCost = Number(values['max-cost'])
+
   if (!(maxCost > 0 && maxCost <= 2))
     throw new Error('--max-cost must be greater than 0 and at most $2')
+
   mkdirSync(path.join(root, 'eval/runs'), { recursive: true })
   const ledger = `eval/runs/l10n-review-${locale}-${Date.now()}.jsonl`
   const meter = createMeter(path.join(root, ledger), maxCost)
   const pending = items.filter((item) => item.translation)
+
   for (let i = 0; i < pending.length; i += 40) {
     const batch = pending.slice(i, i + 40)
     const keys = batch.map((item) => item.key)
+
     const text = await openaiText(
       {
         model: values.model!,
@@ -241,11 +277,13 @@ if (values['back-translate']) {
       meter,
       `l10n-review:${locale}`
     )
+
     for (const [key, value] of Object.entries(
       JSON.parse(text) as Record<string, string>
     ))
       back.set(key, value)
   }
+
   console.log(
     `Back-translation spent about $${meter.spent().toFixed(3)} (ledger ${ledger}).`
   )
@@ -258,6 +296,7 @@ const quote = (text: string | null) =>
         .split('\n')
         .map((line) => `> ${line}`)
         .join('\n')
+
 const block = (item: Item) =>
   [
     `### \`${item.key}\`${item.uses && item.uses > 1 ? ` (used by ${item.uses} questions)` : ''}`,
@@ -276,13 +315,16 @@ const block = (item: Item) =>
       : []),
     ''
   ].join('\n')
+
 const section = (name: Item['section']) =>
   items.filter((item) => item.section === name).map(block)
+
 const counts = items.reduce<Record<string, number>>((all, item) => {
   const status = item.status.split(' ')[0]!
   all[status] = (all[status] ?? 0) + 1
   return all
 }, {})
+
 const markdown = [
   `# ${language} review packet`,
   '',
@@ -308,6 +350,7 @@ const markdown = [
   '',
   ...section('claims')
 ].join('\n')
+
 const output = `docs/l10n-review/${locale}.md`
 mkdirSync(path.join(root, 'docs/l10n-review'), { recursive: true })
 writeFileSync(path.join(root, output), markdown)

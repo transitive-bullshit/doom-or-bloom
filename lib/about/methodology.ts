@@ -141,12 +141,14 @@ export const methodologySourceUrls = () =>
  */
 export function methodologyCitations() {
   const { cite, footnotes } = footnoteRegistry()
+
   const numbers = Object.fromEntries(
     Object.entries(methodologySources).map(([key, source]) => [
       key,
       cite(source).number
     ])
   ) as Record<MethodologySource, number>
+
   return {
     numbers,
     footnotes: withBylines(footnotes)

@@ -20,8 +20,10 @@ export function adminEnvironmentAllowed(
 
 export function localAdminHost(value: string | null) {
   if (!value || /[\s,/@\\?#]/.test(value)) return false
+
   try {
     const url = new URL(`http://${value}`)
+
     return (
       url.hostname === 'localhost' ||
       url.hostname.endsWith('.localhost') ||

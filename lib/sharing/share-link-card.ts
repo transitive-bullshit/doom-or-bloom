@@ -11,6 +11,7 @@ import { shareLinkPath, type PublicShareLink } from './share-links'
  */
 export async function shareLinkCard(link: PublicShareLink): Promise<CardData> {
   const known = new Set((await loadPersonaComparisons()).map(({ id }) => id))
+
   return {
     ...link.card,
     closestPersonaIds: link.card.closestPersonaIds.filter((id) => known.has(id))
@@ -26,5 +27,6 @@ export function shareLinkImagePath(link: PublicShareLink, locale: Locale) {
     .update(JSON.stringify([shareCardRevision, link.card]))
     .digest('base64url')
     .slice(0, 12)
+
   return `${localizedPath(`${shareLinkPath(link.id)}/social-image.png`, locale)}?v=${version}`
 }

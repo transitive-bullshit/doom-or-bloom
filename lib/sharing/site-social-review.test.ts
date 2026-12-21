@@ -18,6 +18,7 @@ const targets = {
   image: 'app/opengraph-image.png',
   alt: 'app/opengraph-image.alt.txt'
 }
+
 const after = structuredClone(snapshot)
 after[0]!.transformation = 0.25
 let suiteRoot: string
@@ -32,16 +33,19 @@ beforeAll(async () => {
   template = path.join(suiteRoot, 'template')
   await mkdir(path.join(template, 'app'), { recursive: true })
   await mkdir(path.join(template, 'lib/sharing'), { recursive: true })
+
   before = {
     points: await readFile(targets.points),
     image: await readFile(targets.image),
     alt: await readFile(targets.alt)
   }
+
   for (const [key, file] of Object.entries(targets))
     await writeFile(
       path.join(template, file),
       before[key as keyof typeof targets]
     )
+
   await createSiteSocialReview(
     path.join(template, 'review'),
     after,
@@ -49,22 +53,27 @@ beforeAll(async () => {
     template
   )
 })
+
 beforeEach(async () => {
   root = await mkdtemp(path.join(suiteRoot, 'apply-'))
   await cp(template, root, { recursive: true })
   directory = path.join(root, 'review')
 })
+
 afterAll(async () => {
   if (suiteRoot) await rm(suiteRoot, { recursive: true, force: true })
 })
+
 async function expectApproved(overrides: Partial<typeof before> = {}) {
   for (const [key, file] of Object.entries(targets)) {
     const name = key as keyof typeof targets
+
     expect(await readFile(path.join(root, file))).toEqual(
       overrides[name] ?? before[name]
     )
   }
 }
+
 async function replaceReviewedFile(file: string, bytes: Buffer) {
   const manifest = path.join(directory, 'review.json')
   const review = JSON.parse(await readFile(manifest, 'utf8'))
@@ -77,12 +86,15 @@ test('capture records changes and hashed alt artifacts without changing approved
   const review = JSON.parse(
     await readFile(path.join(directory, 'review.json'), 'utf8')
   )
+
   expect(review.changes).toEqual([
     { slug: after[0]!.slug, before: snapshot[0], after: after[0] }
   ])
+
   expect(await readFile(path.join(directory, 'before-alt.txt'))).toEqual(
     before.alt
   )
+
   await expectApproved()
 })
 
@@ -91,9 +103,11 @@ test.each(['points', 'image', 'alt'] as const)(
   async (target) => {
     const correction = Buffer.from('An approved correction\n')
     await writeFile(path.join(root, targets[target]), correction)
+
     await expect(applySiteSocialReview(directory, root)).rejects.toThrow(
       'capture a new review'
     )
+
     await expectApproved({ [target]: correction })
   }
 )
@@ -102,9 +116,11 @@ test.each(['after.png', 'after-alt.txt'])(
   'apply rejects a corrupt %s artifact',
   async (file) => {
     await writeFile(path.join(directory, file), 'corrupt')
+
     await expect(applySiteSocialReview(directory, root)).rejects.toThrow(
       `Review file changed: ${file}`
     )
+
     await expectApproved()
   }
 )
@@ -114,9 +130,11 @@ test('apply rejects obsolete alt text even with a matching hash', async () => {
     'after-alt.txt',
     Buffer.from('An obsolete design description\n')
   )
+
   await expect(applySiteSocialReview(directory, root)).rejects.toThrow(
     'alt text no longer matches'
   )
+
   await expectApproved()
 })
 
@@ -125,17 +143,21 @@ test('apply rejects points that no longer reproduce the reviewed PNG', async () 
     'after-points.json',
     Buffer.from(JSON.stringify(snapshot))
   )
+
   await expect(applySiteSocialReview(directory, root)).rejects.toThrow(
     'no longer matches'
   )
+
   await expectApproved()
 })
 
 test('apply copies exact reviewed inputs and pixels that replay offline', async () => {
   await applySiteSocialReview(directory, root)
+
   expect(
     JSON.parse(await readFile(path.join(root, targets.points), 'utf8'))
   ).toEqual(after)
+
   for (const [target, file] of [
     ['image', 'after.png'],
     ['alt', 'after-alt.txt']
@@ -143,6 +165,7 @@ test('apply copies exact reviewed inputs and pixels that replay offline', async 
     expect(await readFile(path.join(root, targets[target]))).toEqual(
       await readFile(path.join(directory, file))
     )
+
   expect(
     await renderSiteSocialImage(await snapshotSocialPoints(after))
   ).toEqual(await readFile(path.join(directory, 'after.png')))

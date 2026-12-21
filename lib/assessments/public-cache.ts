@@ -15,6 +15,7 @@ export function refreshPublicAssessment(id: string, published: boolean) {
   const page = `/public/assessments/${id}`
   // The social image is cached like the page, so it is revoked with it.
   const paths = [page, `${page}/social-image.png`]
+
   // Explicit path invalidation expires cached HTML/RSC and images, including an
   // earlier private/unknown 404. Never use stale-while-revalidate for a visibility change.
   // The page renders in app/[locale], so expire the rendered path of every
@@ -30,6 +31,7 @@ export function refreshPublicAssessment(id: string, published: boolean) {
     )
   ])
     revalidatePath(path)
+
   if (!published || process.env.NODE_ENV !== 'production') return
 
   // After the response flushes invalidation, warm the newly public English page
@@ -58,6 +60,7 @@ export function refreshShareLinks(ids: string[]) {
 export function warmShareLink(id: string, locale: Locale) {
   if (process.env.NODE_ENV !== 'production') return
   const page = localizedPath(`/s/${id}`, locale)
+
   after(() =>
     Promise.all(
       [page, `${page}/social-image.png`].map((path) =>
@@ -69,6 +72,7 @@ export function warmShareLink(id: string, locale: Locale) {
 
 function shareLinkPaths(id: string) {
   const page = `/s/${id}`
+
   return [
     page,
     `${page}/social-image.png`,
@@ -84,11 +88,13 @@ function shareLinkPaths(id: string) {
 async function warm(path: string, context: Record<string, string>) {
   try {
     const origin = authUrls().origins[0]!
+
     const response = await fetch(new URL(path, origin), {
       cache: 'no-store',
       redirect: 'error',
       signal: AbortSignal.timeout(15_000)
     })
+
     if (response.status === 404) return // May have been unpublished meanwhile.
     if (!response.ok) throw new Error('Public assessment warmup failed')
     await response.arrayBuffer()

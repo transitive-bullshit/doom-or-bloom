@@ -22,6 +22,7 @@ export async function GET(
   const { person } = profile
   const param = new URL(request.url).searchParams.get('locale')
   const locale = isLocale(param) ? param : defaultLocale
+
   return new ImageResponse(
     SocialCard({
       t: cardTranslator(await translatorFor(locale), locale),

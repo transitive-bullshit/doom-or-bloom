@@ -21,9 +21,12 @@ export function ResourceBookmark({
       }
     >
   )[resource.url]
+
   const description =
     resource.summary || preview?.description || resource.question
+
   const hostname = new URL(resource.url).hostname.replace(/^www\./, '')
+
   return (
     <a
       href={resource.url}

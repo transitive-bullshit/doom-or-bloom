@@ -9,6 +9,7 @@ import { MoreSources } from './more-sources'
 /** The cited site's locally stored favicon, or a globe. */
 function SiteIcon({ url }: { url: string }) {
   const icon = sourceIcon(url)
+
   return icon ? (
     <Image
       src={icon}
@@ -94,6 +95,7 @@ export function Footnotes({ footnotes }: { footnotes: SourceFootnote[] }) {
   const t = useTranslations('Sources')
   const shown = footnotes.slice(0, visibleFootnotes)
   const more = footnotes.slice(visibleFootnotes)
+
   return (
     <div className='flex flex-col gap-3'>
       <FootnoteList footnotes={shown} />

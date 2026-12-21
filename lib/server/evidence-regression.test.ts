@@ -8,10 +8,12 @@ import type { Provider } from './provider'
 
 test('live-style probability split between supported categories still creates evidence and readiness', async () => {
   const fixture = createFixtureProvider()
+
   const provider: Provider = {
     kind: 'fixture',
     async evaluate(...args) {
       const response = await fixture.evaluate(...args)
+
       for (const id of Object.keys(response.answers).filter((id) =>
         id.endsWith(':status')
       )) {
@@ -28,10 +30,13 @@ test('live-style probability split between supported categories still creates ev
           }
         }
       }
+
       return response
     }
   }
+
   const bundle = loadBundle()
+
   const result = await runAssessment(
     {
       debug: false,
@@ -45,8 +50,10 @@ test('live-style probability split between supported categories still creates ev
     provider,
     bundle
   )
+
   expect(result.assessment.coverage.risk_landscape).toBe('assessed')
   expect(evidenceReadiness(result.assessment).value).toBeCloseTo(98)
+
   const projected = await runAssessment(
     {
       debug: false,
@@ -57,15 +64,18 @@ test('live-style probability split between supported categories still creates ev
     provider,
     bundle
   )
+
   expect(projected.assessment.result?.horizontal.value).not.toBeNull()
 })
 
 test('unplaceable positions do not erase understood evidence during projection', async () => {
   const fixture = createFixtureProvider()
+
   const provider: Provider = {
     kind: 'fixture',
     async evaluate(...args) {
       const response = await fixture.evaluate(...args)
+
       for (const [id, q] of Object.entries(args[1])) {
         // Routing reads an undecided middle outlook, so results are offered;
         // the projection then finds no interpretable orientation.
@@ -74,10 +84,13 @@ test('unplaceable positions do not erase understood evidence during projection',
         else if (id.endsWith(':position') || id.startsWith('facet:'))
           response.answers[id] = fixtureAnswer(q, 'explicitly_unknown')
       }
+
       return response
     }
   }
+
   const bundle = loadBundle()
+
   const answer = await runAssessment(
     {
       debug: false,
@@ -91,7 +104,9 @@ test('unplaceable positions do not erase understood evidence during projection',
     provider,
     bundle
   )
+
   const before = evidenceReadiness(answer.assessment)
+
   const result = await runAssessment(
     {
       debug: false,
@@ -102,19 +117,26 @@ test('unplaceable positions do not erase understood evidence during projection',
     provider,
     bundle
   )
+
   expect(evidenceReadiness(result.assessment).dimensions).toEqual(
     before.dimensions
   )
+
   expect(result.assessment.result?.horizontal.value).toBeNull()
   expect(result.assessment.result?.insufficient).toBe(true)
+
   const catastrophe = result.assessment.result?.fingerprint.find(
     (component) => component.vector === 'catastrophic_risk'
   )
+
   expect(catastrophe?.value).toBeNull()
+
   expect(catastrophe?.claim).toBe(
     'You expressed uncertainty about the prospect of catastrophic or irreversible harm.'
   )
+
   expect(catastrophe?.evidenceIds.length).toBeGreaterThan(0)
+
   const clarification = await runAssessment(
     {
       debug: false,
@@ -129,6 +151,7 @@ test('unplaceable positions do not erase understood evidence during projection',
     provider,
     bundle
   )
+
   expect(clarification.assessment.prompts.at(-1)?.claimTarget).toBe(
     'catastrophic_risk'
   )
@@ -136,11 +159,13 @@ test('unplaceable positions do not erase understood evidence during projection',
 
 test('a split score distribution cannot invent a categorical middle-level claim', async () => {
   const fixture = createFixtureProvider()
+
   const provider: Provider = {
     kind: 'fixture',
     async evaluate(...args) {
       const result = await fixture.evaluate(...args)
       const score = result.answers['beneficial_potential:score']
+
       if (score?.type === 'score')
         result.answers['beneficial_potential:score'] = {
           ...score,
@@ -148,10 +173,13 @@ test('a split score distribution cannot invent a categorical middle-level claim'
           confidence: 0.25,
           probabilities: { 0: 0.5, 1: 0, 2: 0, 3: 0.5 }
         }
+
       return result
     }
   }
+
   const bundle = loadBundle()
+
   const state = (
     await runAssessment(
       {
@@ -167,6 +195,7 @@ test('a split score distribution cannot invent a categorical middle-level claim'
       bundle
     )
   ).assessment
+
   const result = await runAssessment(
     {
       debug: false,
@@ -177,23 +206,29 @@ test('a split score distribution cannot invent a categorical middle-level claim'
     provider,
     bundle
   )
+
   const c = result.assessment.result!.components.find(
     (c) => c.vector === 'beneficial_potential'
   )!
+
   expect(c.value).toBe(0.5)
+
   expect(c.claim).not.toBe(
     bundle.rubric.dimensions.find((d) => d.id === 'beneficial_potential')!
       .levels[2]
   )
+
   expect(c.claim).toMatch(/uncertain|interpretations|readings/i)
 })
 
 test('a marginal assessable winner cannot turn explicit uncertainty into a directional claim', async () => {
   const fixture = createFixtureProvider()
+
   const provider: Provider = {
     kind: 'fixture',
     async evaluate(...args) {
       const result = await fixture.evaluate(...args)
+
       if (result.answers['technical_controllability:position'])
         result.answers['technical_controllability:position'] = {
           type: 'choice',
@@ -205,10 +240,13 @@ test('a marginal assessable winner cannot turn explicit uncertainty into a direc
           },
           confidence: 0.27
         }
+
       return result
     }
   }
+
   const bundle = loadBundle()
+
   const state = (
     await runAssessment(
       {
@@ -224,6 +262,7 @@ test('a marginal assessable winner cannot turn explicit uncertainty into a direc
       bundle
     )
   ).assessment
+
   const result = await runAssessment(
     {
       debug: false,
@@ -234,9 +273,11 @@ test('a marginal assessable winner cannot turn explicit uncertainty into a direc
     provider,
     bundle
   )
+
   const c = result.assessment.result!.components.find(
     (c) => c.vector === 'technical_controllability'
   )!
+
   expect(c.value).toBeNull()
   expect(c.claim).toMatch(/uncertain|uncertainty|not yet/i)
 })
@@ -245,27 +286,34 @@ for (const resolves of [true, false]) {
   test(`ordinary follow-up ${resolves ? 'resolves' : 'preserves'} a prior ambiguity according to the specific resolution judgment`, async () => {
     const fixture = createFixtureProvider()
     let answers = 0
+
     const provider: Provider = {
       kind: 'fixture',
       async evaluate(...args) {
         const result = await fixture.evaluate(...args)
+
         if (args[1].disposition) {
           answers++
+
           if (answers === 1)
             result.answers['beneficial_potential:status'] = fixtureAnswer(
               args[1]['beneficial_potential:status']!,
               'unclear'
             )
+
           if (args[1]['beneficial_potential:resolved'])
             result.answers['beneficial_potential:resolved'] = {
               type: 'noul',
               noul: resolves ? 0.95 : 0.05
             }
         }
+
         return result
       }
     }
+
     const bundle = loadBundle()
+
     let state = (
       await runAssessment(
         {
@@ -281,9 +329,11 @@ for (const resolves of [true, false]) {
         bundle
       )
     ).assessment
+
     expect(
       state.unresolved.some((u) => u.vector === 'beneficial_potential')
     ).toBe(true)
+
     state = (
       await runAssessment(
         {
@@ -299,6 +349,7 @@ for (const resolves of [true, false]) {
         bundle
       )
     ).assessment
+
     expect(
       state.unresolved.some((u) => u.vector === 'beneficial_potential')
     ).toBe(!resolves)
@@ -308,19 +359,24 @@ for (const resolves of [true, false]) {
 test('a weak later mention cannot erase still-active clear evidence', async () => {
   const fixture = createFixtureProvider()
   let answers = 0
+
   const provider: Provider = {
     kind: 'fixture',
     async evaluate(...args) {
       const result = await fixture.evaluate(...args)
+
       if (args[1].disposition && ++answers === 2)
         result.answers['beneficial_potential:status'] = fixtureAnswer(
           args[1]['beneficial_potential:status']!,
           'weakly_inferred'
         )
+
       return result
     }
   }
+
   const bundle = loadBundle()
+
   let state = (
     await runAssessment(
       {
@@ -336,6 +392,7 @@ test('a weak later mention cannot erase still-active clear evidence', async () =
       bundle
     )
   ).assessment
+
   state = (
     await runAssessment(
       {
@@ -351,7 +408,9 @@ test('a weak later mention cannot erase still-active clear evidence', async () =
       bundle
     )
   ).assessment
+
   expect(state.coverage.beneficial_potential).toBe('assessed')
+
   expect(
     state.unresolved.some((u) => u.vector === 'beneficial_potential')
   ).toBe(false)
@@ -361,10 +420,12 @@ test('weak initial inference does not create an ambiguity that blocks a later ex
   const bundle = loadBundle()
   const fixture = createFixtureProvider()
   let answers = 0
+
   const provider: Provider = {
     kind: 'fixture',
     async evaluate(...args) {
       const result = await fixture.evaluate(...args)
+
       if (args[1].disposition && ++answers === 1)
         result.answers['transition_dynamics:status'] = {
           type: 'choice',
@@ -378,9 +439,11 @@ test('weak initial inference does not create an ambiguity that blocks a later ex
             strongly_implied: 0.2
           }
         }
+
       return result
     }
   }
+
   let state = (
     await runAssessment(
       {
@@ -396,10 +459,13 @@ test('weak initial inference does not create an ambiguity that blocks a later ex
       bundle
     )
   ).assessment
+
   expect(state.unresolved.some((u) => u.vector === 'transition_dynamics')).toBe(
     false
   )
+
   expect(state.coverage.transition_dynamics).toBe('unassessed')
+
   state = (
     await runAssessment(
       {
@@ -415,7 +481,9 @@ test('weak initial inference does not create an ambiguity that blocks a later ex
       bundle
     )
   ).assessment
+
   expect(state.coverage.transition_dynamics).toBe('assessed')
+
   expect(state.unresolved.some((u) => u.vector === 'transition_dynamics')).toBe(
     false
   )
@@ -424,17 +492,21 @@ test('weak initial inference does not create an ambiguity that blocks a later ex
 test('result evidence sends only selected experiment candidates and preserves the complete transcript', async () => {
   const fixture = createFixtureProvider()
   let inspected = false
+
   const provider: Provider = {
     kind: 'fixture',
     async evaluate(...args) {
       const [input, questions] = args
+
       const context = input as {
         completeParticipantEvidence?: Array<{ answer: string }>
         experimentCandidates?: Record<string, Record<string, unknown>>
         excerpts?: unknown
       }
+
       if (context.excerpts) {
         inspected = true
+
         const referenced = new Set(
           Object.values(questions).flatMap((q) =>
             [
@@ -444,22 +516,29 @@ test('result evidence sends only selected experiment candidates and preserves th
             ].map((match) => `${match[1]}.${match[2]}`)
           )
         )
+
         const supplied = Object.entries(context.experimentCandidates!).flatMap(
           ([pool, entries]) => Object.keys(entries).map((id) => `${pool}.${id}`)
         )
+
         expect(new Set(supplied)).toEqual(referenced)
         expect(context.completeParticipantEvidence?.[0]?.answer).toBe(text)
       }
+
       const response = await fixture.evaluate(...args)
+
       for (const [id, q] of Object.entries(questions)) {
         if (q.type === 'choice' && 'p0' in q.criteria)
           response.answers[id] = fixtureAnswer(q, 'p0')
       }
+
       return response
     }
   }
+
   const text =
     'AI could transform medicine. Independent evaluations could reveal control failures. I would update if safeguards worked reliably. Powerful systems may cause irreversible harm.'
+
   const answered = await runAssessment(
     {
       debug: false,
@@ -474,6 +553,7 @@ test('result evidence sends only selected experiment candidates and preserves th
     undefined,
     'persona'
   )
+
   await runAssessment(
     {
       assessment: answered.assessment,
@@ -488,19 +568,23 @@ test('result evidence sends only selected experiment candidates and preserves th
     undefined,
     'persona'
   )
+
   expect(inspected).toBe(true)
 })
 
 test('runtime keeps full answers and core results without generating excerpt requests', async () => {
   const fixture = createFixtureProvider()
   const stages: string[] = []
+
   const text =
     'AI could transform medicine. Safeguards and independent evaluations matter. Catastrophe seems unlikely but possible.'
+
   const provider: Provider = {
     kind: 'fixture',
     async evaluate(...args) {
       const [input, questions] = args
       const context = input as Record<string, unknown>
+
       for (const key of [
         'excerpts',
         'experimentCandidates',
@@ -508,22 +592,28 @@ test('runtime keeps full answers and core results without generating excerpt req
         'excerptPolicy'
       ])
         expect(context).not.toHaveProperty(key)
+
       for (const id of Object.keys(questions)) {
         expect(id).not.toMatch(
           /:excerpt|:evidence|:verified|experiment:milestone|experiment:hinge|^tension/
         )
       }
+
       if (questions['experiment:influence']) {
         stages.push('projection')
+
         expect(JSON.stringify(context.completeParticipantEvidence)).toContain(
           text
         )
+
         expect(questions).toHaveProperty('experiment:transformation')
         expect(questions).toHaveProperty('experiment:pdoom:band')
       }
+
       return fixture.evaluate(...args)
     }
   }
+
   const answered = await runAssessment(
     {
       requestId: 'runtime-without-excerpts',
@@ -535,7 +625,9 @@ test('runtime keeps full answers and core results without generating excerpt req
     loadBundle(),
     true
   )
+
   expect(answered.assessment.result).toBeNull()
+
   const response = await runAssessment(
     {
       assessment: answered.assessment,
@@ -547,17 +639,22 @@ test('runtime keeps full answers and core results without generating excerpt req
     loadBundle(),
     true
   )
+
   expect(stages).toEqual(['projection'])
+
   expect(response.debug!.stages.map((stage) => stage.name)).toEqual([
     'D: projection',
     'D: map placement'
   ])
+
   const result = response.assessment.result!
   expect(result.experiment!.milestones).toEqual([])
   expect(result.experiment!.hinges).toEqual([])
+
   expect(
     result.components.every((component) => !component.reasoningEvidence)
   ).toBe(true)
+
   expect(result.horizontal.value).not.toBeNull()
   expect(result.experiment!.transformation.value).not.toBeNull()
 })

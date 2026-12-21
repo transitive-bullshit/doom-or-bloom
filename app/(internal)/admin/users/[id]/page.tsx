@@ -12,6 +12,7 @@ import {
 } from '@/components/admin/common'
 import { AdminLibraryPreview } from '@/components/admin/library-preview'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+
 export default async function Page({
   params,
   searchParams
@@ -26,6 +27,7 @@ export default async function Page({
   const filters = adminFilters({ origin: 'all', ...(await searchParams) })
   const result = await listAssessments(filters, id)
   const path = `/admin/users/${encodeURIComponent(id)}`
+
   return (
     <>
       <AdminHeading

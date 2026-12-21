@@ -3,6 +3,7 @@ import { resultPoint } from './self-placement'
 
 type WorldviewId = (typeof worldviewIds)[number]
 export type WorldviewValues = Partial<Record<WorldviewId, number>>
+
 export type PersonaComparison = {
   id: string
   name: string
@@ -26,6 +27,7 @@ export function worldviewValues(result: {
       const value = result.components.find(
         (component) => component.vector === id
       )?.value
+
       return typeof value === 'number' && Number.isFinite(value)
         ? [[id, value]]
         : []
@@ -35,6 +37,7 @@ export function worldviewValues(result: {
 
 type Matchable = Pick<Result, 'components'> &
   Partial<Pick<Result, 'evidenceRevision' | 'horizontal' | 'experiment'>>
+
 type Feature = { id: string; value: number; weight: number }
 
 /**
@@ -45,6 +48,7 @@ type Feature = { id: string; value: number; weight: number }
  */
 function features(result: Matchable, expressedOnly = false): Feature[] {
   const values = worldviewValues(result)
+
   const point = result.horizontal
     ? resultPoint({
         evidenceRevision: result.evidenceRevision ?? -1,
@@ -52,9 +56,11 @@ function features(result: Matchable, expressedOnly = false): Feature[] {
         experiment: result.experiment
       })
     : { x: null, y: null }
+
   const unsettled =
     expressedOnly &&
     result.experiment?.transformation.interpretation === 'unsettled'
+
   return [
     ...worldviewIds.flatMap((id) =>
       values[id] === undefined ? [] : [{ id, value: values[id], weight: 1 }]
@@ -97,17 +103,21 @@ export function closestPersonas(
   const total = compared.reduce((sum, feature) => sum + feature.weight, 0)
   // Avoid a superficially close match based on just one or two observations.
   const minimumShared = Math.max(3, Math.ceil(compared.length / 2))
+
   return nearest(
     personas.flatMap((persona) => {
       const shared = compared.filter(
         (feature) => knownValue(persona, feature.id) !== undefined
       ).length
+
       if (shared < minimumShared) return []
+
       // An unknown persona value is not a neutral opinion. It costs the
       // expected disagreement with an uninformed guess, so a persona cannot
       // match by lacking the participant's strongest positions.
       const squared = compared.reduce((sum, { id, value, weight }) => {
         const other = knownValue(persona, id)
+
         return (
           sum +
           weight *
@@ -116,6 +126,7 @@ export function closestPersonas(
               : (value - other) ** 2)
         )
       }, 0)
+
       return [
         { ...persona, distance: Math.sqrt(squared / total), dimensions: shared }
       ]
@@ -138,17 +149,20 @@ export function closestOnExpressedPositions(
   const compared = features(result, true)
   if (!compared.length) return []
   const total = compared.reduce((sum, feature) => sum + feature.weight, 0)
+
   return nearest(
     personas.flatMap((persona) => {
       const squared = compared.reduce<number | null>(
         (sum, { id, value, weight }) => {
           const other = knownValue(persona, id)
+
           return sum === null || other === undefined
             ? null
             : sum + weight * (value - other) ** 2
         },
         0
       )
+
       return squared === null
         ? []
         : [

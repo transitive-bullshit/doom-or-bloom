@@ -37,6 +37,7 @@ export function PrismField({
   const dx = Math.sin((110 * Math.PI) / 180)
   const dy = -Math.cos((110 * Math.PI) / 180)
   const length = width * dx + height * dy
+
   return (
     <g data-prism-field=''>
       <defs>

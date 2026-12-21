@@ -43,6 +43,7 @@ const features = tableFeatures({
   sortedRowModel: createSortedRowModel(),
   sortFns: { text: sortFn_text }
 })
+
 const helper = createColumnHelper<typeof features, LibraryItem>()
 
 function createdDate(item: LibraryItem, tag: string) {
@@ -76,8 +77,10 @@ function SortHeader<TValue>({
   children: ReactNode
 }) {
   const sorted = column.getIsSorted()
+
   const Icon =
     sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ArrowUpDown
+
   return (
     <Button
       variant='ghost'
@@ -118,20 +121,24 @@ export function AssessmentTable({
   const locale = useLocale()
   const messages = useMessages()
   const tag = languageTag(locale)
+
   const date = (item: LibraryItem) =>
     datePresentation ? (
       datePresentation.render(item.createdAt)
     ) : (
       <time dateTime={item.createdAt}>{createdDate(item, tag)}</time>
     )
+
   const statusLabel = (item: LibraryItem) => t(`status.${status(item)}`)
   const [exporting, setExporting] = useState(false)
+
   async function exportResults(
     id: string,
     action: 'download' | 'copy' | 'report'
   ) {
     if (busy || exporting) return
     setExporting(true)
+
     try {
       if (
         action === 'copy' &&
@@ -139,21 +146,26 @@ export function AssessmentTable({
       ) {
         throw new Error('Image copying unavailable')
       }
+
       const query = locale === defaultLocale ? '' : `?locale=${locale}`
+
       const image = fetch(`/api/assessments/${id}/results-image${query}`, {
         cache: 'no-store'
       }).then((response) => {
         if (!response.ok) throw new Error('Image unavailable')
         return response.blob()
       })
+
       // Attach a rejection handler immediately, including if clipboard access is denied.
       void image.catch(() => {})
+
       if (action === 'copy') {
         await navigator.clipboard.write([
           new ClipboardItem({ 'image/png': image })
         ])
       } else if (action === 'report') {
         const { savedReport } = await import('@/lib/sharing/saved-report')
+
         downloadBlob(
           await savedReport(id, image, { locale, messages }),
           root('Report.filename', { id })
@@ -161,6 +173,7 @@ export function AssessmentTable({
       } else {
         downloadBlob(await image, 'doom-or-bloom.png')
       }
+
       toast.success(
         action === 'copy'
           ? t('imageCopied')
@@ -180,19 +193,23 @@ export function AssessmentTable({
       setExporting(false)
     }
   }
+
   async function copyPublicLink(id: string) {
     try {
       await navigator.clipboard.writeText(
         `${window.location.origin}${getPathname({ href: `/public/assessments/${id}`, locale })}`
       )
+
       toast.success(t('publicCopied'))
     } catch {
       toast.error(t('publicCopyFailed'))
     }
   }
+
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'createdAt', desc: true }
   ])
+
   const columns = helper.columns([
     helper.accessor('title', {
       header: t('assessment'),
@@ -316,6 +333,7 @@ export function AssessmentTable({
       )
     })
   ])
+
   const table = useTable({
     features,
     data: items,
@@ -327,6 +345,7 @@ export function AssessmentTable({
     getRowId: (item) => item.id,
     enableMultiSort: false
   })
+
   return (
     <div className='flex min-w-0 flex-col gap-2'>
       <div

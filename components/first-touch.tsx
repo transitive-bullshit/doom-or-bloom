@@ -11,15 +11,18 @@ import {
 export function FirstTouch() {
   useEffect(() => {
     if (readFirstTouch(document.cookie)) return
+
     const touch = captureFirstTouch({
       url: new URL(window.location.href),
       referrer: document.referrer,
       now: new Date()
     })
+
     document.cookie = firstTouchCookieString(
       touch,
       window.location.protocol === 'https:'
     )
   }, [])
+
   return null
 }

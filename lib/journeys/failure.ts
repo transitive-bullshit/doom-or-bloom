@@ -19,13 +19,16 @@ export function providerFailure(provider: string, error: unknown) {
   if (error instanceof JourneyFailure) return error
   const evaluation = error instanceof EvaluationFailure ? error : undefined
   if (evaluation) error = evaluation.cause
+
   const status =
     error instanceof Error &&
     'status' in error &&
     typeof error.status === 'number'
       ? error.status
       : null
+
   const message = error instanceof Error ? error.message : ''
+
   const category =
     (error instanceof Error && error.name === 'ZodError') ||
     validationMessages.has(message)
@@ -37,13 +40,16 @@ export function providerFailure(provider: string, error: unknown) {
           : /budget/i.test(message)
             ? 'request budget'
             : 'provider or transport failure'
+
   const failure = new JourneyFailure(
     `${provider}: ${category}${status ? ` (HTTP ${status})` : ''}.`
   )
+
   if (evaluation)
     failure.evaluation = {
       attempts: evaluation.attempts,
       requests: evaluation.requests
     }
+
   return failure
 }

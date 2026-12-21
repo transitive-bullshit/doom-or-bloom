@@ -33,28 +33,34 @@ export function loadReferences(directory: string): Reference[] {
     .sort()
     .map((file) => {
       const parsed = matter(readFileSync(path.join(directory, file), 'utf8'))
+
       return {
         ...referenceSchema.parse(parsed.data),
         summary: parsed.content.trim()
       }
     })
 }
+
 export function loadDraftReferences(): Reference[] {
   const directory = path.join(process.cwd(), 'content/drafts')
+
   return readdirSync(directory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .flatMap((entry) =>
       loadReferences(path.join(directory, entry.name, 'references'))
     )
 }
+
 export function loadBundle(contentVersion: string = versions.content) {
   if (!supportedContentVersions.some((version) => version === contentVersion))
     throw new Error('This content version is unavailable. Export or restart.')
+
   const currentManifest = manifestSchema.parse(
     JSON.parse(
       readFileSync(path.join(process.cwd(), 'content/manifest.json'), 'utf8')
     )
   )
+
   const manifest =
     currentManifest.contentVersion === contentVersion
       ? currentManifest
@@ -71,22 +77,27 @@ export function loadBundle(contentVersion: string = versions.content) {
             )
           )
         )
+
   if (
     manifest.contentVersion !== contentVersion ||
     manifest.rubricVersion !== versions.rubric ||
     !supportedAssessmentVersions.includes(manifest.assessmentVersion)
   )
     throw new Error('Unsupported content bundle')
+
   const directory = path.join(
     process.cwd(),
     'content/releases',
     manifest.contentVersion
   )
+
   const json = (name: string) =>
     JSON.parse(readFileSync(path.join(directory, name), 'utf8')) as unknown
+
   const prompts = z.array(promptSchema).parse(json('prompts.json'))
   const findings = z.array(findingSchema).parse(json('findings.json'))
   const resources = z.array(resourceSchema).parse(json('resources.json'))
+
   const rubric = rubricSchema.parse(
     JSON.parse(
       readFileSync(
@@ -100,7 +111,9 @@ export function loadBundle(contentVersion: string = versions.content) {
       )
     )
   )
+
   const references = loadReferences(path.join(directory, 'references'))
+
   const questionTemplates = questionTemplatesSchema.parse(
     JSON.parse(
       readFileSync(
@@ -114,6 +127,7 @@ export function loadBundle(contentVersion: string = versions.content) {
       )
     )
   )
+
   const bundle = {
     manifest,
     prompts,
@@ -123,20 +137,26 @@ export function loadBundle(contentVersion: string = versions.content) {
     references,
     questionTemplates
   }
+
   validateBundle(bundle)
   return bundle
 }
+
 export type Bundle = ReturnType<typeof loadBundle>
+
 function bundleFiles(bundle: Pick<Bundle, 'manifest'>) {
   const base = path.join(process.cwd(), 'content')
+
   const directories = [
     `releases/${bundle.manifest.contentVersion}`,
     `rubrics/${bundle.manifest.rubricVersion}`
   ]
+
   const collect = (directory: string): string[] =>
     readdirSync(path.join(base, directory), { withFileTypes: true }).flatMap(
       (entry) => {
         const file = `${directory}/${entry.name}`
+
         // The manifest contains these hashes and cannot hash itself.
         return entry.isDirectory()
           ? collect(file)
@@ -145,8 +165,10 @@ function bundleFiles(bundle: Pick<Bundle, 'manifest'>) {
             : [file]
       }
     )
+
   return directories.flatMap(collect).sort()
 }
+
 export function bundleHashes(bundle: Pick<Bundle, 'manifest'>) {
   return Object.fromEntries(
     bundleFiles(bundle).map((file) => [
@@ -157,6 +179,7 @@ export function bundleHashes(bundle: Pick<Bundle, 'manifest'>) {
     ])
   )
 }
+
 export function validateBundle(bundle: Bundle) {
   const all = [
     ...bundle.prompts,
@@ -164,28 +187,35 @@ export function validateBundle(bundle: Bundle) {
     ...bundle.findings,
     ...bundle.resources
   ]
+
   const ids = new Set(all.map((item) => item.id))
   if (ids.size !== all.length) throw new Error('Duplicate content ID')
   const root = bundle.prompts.filter((p) => p.family === 'root')
+
   if (
     root.length !== 1 ||
     root[0]?.id !== 'root' ||
     root[0].text !== rootPrompt
   )
     throw new Error('Exactly one canonical root is required')
+
   const families = new Set(bundle.prompts.map((p) => p.family))
   const reachable = new Set(['root'])
   let added = true
+
   while (added) {
     added = false
+
     const covered = new Set(
       bundle.prompts
         .filter((p) => reachable.has(p.id))
         .flatMap((p) => p.targets)
     )
+
     const priorFamilies = new Set(
       bundle.prompts.filter((p) => reachable.has(p.id)).map((p) => p.family)
     )
+
     for (const p of bundle.prompts) {
       if (
         !reachable.has(p.id) &&
@@ -198,22 +228,30 @@ export function validateBundle(bundle: Bundle) {
       }
     }
   }
+
   if (reachable.size !== bundle.prompts.length)
     throw new Error('Unreachable prompt graph')
+
   for (const prompt of bundle.prompts) {
     if (prompt.contentVersion !== bundle.manifest.contentVersion)
       throw new Error('Prompt version mismatch')
+
     for (const family of prompt.permittedAfter)
       if (family !== '*' && !families.has(family))
         throw new Error('Unknown graph transition')
+
     if (prompt.family !== 'root' && prompt.permittedAfter.length === 0)
       throw new Error('Unreachable prompt')
+
     if (prompt.prerequisites.some((v) => prompt.exclusions.includes(v)))
       throw new Error('Contradictory prompt rules')
+
     if (new Set(prompt.targets).size !== prompt.targets.length)
       throw new Error('Duplicate prompt target')
+
     if (Object.values(prompt.recoveryVariants).some((text) => !text.trim()))
       throw new Error('Missing recovery copy')
+
     // Triggered prompts are issued by code, which relies on their IDs and,
     // for placement questions shown on the result page, their exact text.
     if (
@@ -221,22 +259,27 @@ export function validateBundle(bundle: Bundle) {
       placementQuestions[prompt.id as PlacementQuestionId] !== prompt.text
     )
       throw new Error('Placement question text mismatch')
+
     if (
       prompt.trigger === 'split_outlook' &&
       !splitOutlookPairs.some((pair) => splitOutlookPrompt(pair) === prompt.id)
     )
       throw new Error('Unknown split outlook question')
   }
+
   for (const vector of vectorIds)
     if (
       !bundle.rubric.dimensions.some((d) => d.id === vector) ||
       !bundle.prompts.some((p) => p.targets.includes(vector))
     )
       throw new Error('Missing rubric dimension')
+
   if (bundle.rubric.version !== bundle.manifest.rubricVersion)
     throw new Error('Rubric version mismatch')
+
   if (bundle.questionTemplates.version !== bundle.manifest.rubricVersion)
     throw new Error('Question template version mismatch')
+
   for (const [id, question] of Object.entries(
     bundle.questionTemplates.questions
   )) {
@@ -255,8 +298,10 @@ export function validateBundle(bundle: Bundle) {
             ].includes(id)
           ? 'noul'
           : 'choice'
+
     if (question.type !== expected)
       throw new Error('Incorrect authored primitive type')
+
     for (const match of question.instructions.matchAll(/\{\{(\w+)\}\}/g))
       if (
         ![
@@ -270,6 +315,7 @@ export function validateBundle(bundle: Bundle) {
       )
         throw new Error('Unknown authored evidence slot')
   }
+
   for (const item of [...bundle.findings, ...bundle.resources])
     for (const condition of [...item.conditions, ...item.exclusions])
       if (
@@ -280,6 +326,7 @@ export function validateBundle(bundle: Bundle) {
           (condition.min !== undefined || condition.max !== undefined))
       )
         throw new Error('Impossible authored condition')
+
   for (const resource of bundle.resources)
     if (
       resource.referenceIds.some(
@@ -287,16 +334,20 @@ export function validateBundle(bundle: Bundle) {
       )
     )
       throw new Error('Unknown resource reference')
+
   if (
     new Set(bundle.rubric.dimensions.map((d) => d.id)).size !== vectorIds.length
   )
     throw new Error('Duplicate rubric dimension')
+
   for (const reference of bundle.references) {
     if (reference.content_version !== bundle.manifest.contentVersion)
       throw new Error('Reference version mismatch')
+
     for (const related of [...reference.entities, ...reference.related])
       if (!bundle.references.some((r) => r.id === related))
         throw new Error('Unknown related reference')
+
     for (const heading of [
       'Neutral context',
       'Reported facts',
@@ -309,6 +360,7 @@ export function validateBundle(bundle: Bundle) {
       if (!reference.summary.includes(`## ${heading}`))
         throw new Error('Incomplete reference sections')
   }
+
   if (bundle.manifest.status === 'reviewed') {
     if (
       !bundle.manifest.reviewer ||
@@ -318,24 +370,29 @@ export function validateBundle(bundle: Bundle) {
       bundle.references.some((r) => !r.reviewer)
     )
       throw new Error('Human review is incomplete')
+
     if (
       Object.keys(bundle.manifest.hashes).sort().join() !==
       bundleFiles(bundle).join()
     )
       throw new Error('Reviewed bundle must hash every asset')
   }
+
   for (const [file, hash] of Object.entries(bundle.manifest.hashes)) {
     if (
       !/^((releases|rubrics)\/[a-zA-Z0-9._-]+\/[a-zA-Z0-9._/-]+)$/.test(file) ||
       file.includes('..')
     )
       throw new Error('Invalid manifest path')
+
     const actual = createHash('sha256')
       .update(readFileSync(path.join(process.cwd(), 'content', file)))
       .digest('hex')
+
     if (actual !== hash) throw new Error('Content hash mismatch')
   }
 }
+
 export function retrieveReferences(
   bundle: Bundle,
   text: string,
@@ -346,10 +403,12 @@ export function retrieveReferences(
     /^\d{4}-\d{2}(?:-\d{2})?$/.test(reference.date)
       ? reference.date
       : ''
+
   const normalized = text
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
+
   return bundle.references
     .map((reference) => {
       const matched = reference.aliases.some((alias) =>
@@ -360,6 +419,7 @@ export function retrieveReferences(
             .trim()} `
         )
       )
+
       return {
         reference,
         matched,

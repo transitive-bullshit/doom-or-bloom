@@ -6,13 +6,16 @@ import {
   readFirstTouch
 } from '../attribution/first-touch'
 import type { Catalog, Event } from './events'
+
 let catalog: Catalog = { prompts: {}, resources: [] }
 let configured = false
 let client: Promise<PostHog> | undefined
+
 export function configureAnalytics(assets: Catalog, enabled: boolean) {
   catalog = assets
   configured = enabled
 }
+
 export function sanitizePostHog<
   T extends {
     event: string
@@ -27,7 +30,9 @@ export function sanitizePostHog<
     },
     catalog
   )
+
   if (!result) return null
+
   return {
     ...event,
     properties: {
@@ -39,6 +44,7 @@ export function sanitizePostHog<
     }
   }
 }
+
 export const posthogPrivacyConfig = {
   autocapture: false,
   capture_pageview: false,
@@ -61,9 +67,11 @@ export const posthogPrivacyConfig = {
   debug: false,
   before_send: (event) => (event ? sanitizePostHog(event) : null)
 } satisfies Partial<PostHogConfig>
+
 export function emitEvent(event: Event) {
   if (!configured || process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== 'true')
     return
+
   const safe = sanitizeEvent(
     {
       ...event,
@@ -74,13 +82,17 @@ export function emitEvent(event: Event) {
     },
     catalog
   )
+
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY,
     host = process.env.NEXT_PUBLIC_POSTHOG_HOST
+
   if (!safe || !key || !host) return
+
   client ??= import('posthog-js').then(({ default: posthog }) => {
     posthog.init(key, { ...posthogPrivacyConfig, api_host: host })
     return posthog
   })
+
   void client
     .then((posthog) => {
       posthog.capture(safe.name, {

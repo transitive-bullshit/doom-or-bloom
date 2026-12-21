@@ -30,30 +30,38 @@ type Provenance = {
 /** Offline generation remains synchronous; these records provide diagnostics, not jobs. */
 export function personaGeneration(pool: Pool) {
   const db = drizzle(pool)
+
   return {
     async begin(personaId: string, provenance: Provenance, input: unknown) {
       const key = `generation:${provenance.runId}:${personaId}`
       const payload = { kind: 'generation_input_v1', provenance, input }
       const digest = fingerprint(payload)
+
       return db.transaction(async (tx) => {
         const [persona] = await tx
           .select()
           .from(personas)
           .where(eq(personas.id, personaId))
           .for('update')
+
         if (!persona) throw new Error('Unknown curated persona')
+
         const [existing] = await tx
           .select()
           .from(assessments)
           .where(eq(assessments.seedKey, key))
+
         if (existing) {
           if (existing.createFingerprint !== digest)
             throw new Error('Generation key reused for different input')
+
           // Never repeat paid generation under an existing request key.
           return { id: existing.id, execute: false }
         }
+
         const id = randomUUID(),
           snapshotId = randomUUID()
+
         await tx.insert(assessments).values({
           id,
           ownerId: simulationOwnerId,
@@ -67,6 +75,7 @@ export function personaGeneration(pool: Pool) {
           seedKey: key,
           createdAt: new Date(provenance.createdAt)
         })
+
         await tx.insert(assessmentSnapshots).values({
           id: snapshotId,
           assessmentId: id,
@@ -76,6 +85,7 @@ export function personaGeneration(pool: Pool) {
           digest,
           hasResult: false
         })
+
         await tx.insert(assessmentOperations).values({
           assessmentId: id,
           requestKey: key,
@@ -87,12 +97,14 @@ export function personaGeneration(pool: Pool) {
           status: 'running',
           deadline: new Date(Date.now() + 30 * 60_000)
         })
+
         return { id, execute: true }
       })
     },
     async finish(id: string, provenance: Provenance, journey: Journey) {
       const valid =
         !journey.error && journey.result && journey.finalAssessment?.result
+
       const payload = valid
         ? simulationPayloadSchema.parse({
             kind: 'simulation_v1',
@@ -109,31 +121,39 @@ export function personaGeneration(pool: Pool) {
             }
           })
         : null
+
       return db.transaction(async (tx) => {
         const [assessment] = await tx
           .select()
           .from(assessments)
           .where(eq(assessments.id, id))
           .for('update')
+
         if (!assessment || assessment.origin !== 'simulation')
           throw new Error('Unknown simulation run')
+
         const [operation] = await tx
           .select()
           .from(assessmentOperations)
           .where(eq(assessmentOperations.assessmentId, id))
+
         if (!operation || operation.status !== 'running') return
         const accepted = operation.action as { provenance: Provenance }
+
         if (fingerprint(accepted.provenance) !== fingerprint(provenance))
           throw new Error('Generation provenance does not match accepted input')
+
         const [profile] = await tx
           .select()
           .from(personas)
           .where(eq(personas.id, assessment.personaId!))
+
         if (
           !profile ||
           personaMetadataSchema.parse(profile.metadata).id !== journey.personaId
         )
           throw new Error('Generation belongs to another persona')
+
         if (
           payload &&
           fingerprint(payload.assessment.result) !==
@@ -142,6 +162,7 @@ export function personaGeneration(pool: Pool) {
           throw new Error(
             'Generation result does not match its engine snapshot'
           )
+
         if (operation.deadline <= new Date()) {
           await tx
             .update(assessmentOperations)
@@ -151,8 +172,10 @@ export function personaGeneration(pool: Pool) {
               updatedAt: new Date()
             })
             .where(eq(assessmentOperations.id, operation.id))
+
           return
         }
+
         if (!payload) {
           await tx
             .update(assessmentOperations)
@@ -168,9 +191,12 @@ export function personaGeneration(pool: Pool) {
               updatedAt: new Date()
             })
             .where(eq(assessmentOperations.id, operation.id))
+
           return
         }
+
         const snapshotId = randomUUID()
+
         await tx.insert(assessmentSnapshots).values({
           id: snapshotId,
           assessmentId: id,
@@ -182,6 +208,7 @@ export function personaGeneration(pool: Pool) {
           hasResult: true,
           operationId: operation.id
         })
+
         await tx
           .update(assessments)
           .set({
@@ -192,6 +219,7 @@ export function personaGeneration(pool: Pool) {
             updatedAt: new Date()
           })
           .where(eq(assessments.id, id))
+
         await tx
           .update(assessmentOperations)
           .set({
@@ -200,11 +228,13 @@ export function personaGeneration(pool: Pool) {
             updatedAt: new Date()
           })
           .where(eq(assessmentOperations.id, operation.id))
+
         const [persona] = await tx
           .select()
           .from(personas)
           .where(eq(personas.id, assessment.personaId!))
           .for('update')
+
         // The saved start time is authoritative, even if a caller passes a later date.
         if (
           persona &&

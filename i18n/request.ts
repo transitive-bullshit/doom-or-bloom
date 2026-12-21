@@ -11,6 +11,7 @@ export default getRequestConfig(async ({ locale }) => {
     const param = await rootParams.locale()
     locale = isLocale(param) ? param : defaultLocale
   }
+
   return {
     locale,
     timeZone: 'UTC',

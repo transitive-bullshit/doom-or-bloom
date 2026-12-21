@@ -7,8 +7,10 @@ export function restoreLocalInteraction(
   requestId: string
 ): Assessment {
   const attempt = next.attempts.find((a) => a.id === requestId)
+
   const rejected =
     operation.type === 'answer' && attempt && attempt.disposition !== 'usable'
+
   const history =
     rejected &&
     !before.interactionHistory.some((a) => a.requestId === requestId)
@@ -23,6 +25,7 @@ export function restoreLocalInteraction(
           }
         ]
       : before.interactionHistory
+
   return {
     ...next,
     interactionHistory: history,

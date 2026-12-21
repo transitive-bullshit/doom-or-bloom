@@ -12,6 +12,7 @@ const codes = [
   'question_limit',
   'limited'
 ] as const
+
 export type AssessmentErrorCode = (typeof codes)[number] | 'generic'
 
 export function assessmentErrorCode(
@@ -20,6 +21,7 @@ export function assessmentErrorCode(
 ): AssessmentErrorCode {
   if (typeof code === 'string' && (codes as readonly string[]).includes(code))
     return code as AssessmentErrorCode
+
   if (status === 401) return 'unauthorized'
   if (status === 404) return 'not_found'
   if (status === 409) return 'conflict'

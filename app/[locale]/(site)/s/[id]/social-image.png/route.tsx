@@ -15,6 +15,7 @@ export const revalidate = 172800
 export function generateStaticParams() {
   return []
 }
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ locale: string; id: string }> }
@@ -25,10 +26,12 @@ export async function GET(
   // response forever and without path tags, so it could not be expired.
   if (!link || !isLocale(locale)) return new Response(null, { status: 404 })
   const t = await translatorFor(locale)
+
   const bytes = await renderShareCard(t, await shareLinkCard(link), {
     devicePixelRatio: 1,
     locale
   })
+
   return new Response(new Uint8Array(bytes), {
     headers: { 'Content-Type': 'image/png' }
   })

@@ -81,12 +81,14 @@ export function ShareBar({
   const [origin, setOrigin] = useState(siteUrl)
   const [name, setName] = useState('')
   const [stopping, setStopping] = useState(false)
+
   useEffect(() => {
     queueMicrotask(() => {
       setNative(typeof navigator.share === 'function')
       setOrigin(window.location.origin)
     })
   }, [])
+
   const kind: LinkKind = published ? 'public' : 'snapshot'
   const ready = published || linkPath !== null
   const nameValid = !name.trim() || sharerNameSchema.safeParse(name).success
@@ -94,19 +96,23 @@ export function ShareBar({
   // it first, so the preview shows the participant's card.
   const href = (path: string) => `${origin}${path}`
   const currentPath = published ? publicPath : (linkPath ?? homePath)
+
   const resolve = async () => {
     if (published) return href(publicPath)
     if (linkPath) return href(linkPath)
     if (!nameValid) throw new NameError()
     return href(await ensureLink(sharerNameSchema.safeParse(name).data ?? null))
   }
+
   const failed = (err: unknown) =>
     toast.error(err instanceof NameError ? t('nameInvalid') : t('linkFailed'))
+
   // Prepare the link as soon as a share button is pressed, so the click that
   // follows usually finds it ready.
   const prepare = () => {
     if (!ready && nameValid) void resolve().catch(() => {})
   }
+
   const openComposer = (
     event: MouseEvent<HTMLAnchorElement>,
     target: (typeof platforms)[number][0]
@@ -119,9 +125,11 @@ export function ShareBar({
     event.preventDefault()
     const popup = window.open('', '_blank')
     if (popup) popup.opener = null
+
     void resolve()
       .then((link) => {
         const url = intentUrl(target, caption, shareUrl(link, target))
+
         if (popup) popup.location.replace(url)
         else window.open(url, '_blank', 'noopener,noreferrer')
       })
@@ -130,6 +138,7 @@ export function ShareBar({
         failed(err)
       })
   }
+
   const copy = async (text: string, success: string) => {
     try {
       await navigator.clipboard.writeText(text)
@@ -138,6 +147,7 @@ export function ShareBar({
       toast.error(t('copyFailed'))
     }
   }
+
   return (
     <section
       aria-labelledby='share-result-title'
@@ -181,6 +191,7 @@ export function ShareBar({
             onPointerDown={prepare}
             onClick={() => {
               onShare('native', kind)
+
               void resolve()
                 .then((link) =>
                   navigator
@@ -226,6 +237,7 @@ export function ShareBar({
           onPointerDown={prepare}
           onClick={() => {
             onShare('copy_link', kind)
+
             void copyText(
               resolve().then((link) => shareUrl(link, 'copy_link'))
             ).then(
@@ -268,6 +280,7 @@ export function ShareBar({
             aria-busy={stopping}
             onClick={() => {
               setStopping(true)
+
               onStopSharing()
                 .then(() => toast.success(t('stopped')))
                 .catch(() => toast.error(t('stopFailed')))

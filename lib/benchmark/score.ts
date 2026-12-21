@@ -17,8 +17,10 @@ import type { Point, ReferenceStore } from './references'
 import { shownPdoom } from './shown'
 
 const noReference: Point = { x: null, y: null, pdoom: null }
+
 const words = (step: Step) =>
   (step.replies.at(-1)?.text ?? '').split(/\s+/).filter(Boolean).length
+
 const logOdds = (p: number | null) => (p === null ? null : logit(p))
 
 /**
@@ -39,9 +41,11 @@ type Row = { record: JobRecord; step: Step | undefined; reference: Point }
 
 function accuracy(rows: Array<{ step: Step | undefined; reference: Point }>) {
   const shown = rows.map((row) => row.step?.shown ?? null)
+
   const errors = rows.map((row, i) =>
     pdoomError(shownPdoom(shown[i]), row.reference.pdoom)
   )
+
   return {
     x: {
       placed: shown.filter((s) => s?.x != null).length,
@@ -78,6 +82,7 @@ function segment(rows: Row[]) {
   const interviews = complete.map((row) => row.record.interview)
   const results = interviews.map((i) => i.autoStopAt)
   const ready = interviews.map((i) => i.firstReadyAt)
+
   return {
     interviews: rows.length,
     failed: rows.length - complete.length,
@@ -105,12 +110,15 @@ function segment(rows: Row[]) {
     ...accuracy(complete)
   }
 }
+
 export type Segment = ReturnType<typeof segment>
 
 function groupBy(rows: Row[], key: (row: Row) => string) {
   const groups = new Map<string, Row[]>()
+
   for (const row of rows)
     groups.set(key(row), [...(groups.get(key(row)) ?? []), row])
+
   return Object.fromEntries(
     [...groups].map(([name, members]) => [name, segment(members)])
   )
@@ -128,6 +136,7 @@ export function scoreRun(
   store: ReferenceStore
 ) {
   const references = (record: JobRecord) => store.personas[record.job.persona]
+
   const rows: Row[] = records.map((record) => ({
     record,
     step: resultStep(record.interview),
@@ -135,24 +144,32 @@ export function scoreRun(
       ? referencePoint(references(record)!, 'consensus')
       : noReference
   }))
+
   const personas = [...new Set(records.map((r) => r.job.persona))].sort()
+
   const stale = personas.flatMap((id) =>
     (['r1', 'r2', 'r3'] as const).flatMap((kind) => {
       const reference = store.personas[id]?.[kind]
+
       return reference && reference.briefHash !== briefHash(findPersona(id))
         ? [`${id} ${kind}`]
         : []
     })
   )
+
   const complete = rows.filter((row) => row.record.status === 'complete')
+
   const byAnswer = Array.from({ length: plan.maxAnswers }, (_, i) => {
     const at = complete.flatMap((row) => {
       const step = row.record.interview.steps.find(
         (s) => s.answers === i + 1 && s.accepted && s.shown
       )
+
       return step ? [{ step, reference: row.reference }] : []
     })
+
     const { x, y, pdoom } = accuracy(at)
+
     return {
       answers: i + 1,
       n: at.length,
@@ -162,6 +179,7 @@ export function scoreRun(
       within2x: pdoom.within2x
     }
   }).filter((point) => point.n > 0)
+
   const byReference = Object.fromEntries(
     referenceKinds.map((kind) => {
       const { x, y, pdoom } = accuracy(
@@ -172,20 +190,25 @@ export function scoreRun(
             : noReference
         }))
       )
+
       return [kind, { x, y, pdoom }]
     })
   )
+
   const repeats = new Map<string, Row[]>()
+
   for (const row of complete) {
     const key = `${row.record.job.persona}__${row.record.job.style}`
     repeats.set(key, [...(repeats.get(key) ?? []), row])
   }
+
   const retestOf = (value: (row: Row) => number | null) =>
     retest(
       [...repeats.values()].map((group) =>
         group.map(value).filter((v): v is number => v !== null)
       )
     )
+
   return {
     run: {
       id: plan.id,
@@ -206,6 +229,7 @@ export function scoreRun(
         ...new Set(
           personas.flatMap((id) => {
             const key = store.personas[id]?.r1?.provenance
+
             return key
               ? [store.provenance[key]?.versions.assessment ?? '?']
               : []
@@ -225,6 +249,7 @@ export function scoreRun(
     }
   }
 }
+
 export type Score = ReturnType<typeof scoreRun>
 
 /**
@@ -243,13 +268,16 @@ export function compareRuns(
         .filter((record) => record.status === 'complete')
         .map((record) => [record.job.key, record])
     )
+
   const left = complete(a)
   const right = complete(b)
+
   const pairs = [...left.keys()]
     .filter((key) => right.has(key))
     .sort()
     .map((key) => {
       const entry = store.personas[left.get(key)!.job.persona]
+
       return {
         style: left.get(key)!.job.style,
         a: left.get(key)!.interview,
@@ -257,17 +285,22 @@ export function compareRuns(
         reference: entry ? referencePoint(entry, 'consensus') : noReference
       }
     })
+
   type Measure = (interview: Interview, reference: Point) => number | null
+
   const shownError =
     (axis: 'x' | 'y'): Measure =>
     (interview, reference) => {
       const value = resultStep(interview)?.shown?.[axis] ?? null
+
       return value === null || reference[axis] === null
         ? null
         : Math.abs(value - reference[axis])
     }
+
   const pdoom: Measure = (interview, reference) =>
     pdoomError(shownPdoom(resultStep(interview)?.shown), reference.pdoom)
+
   const summarize = (subset: typeof pairs) => {
     const paired = (measure: Measure) => {
       const values = subset.map(
@@ -277,9 +310,11 @@ export function compareRuns(
             measure(pair.b, pair.reference)
           ] as const
       )
+
       const diffs = values.flatMap(([before, after]) =>
         before === null || after === null ? [] : [after - before]
       )
+
       return {
         a: mean(values.map((v) => v[0])),
         b: mean(values.map((v) => v[1])),
@@ -290,10 +325,12 @@ export function compareRuns(
         worse: diffs.filter((d) => d > 1e-9).length
       }
     }
+
     const within = (side: 'a' | 'b') =>
       subset.filter(
         (p) => (pdoom(p[side], p.reference) ?? Infinity) <= within2x
       ).length
+
     return {
       pairs: subset.length,
       x: paired(shownError('x')),
@@ -307,7 +344,9 @@ export function compareRuns(
       }
     }
   }
+
   const styles = [...new Set(pairs.map((pair) => pair.style))].sort()
+
   return {
     unpaired: left.size + right.size - 2 * pairs.length,
     overall: summarize(pairs),
@@ -319,10 +358,12 @@ export function compareRuns(
     )
   }
 }
+
 export type Comparison = ReturnType<typeof compareRuns>
 
 const f = (value: number | null | undefined, digits = 3) =>
   value === null || value === undefined ? '–' : value.toFixed(digits)
+
 const table = (headers: string[], rows: Array<Array<string | number>>) =>
   [
     `| ${headers.join(' | ')} |`,
@@ -365,6 +406,7 @@ function segmentRows(segments: Record<string, Segment>) {
 
 export function renderScore(score: Score) {
   const { run, references, retest: variability } = score
+
   return [
     `# Benchmark score: ${run.id}`,
     '',
@@ -456,6 +498,7 @@ export function renderComparison(
     (['x', 'y', 'pdoom', 'answersToResult'] as const).map((measure) => {
       const m = s[measure]
       const digits = measure === 'x' || measure === 'y' ? 3 : 2
+
       return [
         name,
         measure,
@@ -467,6 +510,7 @@ export function renderComparison(
         `${m.better} / ${m.worse}`
       ]
     })
+
   return [
     `# Benchmark comparison: ${ids.b} vs ${ids.a}`,
     '',

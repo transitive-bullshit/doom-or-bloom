@@ -45,6 +45,7 @@ function ArrowContent({
   children: ReactNode
 }) {
   const layoutTransition = reduce ? { duration: 0 } : SPRING_LAYOUT
+
   return (
     <>
       {' '}
@@ -122,6 +123,7 @@ export function ExpandingArrowAction({
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const active = !disabled && ((canHover && hovered) || focused)
+
   return (
     <motion.button
       {...props}
@@ -168,6 +170,7 @@ export function ExpandingArrowLink({
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const active = (canHover && hovered) || focused
+
   return (
     <MotionLink
       href={href}

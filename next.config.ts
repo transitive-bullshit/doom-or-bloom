@@ -15,6 +15,7 @@ import { movedPostRedirects } from './lib/blog/moved-posts'
 import { validateServerEnv } from './lib/server/validate-env'
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
+
 // Blog posts are MDX imported from content/blog (docs/BLOG.md). Plugins are
 // named by string so Turbopack (development) and webpack (builds) both load
 // them; remark-frontmatter keeps the YAML header out of the rendered post.
@@ -23,7 +24,9 @@ const withMDX = createMDX({
     remarkPlugins: [['remark-frontmatter', ['yaml']], 'remark-gfm']
   }
 })
+
 const cardAssets = ['public/personas/*', 'lib/sharing/fonts/*.woff2']
+
 // Pages that show authored text read their release, rubric and translations
 // by version at runtime (lib/content/l10n-loader.ts), which tracing misses.
 const authoredContent = [
@@ -106,14 +109,17 @@ const config: NextConfig = {
 export default function nextConfig(phase: string) {
   if (phase === PHASE_DEVELOPMENT_SERVER || phase === PHASE_PRODUCTION_SERVER)
     validateServerEnv()
+
   const admin =
     phase === PHASE_DEVELOPMENT_SERVER && adminEnvironmentAllowed(process.env)
+
   return withNextIntl(
     withMDX({
       ...config,
       env: { LOCAL_ADMIN_BUILD: admin ? 'true' : 'false' },
       async rewrites() {
         const locale = localeRewrites()
+
         return {
           beforeFiles: [
             ...(admin

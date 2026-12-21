@@ -51,17 +51,21 @@ export function Map({
 }) {
   const svg = useRef<SVGSVGElement>(null)
   const [labelScale, setLabelScale] = useState(1)
+
   useEffect(() => {
     const element = svg.current
     if (!element) return
+
     const observer = new ResizeObserver(([entry]) => {
       if (entry && entry.contentRect.width > 0) {
         setLabelScale(Math.min(1.7, Math.max(1, 680 / entry.contentRect.width)))
       }
     })
+
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
+
   const root = useTranslations()
   const t = useTranslations('Map')
   const authored = useAuthoredText()
@@ -70,18 +74,23 @@ export function Map({
   const px = (value: number) => plot.left + value * plot.width
   const py = (value: number) => plot.top + (1 - value) * plot.height
   const point = !pick && x.value !== null && y.value !== null
+
   const place = (event: PointerEvent<SVGSVGElement>) => {
     const matrix = svg.current?.getScreenCTM()
     if (!pick || !matrix) return
+
     const local = new DOMPoint(event.clientX, event.clientY).matrixTransform(
       matrix.inverse()
     )
+
     const clamp = (value: number) => Math.min(1, Math.max(0, value))
+
     pick({
       x: clamp((local.x - plot.left) / plot.width),
       y: clamp(1 - (local.y - plot.top) / plot.height)
     })
   }
+
   // Keep a native SVG image for clipping and PNG export, using Next's resized
   // 192px source for high-density screens and responsive SVG scaling: SVG
   // images cannot select from an HTML srcSet.
@@ -95,6 +104,7 @@ export function Map({
           quality: 90
         }).props.src
       : undefined
+
   const otherPortraits = others.map(({ avatar }) =>
     avatar
       ? getImageProps({
@@ -106,10 +116,13 @@ export function Map({
         }).props.src
       : undefined
   )
+
   const shared = subject?.kind === 'shared'
   const percent = (value: number) => Math.round(value * 100)
+
   const coordinate = (value: number | null) =>
     value === null ? t('unplaced') : t('outOf', { value: percent(value) })
+
   const description = pick
     ? guess
       ? t('pickDescription', {
@@ -127,11 +140,13 @@ export function Map({
         yLow: percent(y.range[0]),
         yHigh: percent(y.range[1])
       })
+
   // Translated labels vary in length: side labels shrink to fit the margin,
   // and the point and caption boxes grow to fit their text.
   const sideLabel = (text: string) => ({
     fontSize: fitFontSize(text, 12 * labelScale, 70)
   })
+
   const pointLabel =
     y.interpretation === 'unsettled'
       ? t('unsettled')
@@ -142,8 +157,10 @@ export function Map({
           : subject
             ? t('simulatedView')
             : t('yourView')
+
   const pointWidth = pillWidth(pointLabel, 12, { minimum: 92 })
   const caption = { title: t('unplacedTitle'), note: t('unplacedNote') }
+
   const captionWidth = Math.min(
     plot.width,
     Math.max(
@@ -156,6 +173,7 @@ export function Map({
       ) + 28
     )
   )
+
   return (
     <figure
       data-slot='worldview-map'
@@ -312,12 +330,14 @@ export function Map({
         {others.map((other, index) => {
           const cx = px(other.x),
             cy = py(other.y)
+
           // Labels keep a readable size on narrow screens, like axis labels.
           const size = 11 * labelScale
           const width = pillWidth(other.label, size, { minimum: 48 })
           const height = 21 * labelScale
           const below = other.y > 0.15
           const offset = (other.avatar ? 15 : 9) + height / 2 + 4
+
           return (
             <g
               key={index}

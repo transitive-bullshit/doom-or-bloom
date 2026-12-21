@@ -9,6 +9,7 @@ export const submitSchema = z.strictObject({
   retryOf: z.uuid().optional(),
   debug: z.boolean().default(false)
 })
+
 export type Submission = z.infer<typeof submitSchema>
 
 export class AssessmentError extends Error {

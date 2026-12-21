@@ -15,17 +15,21 @@ test('server errors preserve correlation and causes without logging error messag
     stage: 'D: projection',
     error: { type: 'Error', cause: { type: 'TypeError' } }
   })
+
   const diagnostic = apiDiagnostics(
     new Request('http://localhost/api/assessment'),
     '/api/assessment'
   )
+
   diagnostic.report(
     new Error('PRIVATE_ANSWER', { cause: new TypeError('PRIVATE_KEY') }),
     500,
     { stage: 'D: projection', stateBytes: 84099 }
   )
+
   const output = logs[0]!
   expect(output).not.toContain('PRIVATE_')
+
   expect(JSON.parse(output)).toMatchObject({
     requestId: diagnostic.headers['X-Request-ID'],
     route: '/api/assessment',
@@ -47,6 +51,7 @@ test('database error codes remain diagnosable without exposing SQL or row conten
   const error = Object.assign(new Error('private SQL and row contents'), {
     code: '23514'
   })
+
   const detail = errorDetails(error)
   expect(detail.code).toBe('23514')
   expect(JSON.stringify(detail)).not.toContain('private SQL')

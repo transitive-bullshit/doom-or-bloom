@@ -29,6 +29,7 @@ export const experimentReplaySchema = z.object({
     )
     .max(240)
 })
+
 export function experimentInputHash(value: unknown) {
   return createHash('sha256')
     .update(JSON.stringify(experimentInputSchema.parse(value)))
@@ -41,6 +42,7 @@ export async function withJourneyExperiments(
   suite: JourneySuite
 ) {
   let replay
+
   try {
     replay = experimentReplaySchema.parse(
       JSON.parse(
@@ -53,9 +55,12 @@ export async function withJourneyExperiments(
   } catch (err) {
     if (err instanceof Error && 'code' in err && err.code === 'ENOENT')
       return suite
+
     throw err
   }
+
   if (replay.sourceRunId !== suite.id) return suite
+
   for (const journey of suite.journeys) {
     for (const step of journey.steps) {
       if (
@@ -63,6 +68,7 @@ export async function withJourneyExperiments(
         !experimentInputSchema.safeParse(step.resultState).success
       )
         continue
+
       const record = replay.records.find(
         (r) =>
           r.personaId === journey.personaId &&
@@ -70,11 +76,14 @@ export async function withJourneyExperiments(
           r.inputHash === experimentInputHash(step.resultState) &&
           r.experiment.evidenceRevision === step.result!.evidenceRevision
       )
+
       if (!record) continue
       step.result.experiment = record.experiment
+
       if (journey.result?.evidenceRevision === step.result.evidenceRevision)
         journey.result.experiment = record.experiment
     }
   }
+
   return suite
 }

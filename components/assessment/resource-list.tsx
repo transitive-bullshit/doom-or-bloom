@@ -5,6 +5,7 @@ import { tweetIdFromUrl } from '@/lib/sharing/tweet-url'
 import { ResourceBookmark } from './resource-bookmark'
 
 const ResourceTweet = lazy(() => import('./resource-tweet'))
+
 type Resource = {
   title: string
   url: string
@@ -23,8 +24,10 @@ export function ResourceList<T extends Resource>({
     resource,
     tweetId: tweetIdFromUrl(resource.url)
   }))
+
   const bookmarks = entries.filter((entry) => !entry.tweetId)
   const tweets = entries.filter((entry) => entry.tweetId)
+
   return (
     <div className='flex flex-col gap-6'>
       {bookmarks.length > 0 && (
@@ -52,6 +55,7 @@ export function ResourceList<T extends Resource>({
         >
           {tweets.map(({ resource, tweetId }) => {
             const open = onOpen ? () => onOpen(resource) : undefined
+
             return (
               <div key={resource.url} className='resource-item min-w-0'>
                 <Suspense

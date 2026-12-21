@@ -8,6 +8,7 @@ export default async function CorpusPage() {
   await connection()
   if (!localDebugAvailable()) notFound()
   const bundle = loadBundle()
+
   return (
     <CorpusInspector
       references={bundle.references}

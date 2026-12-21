@@ -7,9 +7,11 @@ test('local fallback cards escape source titles and render valid images', async 
     'AI & safety <script> "future"',
     'https://example.com/article'
   )
+
   expect(svg).toContain('AI &amp; safety &lt;script&gt;')
   expect(svg).not.toContain('<script>')
   expect((await sharp(Buffer.from(svg)).metadata()).width).toBe(640)
+
   expect(
     (
       await sharp(

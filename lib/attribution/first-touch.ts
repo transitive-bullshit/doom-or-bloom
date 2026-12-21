@@ -7,6 +7,7 @@ export const firstTouchCookie = 'dob_first_touch'
 const maxAgeSeconds = 180 * 24 * 60 * 60
 
 const slug = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,63}$/)
+
 const landings = [
   'home',
   'users',
@@ -48,6 +49,7 @@ const firstTouchSchema = z.strictObject({
   locale: firstTouchFields.locale,
   at: z.iso.datetime()
 })
+
 export type FirstTouch = z.infer<typeof firstTouchSchema>
 
 /** Normalizes a link tag to a short lowercase slug, or drops it. */
@@ -58,6 +60,7 @@ export function cleanTag(value: string | null | undefined) {
     .replace(/[^a-z0-9._-]+/g, '-')
     .replace(/^[^a-z0-9]+/, '')
     .slice(0, 64)
+
   return tag || undefined
 }
 
@@ -69,8 +72,10 @@ function landingKind(pathname: string): FirstTouch['landing'] {
   if (pathname.startsWith('/users/')) return 'user'
   if (pathname.startsWith('/public/assessments/')) return 'public_assessment'
   if (pathname.startsWith('/s/')) return 'share_link'
+
   if (pathname === '/assessment' || pathname.startsWith('/assessments'))
     return 'assessment'
+
   if (pathname === '/about') return 'about'
   if (pathname === '/p-doom') return 'pdoom'
   if (pathname === '/blog' || pathname.startsWith('/blog/')) return 'blog'
@@ -98,6 +103,7 @@ export function captureFirstTouch({
   now: Date
 }): FirstTouch {
   const params = url.searchParams
+
   return firstTouchSchema.parse({
     v: 1,
     ref: cleanTag(params.get('ref')),
@@ -127,6 +133,7 @@ export function readFirstTouch(cookieHeader: string | null | undefined) {
   for (const pair of cookieHeader?.split(';') ?? []) {
     const separator = pair.indexOf('=')
     if (pair.slice(0, separator).trim() !== firstTouchCookie) continue
+
     try {
       return parseFirstTouch(
         JSON.parse(decodeURIComponent(pair.slice(separator + 1).trim()))
@@ -135,6 +142,7 @@ export function readFirstTouch(cookieHeader: string | null | undefined) {
       return null
     }
   }
+
   return null
 }
 
@@ -142,6 +150,7 @@ export function readFirstTouch(cookieHeader: string | null | undefined) {
 export function earliestFirstTouch(a: unknown, b: unknown) {
   const first = parseFirstTouch(a),
     second = parseFirstTouch(b)
+
   if (!first || !second) return first ?? second
   return Date.parse(second.at) < Date.parse(first.at) ? second : first
 }
@@ -153,6 +162,7 @@ function firstTouchChannel(touch: FirstTouch) {
 
 export function firstTouchProperties(touch: FirstTouch | null) {
   if (!touch) return {}
+
   return {
     first_touch_channel: firstTouchChannel(touch),
     first_touch_ref: touch.ref,
@@ -178,15 +188,19 @@ export function attributionUrl(raw: string) {
     const url = new URL(raw)
     url.pathname = url.pathname.replace(shareLinkPage, '$1[id]')
     const params = url.searchParams
+
     const tags = {
       utm_source: cleanTag(params.get('utm_source') ?? params.get('ref')),
       utm_medium: cleanTag(params.get('utm_medium')),
       utm_campaign: cleanTag(params.get('utm_campaign'))
     }
+
     url.search = ''
     url.hash = ''
+
     for (const [key, value] of Object.entries(tags))
       if (value) params.set(key, value)
+
     return url.href
   } catch {
     return ''

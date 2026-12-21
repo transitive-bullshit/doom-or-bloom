@@ -29,6 +29,7 @@ export function DataQuotes({
   mention?: ProfileMentions
 }) {
   const chart = quotesDataSchema.parse(data)
+
   return (
     <ChartFigure
       slot='blog-data-quotes'

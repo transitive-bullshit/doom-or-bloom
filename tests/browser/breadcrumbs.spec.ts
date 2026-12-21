@@ -20,12 +20,15 @@ test('shared breadcrumbs precede page content and navigate back to the library',
     await page.goto(path!)
     const breadcrumb = page.getByRole('navigation', { name: 'breadcrumb' })
     await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(label!)
+
     await expect(
       breadcrumb.getByRole('link', { name: 'Home', exact: true })
     ).toHaveAttribute('href', '/')
+
     expect(
       await breadcrumb.evaluate((node) => {
         const heading = document.querySelector('main h1')!
+
         return (
           node.parentElement?.firstElementChild === node &&
           Boolean(
@@ -36,17 +39,23 @@ test('shared breadcrumbs precede page content and navigate back to the library',
       })
     ).toBe(true)
   }
+
   await page.goto('/')
+
   await expect(
     page.getByRole('navigation', { name: 'breadcrumb' })
   ).toHaveCount(0)
+
   await startAssessment(page)
   const breadcrumb = page.getByRole('navigation', { name: 'breadcrumb' })
+
   await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
     'Assessment'
   )
+
   await breadcrumb
     .getByRole('link', { name: 'My assessments', exact: true })
     .click()
+
   await expect(page).toHaveURL(/\/assessments$/)
 })

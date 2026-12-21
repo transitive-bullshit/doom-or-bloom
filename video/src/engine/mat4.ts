@@ -9,12 +9,14 @@ export const ident = (): M4 => {
 
 export const mul = (a: M4, b: M4): M4 => {
   const o = new Float32Array(16)
+
   for (let c = 0; c < 4; c++)
     for (let r = 0; r < 4; r++) {
       let s = 0
       for (let k = 0; k < 4; k++) s += a[k * 4 + r]! * b[c * 4 + k]!
       o[c * 4 + r] = s
     }
+
   return o
 }
 
@@ -126,6 +128,7 @@ export const planeMVP = (
 ) => {
   const cam = screenCamera(W, H, fovDeg)
   const s = pose.s ?? 1
+
   const M = chain(
     translate(pose.cx - W / 2, H / 2 - pose.cy, pose.z ?? 0),
     rotY(pose.ry ?? 0),
@@ -135,6 +138,7 @@ export const planeMVP = (
     translate(-pose.w / 2, -pose.h / 2, 0),
     scale(pose.w, pose.h, 1)
   )
+
   return mul(cam.PV, M)
 }
 
@@ -153,13 +157,17 @@ export const planePoint = (
 }
 
 type V3 = [number, number, number]
+
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+
 const cross = (a: V3, b: V3): V3 => [
   a[1] * b[2] - a[2] * b[1],
   a[2] * b[0] - a[0] * b[2],
   a[0] * b[1] - a[1] * b[0]
 ]
+
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
 const norm = (a: V3): V3 => {
   const l = Math.hypot(a[0], a[1], a[2]) || 1
   return [a[0] / l, a[1] / l, a[2] / l]

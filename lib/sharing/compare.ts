@@ -24,10 +24,12 @@ export function parseCompareTarget(
   value: string | null | undefined
 ): CompareTarget | null {
   if (!value) return null
+
   if (value.startsWith('persona:')) {
     const slug = personaSlug.safeParse(value.slice('persona:'.length))
     return slug.success ? { kind: 'persona', slug: slug.data } : null
   }
+
   return shareLinkIdSchema.safeParse(value).success
     ? { kind: 'snapshot', id: value }
     : null
@@ -57,6 +59,7 @@ export const comparedWorldviewSchema = z.strictObject({
     .nullable(),
   closestPersonaIds: z.array(z.string().max(100)).max(3)
 })
+
 export type ComparedWorldview = z.infer<typeof comparedWorldviewSchema>
 
 export const alignmentBuckets = [
@@ -65,6 +68,7 @@ export const alignmentBuckets = [
   'some_distance',
   'worlds_apart'
 ] as const
+
 export type AlignmentBucket = (typeof alignmentBuckets)[number]
 
 // Upper bounds of the weighted distance from closestPersonas for each bucket:
@@ -109,6 +113,7 @@ export function compareWorldviews(
 ): Comparison {
   const result = presentResult(saved)
   const you = resultPoint(result)
+
   // The same weighted distance that ranks closest thought leaders, with the
   // other person in a persona's place: unknown values cost disagreement.
   const [match] = closestPersonas(result, [
@@ -121,20 +126,25 @@ export function compareWorldviews(
       map: other.map
     }
   ])
+
   const axis = (mine: number | null, theirs: number | null) =>
     mine === null || theirs === null
       ? null
       : Math.abs(mine - theirs) <= sameAxis
         ? 0
         : Math.sign(mine - theirs)
+
   const dx = axis(you.x, other.map.x)
   const dy = axis(you.y, other.map.y)
+
   const experiment =
     result.experiment?.evidenceRevision === result.evidenceRevision
       ? result.experiment
       : undefined
+
   const pdoom = experiment?.pdoom
   const theirs = new Set(other.closestPersonaIds)
+
   return {
     bucket: match ? alignmentBucket(match.distance) : null,
     distance: match?.distance ?? null,
@@ -195,6 +205,7 @@ export function readCompareTarget(assessmentId: string): SavedCompare | null {
     const saved = savedCompareSchema.safeParse(
       JSON.parse(localStorage.getItem(storageKey(assessmentId)) ?? 'null')
     )
+
     if (!saved.success) return null
     const target = parseCompareTarget(saved.data.target)
     return target ? { target, shown: saved.data.shown } : null

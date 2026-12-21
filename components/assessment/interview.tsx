@@ -94,6 +94,7 @@ export function Interview({
     act: submit,
     refresh
   } = usePersistentAssessment(initial)
+
   const router = useRouter()
   const root = useTranslations()
   const t = useTranslations('Interview')
@@ -102,6 +103,7 @@ export function Interview({
   const [managing, setManaging] = useState(false)
   const [previewRevision, setPreviewRevision] = useState<number | null>(null)
   const forkKey = useRef<string | null>(null)
+
   async function act(
     operation: import('@/lib/assessment/schema').Operation,
     retry = false
@@ -113,18 +115,22 @@ export function Interview({
       setPreviewRevision(state.revision)
       return
     }
+
     if (record.visibility !== 'public') return submit(operation, retry)
     if (managing || busy) return
     setManaging(true)
+
     try {
       const storageKey = `doom-or-bloom:fork:${state.id}`
       forkKey.current ??= crypto.randomUUID()
+
       try {
         forkKey.current = localStorage.getItem(storageKey) ?? forkKey.current
         localStorage.setItem(storageKey, forkKey.current)
       } catch {
         /* In-memory key remains stable. */
       }
+
       const { id } = await api<{ id: string }>(
         `/api/assessments/${state.id}/fork`,
         {
@@ -132,6 +138,7 @@ export function Interview({
           body: JSON.stringify({ requestKey: forkKey.current })
         }
       )
+
       try {
         await api(`/api/assessments/${id}`, {
           method: 'POST',
@@ -148,6 +155,7 @@ export function Interview({
         } catch {
           /* Navigation still works. */
         }
+
         router.push(`/assessments/${id}`)
       }
     } catch (err) {
@@ -156,9 +164,11 @@ export function Interview({
       setManaging(false)
     }
   }
+
   async function visibility(value: 'private' | 'public') {
     if (busy || managing) return
     setManaging(true)
+
     try {
       await api(`/api/assessments/${state.id}`, {
         method: 'PATCH',
@@ -167,8 +177,10 @@ export function Interview({
           visibility: value
         })
       })
+
       if (value === 'public')
         emitEvent(makeEvent(state, 'assessment_published'))
+
       await refresh()
     } catch (err) {
       toast.error(userErrorMessage(root, err, t('visibilityFailed')))
@@ -176,13 +188,18 @@ export function Interview({
       setManaging(false)
     }
   }
+
   const [debugMode, setDebugMode] = useState(false)
+
   useEffect(() => {
     let disposed = false
+
     queueMicrotask(() => {
       if (disposed) return
+
       try {
         const saved = localStorage.getItem('doom-or-bloom:debug-mode')
+
         setDebugMode(
           debugAvailable && (saved === null ? debugDefault : saved === 'on')
         )
@@ -190,35 +207,45 @@ export function Interview({
         setDebugMode(debugAvailable && debugDefault)
       }
     })
+
     return () => {
       disposed = true
     }
   }, [debugAvailable, debugDefault])
+
   const toggleDebug = () => {
     const next = !debugMode
     setDebugMode(next)
+
     try {
       localStorage.setItem('doom-or-bloom:debug-mode', next ? 'on' : 'off')
     } catch {
       // The toggle still works when browser storage is unavailable.
     }
   }
+
   const [trace, setTrace] = useState<DebugTrace>()
+
   const [debugOperations, setDebugOperations] = useState<SavedDebugOperation[]>(
     []
   )
+
   const [debugStorageNotice, setDebugStorageNotice] = useState('')
   const fixture = fixtureMode
+
   useEffect(() => {
     configureAnalytics(analyticsCatalog, analyticsEnabled)
   }, [analyticsCatalog, analyticsEnabled])
+
   useEffect(() => {
     if (!state?.id) return
     let disposed = false
     const assessmentId = state.id
+
     void loadDebugOperations(assessmentId)
       .then((saved) => {
         if (disposed) return
+
         setDebugOperations((present) =>
           Array.from(
             new Map(
@@ -229,6 +256,7 @@ export function Interview({
             ).values()
           ).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
         )
+
         setTrace((present) => present ?? saved.at(-1)?.trace)
       })
       .catch(() => {
@@ -237,16 +265,20 @@ export function Interview({
             'Saved debug details could not be loaded. Your assessment progress is separate.'
           )
       })
+
     return () => {
       disposed = true
     }
   }, [state?.id, state.revision])
+
   const p = currentPrompt(state)
+
   const showResult =
     state.result &&
     (previewRevision === state.revision ||
       record.visibility === 'public' ||
       ['results', 'capped'].includes(state.status))
+
   const failedOperation =
     record.operation &&
     ['failed', 'interrupted'].includes(record.operation.status) &&
@@ -254,26 +286,32 @@ export function Interview({
     !uncertain
       ? record.operation
       : null
+
   // The server found Jev out of budget when this page loaded. Any operation
   // since then replaces this notice with its own outcome.
   const budgetNoticeOnLoad =
     budgetBlocked &&
     record.visibility === 'private' &&
     (record.operation?.id ?? null) === (initial.operation?.id ?? null)
+
   const guidance = recoveryCopy[p.promptId] ?? recoveryCopy.root!
   const unavailableQuestion = !recoveryCopy[p.promptId]
+
   const needsAction = ['exhausted', 'navigation', 'stopped'].includes(
     state.recovery.reason ?? ''
   )
+
   const allowed =
     record.visibility === 'private' &&
     !uncertain &&
     canSubmit(state) &&
     !unavailableQuestion &&
     !busy
+
   const excessCharacters = Math.max(0, state.draft.length - limits.answerChars)
   const answerTooLong = excessCharacters > 0
   const turns = conversationTurns(state)
+
   // Publishing sits with the share actions at the reveal, not above the thread.
   const publishControl =
     record.visibility === 'public' ? (
@@ -310,7 +348,9 @@ export function Interview({
         </Dialog>
       </>
     )
+
   const currentTurn = turns[turns.length - 1]!
+
   return (
     <AnswerNavigationProvider
       answerIds={state.answers.map((answer) => answer.id)}
@@ -467,10 +507,12 @@ export function Interview({
                 <form
                   onSubmit={(event) => {
                     event.preventDefault()
+
                     if (!state.draft.trim()) {
                       toast.error(t('emptyAnswer'))
                       return
                     }
+
                     if (allowed && !answerTooLong)
                       void act({
                         type: 'answer',
@@ -507,7 +549,9 @@ export function Interview({
                             event.nativeEvent.isComposing
                           )
                             return
+
                           event.preventDefault()
+
                           if (!event.repeat)
                             event.currentTarget.form?.requestSubmit()
                         }}

@@ -29,6 +29,7 @@ export async function runLiveJourneys({
   onJourney?: (journey: Journey) => void
 } = {}) {
   if (personaId && personaIds) throw new Error('Choose one selection option')
+
   if (
     personaIds &&
     (!personaIds.length ||
@@ -36,28 +37,36 @@ export async function runLiveJourneys({
       personaIds.some((id) => !personas.some((person) => person.id === id)))
   )
     throw new Error('Unknown or repeated simulated user')
+
   if (
     personaId &&
     ![...personas, fixedUserPersona].some((p) => p.id === personaId)
   )
     throw new Error('Unknown persona')
+
   if (!Number.isInteger(turns) || turns < 1 || turns > 12)
     throw new Error('Journey turn bound is 1–12')
+
   if (!process.env.TYPESAFE_API_KEY?.trim())
     throw new Error('Missing TYPESAFE_API_KEY')
+
   const budget = liveJourneyBudget(maxCost ?? (personaId ? 2 : 5))
+
   const paid = budgetedJourneyProvider(
     createLiveProvider(versions.model),
     budget,
     maxRequests
   )
+
   const participant = createOpenAIParticipant({
     budget,
     maxRequests:
       (personaIds?.length ?? (personaId ? 1 : personas.length)) * turns
   })
+
   const persistence = generationHooks()
   const store = projectJourneyStore()
+
   const suite = await runJourneySuite({
     id: `${Date.now()}-${randomUUID()}`,
     personaId,
@@ -74,6 +83,7 @@ export async function runLiveJourneys({
       onJourney?.(journey)
     }
   })
+
   await store.save(suite)
   return suite
 }
@@ -93,14 +103,18 @@ export async function resumeLiveJourney({
   const source = await store.read(runId, personaId)
   const previous = source.journeys.find((j) => j.personaId === personaId)
   const persona = personas.find((p) => p.id === personaId)
+
   if (source.mode !== 'live' || !previous?.failedOperation || !persona)
     throw new Error(
       'Select a live journey with a saved failed operation; older failures without a checkpoint cannot be resumed'
     )
+
   const bundle = loadBundle(
     previous.failedOperation.assessment.versions.content
   )
+
   const hashes = journeyHashes(bundle)
+
   if (
     hashes.contentHash !== source.contentHash ||
     source.versions.model !== versions.model
@@ -108,16 +122,20 @@ export async function resumeLiveJourney({
     throw new Error(
       'Resume requires unchanged authored content and model; use the matching checkout'
     )
+
   const budget = liveJourneyBudget(maxCost ?? (personaId ? 2 : 5))
+
   const paid = budgetedJourneyProvider(
     createLiveProvider(versions.model),
     budget,
     maxRequests
   )
+
   const id = `${Date.now()}-${randomUUID()}`
   const createdAt = new Date().toISOString()
   const persistence = generationHooks()
   await persistence.onStart(persona, { runId: id, createdAt, ...hashes })
+
   const journey = await runPersona(
     persona,
     bundle,
@@ -127,7 +145,9 @@ export async function resumeLiveJourney({
     source.exerciseResults,
     previous
   )
+
   await persistence.onJourney(journey)
+
   const suite = suiteSchema.parse({
     ...source,
     sourceRuns: undefined,
@@ -139,6 +159,7 @@ export async function resumeLiveJourney({
     requestBudget: paid.report(),
     cost: budget.report()
   })
+
   await store.save(suite)
   return suite
 }

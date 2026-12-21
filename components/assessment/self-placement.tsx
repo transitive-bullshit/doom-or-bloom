@@ -22,6 +22,7 @@ export function SelfPlacement({
   const map = useTranslations('Map')
   const [guess, setGuess] = useState<MapPoint | null>(null)
   const current = guess ?? { x: 0.5, y: 0.5 }
+
   const slider = (
     key: keyof MapPoint,
     label: string,
@@ -51,6 +52,7 @@ export function SelfPlacement({
       </span>
     </label>
   )
+
   return (
     <section aria-label={t('label')} className='flex flex-col gap-5'>
       <div>

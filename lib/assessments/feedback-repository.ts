@@ -18,8 +18,10 @@ import {
 } from './feedback'
 
 type FeedbackRow = typeof assessmentFeedback.$inferSelect
+
 const missing = () =>
   new AssessmentError('not_found', 404, 'Assessment not found.')
+
 const item = (row: FeedbackRow): FeedbackItem =>
   feedbackItemSchema.parse({
     kind: row.kind,
@@ -33,6 +35,7 @@ const item = (row: FeedbackRow): FeedbackItem =>
 // the assessment on every read and write, matching the assessment repository.
 export function feedbackRepository(pool: Pool) {
   const db = drizzle(pool)
+
   return {
     async list(ownerId: string, assessmentId: string) {
       const rows = await db
@@ -49,6 +52,7 @@ export function feedbackRepository(pool: Pool) {
           )
         )
         .orderBy(asc(assessmentFeedback.createdAt), asc(assessmentFeedback.id))
+
       if (!rows.length) throw missing()
       return rows.flatMap(({ feedback }) => (feedback ? [item(feedback)] : []))
     },
@@ -69,7 +73,9 @@ export function feedbackRepository(pool: Pool) {
             )
           )
           .for('key share')
+
         if (!row) throw missing()
+
         const [snapshot] = await tx
           .select({
             format: assessmentSnapshots.format,
@@ -83,26 +89,32 @@ export function feedbackRepository(pool: Pool) {
               eq(assessmentSnapshots.assessmentId, assessmentId)
             )
           )
+
         if (!snapshot || snapshot.format !== 'assessment_v1') throw missing()
+
         if (!snapshot.hasResult)
           throw new AssessmentError(
             'conflict',
             409,
             'Results are not ready yet.'
           )
+
         const result = resultSchema.parse(snapshot.result)
         const placed = resultPlacement(result)
+
         // Like the results page, an experiment from an earlier revision is not shown.
         const pdoom =
           result.experiment?.evidenceRevision === result.evidenceRevision
             ? presentResult(result).experiment?.pdoom
             : null
+
         if (input.evidenceRevision !== result.evidenceRevision)
           throw new AssessmentError(
             'conflict',
             409,
             'This result has changed. Refresh to see the current result.'
           )
+
         const values = {
           assessmentId,
           kind: input.kind,
@@ -128,11 +140,13 @@ export function feedbackRepository(pool: Pool) {
                   }
                 }
         }
+
         const target = [
           assessmentFeedback.assessmentId,
           assessmentFeedback.kind,
           assessmentFeedback.evidenceRevision
         ]
+
         const [saved] =
           input.kind === 'self_placement'
             ? // The first guess wins: a later one may have seen the result.
@@ -154,7 +168,9 @@ export function feedbackRepository(pool: Pool) {
                   }
                 })
                 .returning()
+
         if (saved) return item(saved)
+
         const [kept] = await tx
           .select()
           .from(assessmentFeedback)
@@ -165,6 +181,7 @@ export function feedbackRepository(pool: Pool) {
               eq(assessmentFeedback.evidenceRevision, result.evidenceRevision)
             )
           )
+
         return item(kept!)
       })
     }

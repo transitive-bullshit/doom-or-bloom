@@ -34,11 +34,13 @@ const groups = [
 export function AgreementChart({ citation }: { citation: ReactNode }) {
   const t = useTranslations('About.methodology.chart')
   const tag = languageTag(useLocale())
+
   const decimal = (value: number, digits: number) =>
     new Intl.NumberFormat(tag, {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits
     }).format(value)
+
   return (
     <figure className='flex flex-col gap-4 rounded-2xl border p-4 sm:p-6'>
       <figcaption className='font-semibold'>{t('title')}</figcaption>

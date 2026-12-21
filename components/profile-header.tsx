@@ -19,6 +19,7 @@ export function ProfileHeader({
   const portrait = avatar && (
     <ProfilePortrait key={avatar} src={avatar} alt={name} />
   )
+
   return (
     <header>
       <div className='flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between'>

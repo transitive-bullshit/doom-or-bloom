@@ -3,6 +3,7 @@ import { publicPageMetadata } from '@/lib/metadata'
 import { serverEnv } from '@/lib/server/env'
 import { WorldviewCtaCard } from '@/components/worldview-cta-card'
 import { BreadcrumbJsonLd } from '@/components/json-ld'
+
 export function generateMetadata() {
   return publicPageMetadata('privacy')
 }
@@ -10,6 +11,7 @@ export function generateMetadata() {
 export default async function Privacy() {
   const { analytics, posthog } = serverEnv()
   const t = await getTranslations('Privacy')
+
   return (
     <article className='content-column flex flex-col gap-5 py-14 text-base leading-relaxed [&>h2]:mt-6 [&>h2]:-mb-2'>
       {/* Hidden, so it adds no gap or margin. */}

@@ -11,6 +11,7 @@ export function LevelMark({
   highlight?: boolean
 }) {
   const color = highlight ? 'var(--chart-coral)' : 'var(--foreground)'
+
   if (level === 'na')
     return (
       <svg aria-hidden viewBox='0 0 16 16' className='size-4 shrink-0'>
@@ -25,6 +26,7 @@ export function LevelMark({
         />
       </svg>
     )
+
   return (
     <svg aria-hidden viewBox='0 0 16 16' className='size-4 shrink-0'>
       <circle

@@ -6,9 +6,11 @@ export function mergeJourneySuites(
   incoming: JourneySuite
 ): JourneySuite {
   if (!previous) return incoming
+
   const replaced = new Set(
     incoming.journeys.map((journey) => journey.personaId)
   )
+
   const provenance = (suite: JourneySuite) =>
     suite.sourceRuns ?? [
       {
@@ -20,6 +22,7 @@ export function mergeJourneySuites(
         personaIds: suite.journeys.map((journey) => journey.personaId)
       }
     ]
+
   return suiteSchema.parse({
     ...incoming,
     // Cost and request budget describe only the incoming paid batch.

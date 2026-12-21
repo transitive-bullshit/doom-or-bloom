@@ -26,6 +26,7 @@ export function HubTable({
   rows: (HubRow & { citation: CitationData })[]
 }) {
   const t = useTranslations('PdoomHub')
+
   return (
     <Table data-slot='pdoom-table' className='table-fixed'>
       <colgroup>

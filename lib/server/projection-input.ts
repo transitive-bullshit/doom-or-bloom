@@ -6,6 +6,7 @@ export function projectionInput(state: Assessment, bundle: Bundle) {
   const active = state.evidence.filter(
     (entry) => entry.status !== 'superseded' && entry.status !== 'disputed'
   )
+
   return {
     completeParticipantEvidence: state.answers.map((answer) => ({
       id: answer.id,

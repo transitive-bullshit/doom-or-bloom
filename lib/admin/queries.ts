@@ -48,6 +48,7 @@ export type AdminAssessmentRow = {
   prompts: number
   operation_status: string | null
 }
+
 export function assessmentStatus(
   row: Pick<
     AdminAssessmentRow,
@@ -55,47 +56,62 @@ export function assessmentStatus(
   >
 ) {
   if (row.operation_status === 'running') return 'Processing'
+
   if (
     row.operation_status === 'failed' ||
     row.operation_status === 'interrupted'
   )
     return 'Needs attention'
+
   if (row.has_result) return 'Completed'
+
   if (row.engine_status === 'recovery' || row.engine_status === 'paused')
     return 'Answer recovery'
+
   return 'In progress'
 }
+
 function where(f: AdminFilters, owner?: string) {
   const conditions: SQL[] = [sql`true`]
   if (f.origin !== 'all') conditions.push(sql`origin = ${f.origin}`)
   if (f.since) conditions.push(sql`created_at >= ${f.since}::timestamptz`)
   if (owner) conditions.push(sql`owner_id = ${owner}`)
+
   if (f.identity !== 'all')
     conditions.push(
       sql`is_anonymous is ${f.identity === 'anonymous' ? sql`true` : sql`false`}`
     )
+
   if (f.query) {
     const pattern = `%${f.query.replace(/[\\%_]/g, '\\$&')}%`
+
     conditions.push(
       sql`(id::text ilike ${pattern} or owner_id ilike ${pattern} or title ilike ${pattern} or name ilike ${pattern} or x_username ilike ${pattern})`
     )
   }
+
   if (f.state === 'completed') conditions.push(sql`has_result`)
   if (f.state === 'active') conditions.push(sql`not has_result`)
+
   if (f.state === 'recovery')
     conditions.push(
       sql`engine_status in ('recovery', 'paused') and not has_result`
     )
+
   if (f.state === 'attention')
     conditions.push(sql`operation_status in ('failed', 'interrupted')`)
+
   if (f.state === 'feedback')
     conditions.push(
       sql`exists (select 1 from assessment_feedback fb where fb.assessment_id = records.id)`
     )
+
   return sql.join(conditions, sql` and `)
 }
+
 export async function overview(f: AdminFilters) {
   const db = await adminDatabase()
+
   const result = await db.execute<{
     started: number
     answered: number
@@ -109,27 +125,36 @@ export async function overview(f: AdminFilters) {
     coalesce(sum(answers), 0)::int as answers,
     count(*) filter (where operation_status in ('failed', 'interrupted'))::int as attention,
     count(*) filter (where visibility = 'public')::int as published from records where ${where(f)}`)
+
   return result.rows[0]!
 }
+
 export async function listAssessments(f: AdminFilters, owner?: string) {
   const db = await adminDatabase()
+
   const count = await db.execute<{ total: number }>(
     sql`${summary} select count(*)::int total from records where ${where(f, owner)}`
   )
+
   const rows = await db.execute<AdminAssessmentRow>(
     sql`${summary} select * from records where ${where(f, owner)} order by ${f.sort === 'created' ? sql`created_at` : sql`updated_at`} desc, id desc limit 25 offset ${(f.page - 1) * 25}`
   )
+
   return { rows: rows.rows, total: count.rows[0]!.total }
 }
+
 export async function listUsers(f: AdminFilters) {
   const db = await adminDatabase()
+
   // Users are current owners of matching assessments, not visitors or sessions.
   const query = sql`${summary}, owners as (select owner_id, name, is_anonymous, x_username,
     count(*)::int assessments, count(*) filter (where has_result)::int completed,
     max(updated_at) last_activity, max(created_at) latest_start from records where ${where(f)} group by owner_id, name, is_anonymous, x_username)`
+
   const count = await db.execute<{ total: number }>(
     sql`${query} select count(*)::int total from owners`
   )
+
   const rows = await db.execute<{
     owner_id: string
     name: string
@@ -141,10 +166,13 @@ export async function listUsers(f: AdminFilters) {
   }>(
     sql`${query} select * from owners order by ${f.sort === 'created' ? sql`latest_start` : sql`last_activity`} desc, owner_id limit 25 offset ${(f.page - 1) * 25}`
   )
+
   return { rows: rows.rows, total: count.rows[0]!.total }
 }
+
 export async function inspectUser(id: string) {
   const db = await adminDatabase()
+
   const result = await db.execute<{
     id: string
     name: string
@@ -154,16 +182,21 @@ export async function inspectUser(id: string) {
   }>(
     sql`select id, name, is_anonymous, x_username, created_at at time zone 'UTC' as created_at from "user" where id = ${id}`
   )
+
   return result.rows[0] ?? null
 }
+
 export async function inspectAssessment(id: string, published = false) {
   const db = await adminDatabase()
   if (!z.uuid().safeParse(id).success) return null
+
   const result = await db.execute<AdminAssessmentRow>(
     sql`${summary} select * from records where id = ${id}::uuid`
   )
+
   const row = result.rows[0]
   if (!row) return null
+
   const snapshot = await db.execute<{
     payload: unknown
     format: string
@@ -172,8 +205,10 @@ export async function inspectAssessment(id: string, published = false) {
   }>(
     sql`select s.payload, s.format, s.has_result, s.revision from assessment_snapshots s join assessments a on s.assessment_id = a.id and s.id = ${published ? sql`a.final_snapshot_id` : sql`a.current_snapshot_id`} where a.id = ${id}::uuid`
   )
+
   const saved = snapshot.rows[0]
   if (!saved) return null
+
   const operations = await db.execute<{
     id: string
     action: string
@@ -186,10 +221,12 @@ export async function inspectAssessment(id: string, published = false) {
     failure_category, created_at,
     case when status <> 'succeeded' then action->>'text' end submitted_text
     from assessment_operations where assessment_id = ${id}::uuid order by created_at desc, id desc limit 30`)
+
   // An inspected database may not have applied the feedback migration yet.
   const feedbackTable = await db.execute<{ ready: boolean }>(
     sql`select to_regclass('public.assessment_feedback') is not null as ready`
   )
+
   const feedback = feedbackTable.rows[0]?.ready
     ? await db.execute<{
         kind: string
@@ -201,15 +238,19 @@ export async function inspectAssessment(id: string, published = false) {
       }>(sql`select kind, evidence_revision, algorithm_version, payload, created_at, updated_at
         from assessment_feedback where assessment_id = ${id}::uuid order by created_at, id`)
     : null
+
   const state =
     saved.format === 'assessment_v1'
       ? assessmentSchema.parse(saved.payload)
       : null
+
   if (state && !saved.has_result) state.result = null
+
   const simulation =
     saved.format === 'simulation_v1' || saved.format === 'historical_journey_v1'
       ? simulationPayload.parse(saved.payload)
       : null
+
   return {
     row,
     state,
@@ -228,6 +269,7 @@ export async function inspectAssessment(id: string, published = false) {
     snapshotRevision: saved.revision
   }
 }
+
 export async function adminComparisons() {
   const db = await adminDatabase()
   return personaRepository(db.$client).selectedComparisons()

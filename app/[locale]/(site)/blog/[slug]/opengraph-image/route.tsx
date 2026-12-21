@@ -12,6 +12,7 @@ export const dynamicParams = false
 
 export function generateStaticParams() {
   const translated = blogPosts().filter((post) => isTranslated(post.slug))
+
   return locales
     .filter((locale) => locale !== defaultLocale)
     .flatMap((locale) => translated.map(({ slug }) => ({ locale, slug })))
@@ -22,7 +23,9 @@ export async function GET(
   { params }: { params: Promise<{ locale: string; slug: string }> }
 ) {
   const { locale, slug } = await params
+
   if (!isLocale(locale) || locale === defaultLocale)
     return new Response(null, { status: 404 })
+
   return blogSocialImageResponse(slug, locale)
 }

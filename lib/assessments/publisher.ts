@@ -10,4 +10,5 @@ export const publisherSchema = z.strictObject({
   image: z.string().nullable(),
   profileUrl: z.url().nullable()
 })
+
 export type Publisher = z.infer<typeof publisherSchema>

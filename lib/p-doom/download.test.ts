@@ -9,18 +9,22 @@ const person = (id: string) => ({
   name: id,
   avatar: `/personas/${id}.jpg`
 })
+
 const everyone = curatedPeople.map(({ id }) => person(id))
 
 describe('the public P(doom) download', () => {
   it('exports exactly the curated published table in its reading order', () => {
     const csv = hubCsv(everyone)
+
     const names = csv
       .split('\r\n')
       .slice(1, -1)
       .map((row) => row.split(',')[0])
+
     expect(names).toEqual(hubRows(everyone).map((row) => `"${row.name}"`))
     expect(hubCsv([]).split('\r\n')).toHaveLength(2)
     expect(hubCsv([person('not-curated')])).not.toContain('not-curated')
+
     expect(hubCsv([person('concerned-pioneer')], {})).not.toContain(
       'concerned-pioneer'
     )
@@ -32,17 +36,21 @@ describe('the public P(doom) download', () => {
       person('world-model-optimist'),
       person('control-alarmist')
     ])
+
     expect(csv).toContain('"world-model-optimist","stated","≈0%"')
     expect(csv).toContain('"concerned-pioneer","stated","10–20%"')
     expect(csv).toContain('"control-alarmist","no_number",""')
     expect(csv).toContain('"Human extinction caused by AI"')
     expect(csv).toContain('"2025-01-10"')
+
     expect(csv).toContain(
       '"https://www.wbur.org/onpoint/2025/01/10/ai-geoffrey-hinton-physics-nobel-prize"'
     )
+
     expect(csv).toContain(
       '"https://www.doom-or-bloom.com/p-doom#pdoom-table-title"'
     )
+
     // The export includes the source's outcome, horizon and conditions, not
     // merely a numeric column that invites averaging incompatible estimates.
     expect(csv).toContain('"outcome","horizon","conditions"')
@@ -62,6 +70,7 @@ describe('the public P(doom) download', () => {
         conditions: 'Conditional on "X", not Y'
       }
     })
+
     expect(csv).toContain('"A, ""B""","stated","≥10%"')
     expect(csv).toContain('"A ""talk"",\r\npart two"')
     expect(csv).toContain('"Conditional on ""X"", not Y"')

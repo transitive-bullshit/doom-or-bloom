@@ -11,9 +11,11 @@ test('live personas contain narrative context, with mechanical judgments confine
   expect(new Set(personas.map((persona) => persona.id)).size).toBe(
     personas.length
   )
+
   for (const persona of personas) {
     expect(persona.background.length).toBeGreaterThan(30)
     expect(persona.beliefs.length).toBeGreaterThan(0)
+
     for (const key of [
       'levels',
       'openingVectors',
@@ -24,10 +26,12 @@ test('live personas contain narrative context, with mechanical judgments confine
       'recoveryPrelude'
     ])
       expect(persona).not.toHaveProperty(key)
+
     expect(personaSchema.safeParse({ ...persona, levels: {} }).success).toBe(
       false
     )
   }
+
   expect(mechanicalCases).toHaveLength(10)
   expect(mechanicalCaseSchema.parse(mechanicalCases[0]).levels).toBeDefined()
 })
@@ -36,9 +40,11 @@ test('normal journey runners cannot silently fall back to canned answers or judg
   await expect(runPersona(personas[0]!, loadBundle())).rejects.toThrow(
     'generated participant'
   )
+
   await expect(
     runPersona(personas[0]!, loadBundle(), 1, createFixtureProvider())
   ).rejects.toThrow('generated participant')
+
   await expect(
     runJourneySuite({ id: 'missing-live-providers' })
   ).rejects.toThrow('generated participant')
@@ -46,6 +52,7 @@ test('normal journey runners cannot silently fall back to canned answers or judg
 
 test('live narrative snapshots exclude mechanical judgments', () => {
   expect(recordedBackgroundSchema.parse(personas[0])).toEqual(personas[0])
+
   expect(recordedBackgroundSchema.safeParse(mechanicalCases[0]).success).toBe(
     false
   )

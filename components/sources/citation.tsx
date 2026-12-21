@@ -9,6 +9,7 @@ import { MentionText } from '@/components/mention-text'
 /** A bracketed footnote marker linking to its numbered source. */
 export function Citation({ number, id }: CitationData) {
   const t = useTranslations('Sources')
+
   // A word joiner keeps the marker on the line of the word it follows.
   return (
     <>

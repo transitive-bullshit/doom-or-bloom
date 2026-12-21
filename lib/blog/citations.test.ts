@@ -33,20 +33,26 @@ describe('blog citations', () => {
   it('number sources by first citation in the English post', () => {
     const body =
       'An explosion.[^good-1965] A risk,[^bostrom-2002] and again.[^good-1965]'
+
     const { numbers, footnotes } = postCitations(body, sources, (text) => [
       { text, slug: 'nick-bostrom' }
     ])
+
     expect(numbers).toEqual({ 'good-1965': 1, 'bostrom-2002': 2 })
+
     expect(footnotes.map(({ number, title }) => `${number} ${title}`)).toEqual([
       '1 Speculations Concerning the First Ultraintelligent Machine',
       '2 Existential Risks'
     ])
+
     expect(footnotes[1]!.byline).toEqual([
       { text: 'Nick Bostrom', slug: 'nick-bostrom' }
     ])
+
     expect(() => postCitations('Oops.[^missing]', sources)).toThrow(
       'Unknown source [^missing]'
     )
+
     expect(postCitations('No citations.')).toEqual({
       numbers: {},
       footnotes: []
@@ -59,6 +65,7 @@ describe('blog citations', () => {
       'See [Good](http://incompleteideas.net/x.pdf) and [the hub](/p-doom).[^nope]',
       '## Sources'
     ].join('\n')
+
     expect(postCitationProblems('new-post', body, sources)).toEqual([
       '[^nope] cites no listed source',
       'source good-1965 is never cited',
@@ -66,6 +73,7 @@ describe('blog citations', () => {
       'the page adds the Sources section; remove this heading',
       'cite http://incompleteideas.net/x.pdf with a [^key] marker instead of a link'
     ])
+
     // Posts published before citations may keep their inline links.
     expect(
       postCitationProblems(
@@ -73,6 +81,7 @@ describe('blog citations', () => {
         'See [Pew](https://www.pewresearch.org/).'
       )
     ).toEqual([])
+
     expect(
       externalLinks(
         'A [site](/users), <https://a.example> and <a href="http://b.example">b</a>.'
@@ -86,15 +95,18 @@ describe('blog citations', () => {
       description: 'A description long enough to show in search results here.',
       date: '2026-10-06'
     }
+
     expect(postFrontmatterSchema.safeParse({ ...post, sources }).success).toBe(
       true
     )
+
     expect(
       postFrontmatterSchema.safeParse({
         ...post,
         sources: { Bostrom: sources['bostrom-2002'] }
       }).success
     ).toBe(false)
+
     expect(
       postFrontmatterSchema.safeParse({
         ...post,
@@ -107,6 +119,7 @@ describe('blog citations', () => {
 
   it('keep markers out of word counts and in translations', () => {
     expect(countWords('A risk.[^bostrom-2002]')).toBe(2)
+
     expect(
       postTranslationProblems(
         'A risk.[^bostrom-2002] An explosion.[^good-1965]',
@@ -117,32 +130,40 @@ describe('blog citations', () => {
 
   it('cite every committed post’s sources with markers and favicons', async () => {
     const posts = blogPosts()
+
     for (const post of posts) {
       const { content } = matter(
         await readFile(path.join(blogDirectory, `${post.slug}.mdx`), 'utf8')
       )
+
       expect({
         post: post.slug,
         problems: postCitationProblems(post.slug, content, post.sources)
       }).toEqual({ post: post.slug, problems: [] })
     }
+
     for (const slug of inlineLinkPosts)
       expect(posts.map((post) => post.slug)).toContain(slug)
+
     const citing = posts.filter((post) => post.sources)
     expect(citing.length).toBeGreaterThan(0)
+
     for (const post of citing) {
       const { footnotes } = postSources(post.slug)
       expect(footnotes).toHaveLength(Object.keys(post.sources!).length)
     }
+
     const icons = blogSourceUrls().map((url) => ({
       url,
       icon: sourceIcon(url)
     }))
+
     expect(
       icons.filter(
         ({ icon }) => !/^\/resource-previews\/[\w-]+\.webp$/.test(icon ?? '')
       )
     ).toEqual([])
+
     await Promise.all(icons.map(({ icon }) => access(`public${icon}`)))
   })
 })

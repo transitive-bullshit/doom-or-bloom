@@ -32,14 +32,18 @@ export async function savedReport(
     api<OwnedAssessment>(`/api/assessments/${id}`),
     loadDebugOperations(id).catch(() => [])
   ])
+
   if (!assessment.result) throw new Error('Results are not ready.')
   const container = document.createElement('div')
+
   container.style.cssText =
     'position:fixed;left:-10000px;top:0;width:720px;pointer-events:none'
+
   container.setAttribute('aria-hidden', 'true')
   container.inert = true
   document.body.append(container)
   const root = createRoot(container)
+
   try {
     flushSync(() =>
       root.render(
@@ -63,10 +67,13 @@ export async function savedReport(
         </NextIntlClientProvider>
       )
     )
+
     const svg = container.querySelector<SVGSVGElement>(
       '[data-slot="worldview-map-svg"]'
     )!
+
     const t = createTranslator(intl) as unknown as Translator
+
     const [image, map] = await Promise.all([
       resultsImage,
       mapPng(svg, {
@@ -74,6 +81,7 @@ export async function savedReport(
         locale: intl.locale
       })
     ])
+
     return await createReportZip(
       serializeReport(t, assessment, operations),
       image,

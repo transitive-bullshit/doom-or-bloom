@@ -11,6 +11,7 @@ export function resultCardData(
   personas: PersonaComparison[] = []
 ): CardData {
   const result = presentResult(saved)
+
   return {
     horizontal: result.horizontal.value,
     vertical: result.vertical.value,

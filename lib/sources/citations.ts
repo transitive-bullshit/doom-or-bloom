@@ -29,11 +29,13 @@ const markup = new RegExp(`${citeMarker.source}|\\*([^*]+)\\*`, 'gu')
 export function segments(prose: string): Segment[] {
   const parts: Segment[] = []
   let last = 0
+
   for (const match of prose.matchAll(markup)) {
     if (match.index > last) parts.push({ text: prose.slice(last, match.index) })
     parts.push(match[1] ? { cite: match[1] } : { emphasis: match[2]! })
     last = match.index + match[0].length
   }
+
   if (last < prose.length) parts.push({ text: prose.slice(last) })
   return parts
 }
@@ -44,11 +46,13 @@ export function citationParts(
 ): ({ text: string } | { cite: string })[] {
   const parts: ({ text: string } | { cite: string })[] = []
   let last = 0
+
   for (const match of text.matchAll(citeMarker)) {
     if (match.index > last) parts.push({ text: text.slice(last, match.index) })
     parts.push({ cite: match[1]! })
     last = match.index + match[0].length
   }
+
   if (last < text.length) parts.push({ text: text.slice(last) })
   return parts
 }
@@ -77,6 +81,7 @@ export type CitedProse = (MentionPart | { emphasis: string } | Citation)[]
 export function footnoteRegistry() {
   const numbers = new Map<string, number>()
   const footnotes: Footnote[] = []
+
   return {
     cite: (source: Source): Citation => {
       const known = numbers.get(source.url)

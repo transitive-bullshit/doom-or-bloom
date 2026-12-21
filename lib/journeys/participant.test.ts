@@ -17,6 +17,7 @@ const context = {
   history: [],
   recoveryGuidance: null
 }
+
 test('participant sees character beliefs and actual conversation, never fixture judgments', () => {
   const request = participantRequest(context)
   const input = JSON.parse(request.input)
@@ -26,6 +27,7 @@ test('participant sees character beliefs and actual conversation, never fixture 
   expect(input.background.voice).toEqual(context.persona.voice)
   expect(input.background.responseStyle).toBe('detailed')
   expect(request.model).toBe('gpt-5.6-sol')
+
   for (const key of [
     'levels',
     'openingVectors',
@@ -35,18 +37,21 @@ test('participant sees character beliefs and actual conversation, never fixture 
     'rubric'
   ])
     expect(request.input).not.toContain(`"${key}"`)
+
   expect(request).toMatchObject({ store: false, reasoning: { effort: 'none' } })
 })
 
 test('OpenAI text is submitted unchanged through real engine routing; both transcripts are retained', async () => {
   const budget = liveJourneyBudget()
   const requests: ReturnType<typeof participantRequest>[] = []
+
   const participant = createOpenAIParticipant({
     apiKey: 'fake-secret',
     budget,
     maxRequests: 2,
     fetcher: async (_url, init) => {
       requests.push(JSON.parse(init!.body as string))
+
       return Response.json({
         id: `response-${requests.length}`,
         model: 'gpt-5.6-sol',
@@ -66,8 +71,10 @@ test('OpenAI text is submitted unchanged through real engine routing; both trans
       })
     }
   })
+
   const fixture = createFixtureProvider()
   const seen: unknown[] = []
+
   const journey = await runPersona(
     personas[0]!,
     loadBundle(),
@@ -81,31 +88,40 @@ test('OpenAI text is submitted unchanged through real engine routing; both trans
     },
     participant
   )
+
   expect(journey.error).toBeNull()
   expect(journey.steps.every((step) => step.operation === 'answer')).toBe(true)
   expect(journey.steps.every((step) => step.resultState)).toBe(true)
+
   expect(
     journey.steps.filter((s) => s.operation === 'answer').map((s) => s.answer)
   ).toEqual(['Generated answer 1.', 'Generated answer 2.'])
+
   const second = JSON.parse(requests[1]!.input)
   expect(second.currentQuestion).toBe(journey.steps[0]!.nextPrompt!.text)
+
   expect(second.conversation).toEqual([
     { question: context.prompt.text, answer: 'Generated answer 1.' }
   ])
+
   expect(JSON.stringify(seen)).not.toContain('control-alarmist')
   expect(JSON.stringify(seen)).not.toContain('openingVectors')
   expect(JSON.stringify(seen)).not.toContain('responseStyle')
   expect(JSON.stringify(journey)).not.toContain('fake-secret')
   expect(journey.steps).toHaveLength(2)
+
   expect(journey.steps.map((step) => step.result?.evidenceRevision)).toEqual([
     1, 2
   ])
+
   expect(
     journey.steps[0]!.resultState!.completeParticipantEvidence
   ).toHaveLength(1)
+
   expect(
     journey.steps[1]!.resultState!.completeParticipantEvidence
   ).toHaveLength(2)
+
   expect(journey.steps[0]!.trace!.stages.map((stage) => stage.name)).toEqual([
     'A: interpret',
     'C: route',
@@ -113,6 +129,7 @@ test('OpenAI text is submitted unchanged through real engine routing; both trans
     'D: map placement',
     'D: result evidence'
   ])
+
   expect(journey.result).toEqual(journey.steps[1]!.result)
   expect(journey.participantExchanges).toHaveLength(2)
   expect(journey.personaSnapshot).not.toHaveProperty('levels')
@@ -132,6 +149,7 @@ test('Jev failure preserves the paid participant reply without substituting scri
       code: 'unexpected_error'
     }
   })
+
   const participant = createOpenAIParticipant({
     apiKey: 'fake-secret',
     budget: liveJourneyBudget(),
@@ -150,6 +168,7 @@ test('Jev failure preserves the paid participant reply without substituting scri
         usage: { input_tokens: 100, output_tokens: 20 }
       })
   })
+
   const journey = await runPersona(
     personas[0]!,
     loadBundle(),
@@ -162,12 +181,14 @@ test('Jev failure preserves the paid participant reply without substituting scri
     },
     participant
   )
+
   expect(journey.accepted).toBe(0)
   expect(journey.result).toBeNull()
   expect(journey.pendingAnswer).toBe('A real generated reply.')
   expect(journey.participantExchanges).toHaveLength(1)
   expect(JSON.stringify(journey)).not.toContain('sensitive-provider-body')
   const fixture = createFixtureProvider()
+
   const resumed = await runPersona(
     personas[0]!,
     loadBundle(),
@@ -182,6 +203,7 @@ test('Jev failure preserves the paid participant reply without substituting scri
     false,
     journey
   )
+
   expect(resumed.error).toBeNull()
   expect(resumed.accepted).toBe(1)
   expect(resumed.steps[0]?.answer).toBe('A real generated reply.')
@@ -195,6 +217,7 @@ test('failed and incomplete OpenAI responses never become participant answers', 
     severity: 'error',
     status: 429
   })
+
   for (const response of [
     () => new Response('private error body', { status: 429 }),
     () =>
@@ -212,6 +235,7 @@ test('failed and incomplete OpenAI responses never become participant answers', 
       maxRequests: 1,
       fetcher: async () => response()
     })
+
     await expect(participant.generate(context)).rejects.toThrow(
       /failed|incomplete/
     )
@@ -236,13 +260,16 @@ test('a failed shared interpretation resumes the saved answer without generating
       code: 'unexpected_error'
     }
   })
+
   const fixture = createFixtureProvider()
+
   const evaluator = {
     kind: 'live' as const,
     async evaluate(...args: Parameters<typeof fixture.evaluate>) {
       return { ...(await fixture.evaluate(...args)), model: versions.model }
     }
   }
+
   const participant = {
     model: 'test-participant',
     async generate(
@@ -261,6 +288,7 @@ test('a failed shared interpretation resumes the saved answer without generating
       }
     }
   }
+
   const journey = await runPersona(
     personas[0]!,
     loadBundle(),
@@ -270,14 +298,17 @@ test('a failed shared interpretation resumes the saved answer without generating
       async evaluate(...args) {
         if (Object.keys(args[1]).some((key) => key.endsWith(':score')))
           throw new Error('projection failure')
+
         return evaluator.evaluate(...args)
       }
     },
     participant
   )
+
   expect(journey.accepted).toBe(1)
   expect(journey.steps).toHaveLength(1)
   expect(journey.failedOperation?.operation.type).toBe('project')
+
   const resumed = await runPersona(
     personas[0]!,
     loadBundle(),
@@ -287,6 +318,7 @@ test('a failed shared interpretation resumes the saved answer without generating
     false,
     journey
   )
+
   expect(resumed.error).toBeNull()
   expect(resumed.accepted).toBe(1)
   expect(resumed.steps).toHaveLength(1)
@@ -300,7 +332,9 @@ test('response detail is per persona and never leaks into the evaluator', () => 
     const request = participantRequest({ ...context, persona })
     expect(JSON.parse(request.input).background.responseStyle).toBe('brief')
   }
+
   const novice = personas.find((item) => item.id === 'worried-novice')!
+
   expect(
     JSON.parse(participantRequest({ ...context, persona: novice }).input)
       .background.responseStyle

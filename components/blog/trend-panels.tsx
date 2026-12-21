@@ -11,6 +11,7 @@ import {
 } from '@/lib/blog/chart-geometry'
 
 type Tone = 'blue' | 'coral' | 'teal'
+
 export type TrendPanel = {
   key: string
   title: string
@@ -36,11 +37,13 @@ export type TrendPanel = {
 const width = 320
 const height = 188
 const plot = { left: 34, right: 284, top: 16, bottom: 166 }
+
 const toneColor: Record<Tone, string> = {
   blue: 'var(--chart-blue)',
   coral: 'var(--chart-coral)',
   teal: 'var(--chart-teal)'
 }
+
 const dash = '5 4'
 
 function formatValue(value: number, unit: 'percent' | 'year', tag: string) {
@@ -121,26 +124,33 @@ function Panel({
 }) {
   const [index, setIndex] = useState<number | null>(null)
   const { min, max, unit } = panel.scale
+
   const x = (date: string) =>
     plot.left + dateShare(date, from, to) * (plot.right - plot.left)
+
   const y = (value: number) =>
     plot.bottom - linearShare(value, min, max) * (plot.bottom - plot.top)
+
   const dates = unionDates(panel.series)
   const shares = dates.map((date) => dateShare(date, from, to))
   const years = thinTicks(yearTicks(from, to), 6)
   const ends = panel.series.map((series) => series.points.at(-1)!)
   const endYs = spread(ends.map((point) => y(point.value)))
   const date = index === null ? null : dates[index]!
+
   const onPointer = (event: PointerEvent<SVGRectElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
     const share = (event.clientX - box.left) / box.width
     setIndex(nearestIndex(shares, share))
   }
+
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const step =
       event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+
     if (!step) return
     event.preventDefault()
+
     setIndex((current) =>
       Math.min(
         dates.length - 1,
@@ -148,10 +158,13 @@ function Panel({
       )
     )
   }
+
   const shown = date ?? dates.at(-1)!
+
   const shownNote = panel.series
     .map((series) => series.points.find((entry) => entry.date === shown)?.note)
     .find(Boolean)
+
   return (
     <div className='flex h-full min-w-0 flex-col gap-2'>
       <div className='flex flex-col gap-0.5'>
@@ -342,6 +355,7 @@ function Panel({
         {panel.series.map((series) => {
           const point = series.points.find((entry) => entry.date === shown)
           if (!point) return null
+
           return (
             <span key={series.key} className='flex items-baseline gap-1.5'>
               <svg

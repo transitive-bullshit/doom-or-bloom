@@ -39,6 +39,7 @@ export const toScreen = (s: S, cam: Camera, x: number, y: number) => {
   const sn = Math.sin(cam.rot ?? 0)
   const dx = (x - cam.x) * cam.zoom
   const dy = (y - cam.y) * cam.zoom
+
   return {
     x: s.W / 2 + (cam.ox ?? 0) + dx * c - dy * sn,
     y: s.H / 2 + (cam.oy ?? 0) + dx * sn + dy * c
@@ -46,7 +47,7 @@ export const toScreen = (s: S, cam: Camera, x: number, y: number) => {
 }
 
 export const hexToRgb01 = (hex: string): [number, number, number] => {
-  const n = parseInt(hex.slice(1), 16)
+  const n = Number.parseInt(hex.slice(1), 16)
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
 }
 
@@ -60,9 +61,11 @@ export const overlayLayer = (s: S) => {
     overlay.width = s.W
     overlay.height = s.H
   }
+
   const c = overlay.getContext('2d')!
   c.setTransform(1, 0, 0, 1, 0, 0)
   c.clearRect(0, 0, s.W, s.H)
+
   return {
     ctx: c,
     commit: () =>

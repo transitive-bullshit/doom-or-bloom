@@ -38,6 +38,7 @@ export const postHeadings = (body: string) =>
  */
 function uniqueHeadingIds(texts: string[]) {
   const used = new Set<string>()
+
   return texts.map((text) => {
     const base = headingId(text)
     let id = base
@@ -55,8 +56,10 @@ function uniqueHeadingIds(texts: string[]) {
 export function headingIds(body: string, english = body) {
   const ids = uniqueHeadingIds(postHeadings(english))
   const byText: Record<string, string[]> = {}
+
   postHeadings(body).forEach((text, index) => {
     ;(byText[text] ??= []).push(ids[index] ?? headingId(text))
   })
+
   return byText
 }

@@ -90,10 +90,12 @@ export function ResultView({
   const feedback = useResultFeedback(state, !readOnly)
   const placed = resultPlacement(result)
   const revealed = feedback.stage === 'revealed'
+
   const current =
     state.result?.evidenceRevision === state.evidenceRevision
       ? state.result.evidenceRevision
       : null
+
   const shareLink = useShareLink({
     assessmentId: state.id,
     evidenceRevision: current,
@@ -103,8 +105,10 @@ export function ResultView({
         makeEvent(state, 'share_link_created', { share_surface: surface })
       )
   })
+
   const compare = useCompare(state.id, !readOnly && revealed)
   const [sending, setSending] = useState(false)
+
   // When the participant's own placement and this result differ a lot, offer
   // one question about it. Answering adds evidence and returns an updated
   // result; it is offered once, on a current private result.
@@ -118,37 +122,49 @@ export function ResultView({
     !state.prompts.some((prompt) => prompt.variant === 'placement')
       ? placementQuestion(feedback.guess, placed)
       : null
+
   const supportingAnswers = (evidenceIds: string[]) => {
     const ids = new Set(
       state.evidence
         .filter((entry) => evidenceIds.includes(entry.id))
         .map((entry) => entry.answerId)
     )
+
     return state.answers.filter((answer) => ids.has(answer.id))
   }
+
   const localized = (href: string) => getPathname({ href, locale })
+
   const renderCard = async () => {
     // The card renders in the page's language; English needs no parameter.
     const query = locale === defaultLocale ? '' : `?locale=${locale}`
+
     const response = await fetch(`/api/share-card${query}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(resultCardData(result, personas))
     })
+
     if (!response.ok)
       throw new Error('Card generation failed. Please try again.')
+
     return response.blob()
   }
+
   const report = async () => {
     if (reportDownloading || downloading) return
+
     const svg = resultsRoot.current?.querySelector<SVGSVGElement>(
       '[data-slot="worldview-map-svg"]'
     )
+
     if (!svg) {
       toast.error(t('mapNotReady'))
       return
     }
+
     setReportDownloading(true)
+
     try {
       const [resultsImage, mapImage, { createReportZip }] = await Promise.all([
         renderCard(),
@@ -158,11 +174,13 @@ export function ResultView({
         }),
         import('@/lib/sharing/report-zip')
       ])
+
       const archive = await createReportZip(
         serializeReport(root, state, operations, authored),
         resultsImage,
         mapImage
       )
+
       downloadBlob(archive, root('Report.filename', { id: state.id }))
       toast.success(t('reportStarted'))
       emitEvent(makeEvent(state, 'full_report_downloaded'))
@@ -172,9 +190,11 @@ export function ResultView({
       setReportDownloading(false)
     }
   }
+
   const card = async () => {
     if (downloading || reportDownloading) return
     setDownloading(true)
+
     try {
       downloadBlob(await renderCard(), 'doom-or-bloom.png')
       toast.success(t('imageStarted'))
@@ -185,38 +205,47 @@ export function ResultView({
       setDownloading(false)
     }
   }
+
   const experiment =
     result.experiment?.evidenceRevision === result.evidenceRevision
       ? result.experiment
       : undefined
+
   const caption = readOnly
     ? ''
     : shareCaption(root, {
         risk: experiment?.pdoom,
         closest: closestPersonas(result, personas)[0]?.name
       })
+
   const comparison =
     compare.status === 'ready'
       ? compareWorldviews(state.result!, compare.other, personas)
       : null
+
   const compareSource = compare.status === 'ready' ? compare.other.kind : null
   const bucket = comparison ? (comparison.bucket ?? 'unknown') : null
   // One event per result and comparison source, across reloads; later state
   // changes to the same result do not repeat it.
   const viewed = useRef(state)
+
   useEffect(() => {
     viewed.current = state
-  })
+  }, [state])
+
   const evidenceRevision = result.evidenceRevision
+
   useEffect(() => {
     if (!compareSource || !bucket) return
     const marker = `doom-or-bloom:compare-viewed:${viewed.current.id}:${evidenceRevision}:${compareSource}`
+
     try {
       if (localStorage.getItem(marker)) return
       localStorage.setItem(marker, '1')
     } catch {
       /* Without storage, a reload may repeat the event. */
     }
+
     emitEvent(
       makeEvent(viewed.current, 'compare_result_viewed', {
         alignment_bucket: bucket,
@@ -224,15 +253,18 @@ export function ResultView({
       })
     )
   }, [compareSource, bucket, evidenceRevision])
+
   const otherName =
     compare.status === 'ready'
       ? (compare.other.name ?? root('Compare.friend'))
       : ''
+
   // Sends a friend this participant's own card, closing the loop.
   const sendBack = async () => {
     if (sending) return
     setSending(true)
     const native = typeof navigator.share === 'function'
+
     emitEvent(
       makeEvent(state, 'share_intent_opened', {
         share_target: native ? 'native' : 'copy_link',
@@ -240,6 +272,7 @@ export function ResultView({
         link_kind: 'snapshot'
       })
     )
+
     const url = shareLink
       .ensure(null, 'compare_result')
       .then(({ id }) =>
@@ -248,6 +281,7 @@ export function ResultView({
           'compare'
         )
       )
+
     try {
       if (native) {
         await navigator
@@ -266,6 +300,7 @@ export function ResultView({
       setSending(false)
     }
   }
+
   // Hidden when the participant chooses to see just their own result.
   const comparisonCard =
     compare.status === 'ready' && compare.shown && comparison ? (
@@ -279,6 +314,7 @@ export function ResultView({
         }
       />
     ) : null
+
   if (feedback.stage !== 'revealed')
     return (
       <div ref={resultsRoot} aria-busy={feedback.stage === 'pending'}>
@@ -291,6 +327,7 @@ export function ResultView({
         )}
       </div>
     )
+
   return (
     <div ref={resultsRoot} className='flex flex-col gap-6'>
       {(!readOnly || result.insufficient || result.capped) && (
@@ -445,6 +482,7 @@ export function ResultView({
               {c.vector === 'timeline' &&
                 supportingAnswers(c.evidenceIds).map((answer) => {
                   const number = { number: state.answers.indexOf(answer) + 1 }
+
                   return (
                     <div
                       key={answer.id}
@@ -483,6 +521,7 @@ export function ResultView({
                 </p>
                 {supportingAnswers(f.evidenceIds).map((answer) => {
                   const number = { number: state.answers.indexOf(answer) + 1 }
+
                   return (
                     <div
                       key={answer.id}
@@ -516,6 +555,7 @@ export function ResultView({
           <ResourceList
             resources={result.resources.map((saved) => {
               const resource = resourceText(authored, saved)
+
               // Bookmarks prefer the publisher's English description; a
               // translated question reads better in another language.
               return resource.question !== saved.question

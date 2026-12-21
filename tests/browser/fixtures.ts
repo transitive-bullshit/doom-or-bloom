@@ -8,6 +8,7 @@ export const test = base.extend({
     const response = await page.request.get(`${baseURL}/api/assessments`)
     if (!response.ok()) return
     const items = (await response.json()) as { id: string }[]
+
     for (const item of items)
       await page.request.delete(`${baseURL}/api/assessments/${item.id}`, {
         headers: { origin: baseURL! }
@@ -20,7 +21,9 @@ export async function skipSelfPlacement(page: Page) {
   await expect(
     page.getByRole('heading', { name: 'Your results are ready', exact: true })
   ).toBeVisible()
+
   await page.getByRole('button', { name: 'Skip', exact: true }).click()
+
   await expect(
     page.getByRole('heading', { name: 'Results', exact: true })
   ).toBeVisible()
@@ -28,10 +31,12 @@ export async function skipSelfPlacement(page: Page) {
 
 export async function startAssessment(page: Page) {
   await page.goto('/assessment')
+
   await page
     .getByRole('link', { name: 'Map your own worldview', exact: true })
     .last()
     .click()
+
   await expect(page).toHaveURL(/\/assessments\/[a-f0-9-]+$/)
 }
 
@@ -48,16 +53,20 @@ export async function mockEvaluation(
     const read = await page.request.get(route.request().url())
     expect(read.ok()).toBe(true)
     const saved = await read.json()
+
     const response = await evaluate({
       assessment: saved.assessment,
       requestId: submission.requestKey,
       operation: submission.operation,
       debug: submission.debug
     })
+
     const session = await (
       await page.request.get('/api/auth/get-session')
     ).json()
+
     const { execFileSync } = await import('node:child_process')
+
     const json = JSON.parse(
       execFileSync(
         process.execPath,
@@ -78,6 +87,7 @@ export async function mockEvaluation(
         }
       )
     )
+
     await route.fulfill({ json })
   })
 }
@@ -89,15 +99,19 @@ export async function seedAssessment(
   await page.goto('/assessment')
   const origin = new URL(page.url()).origin
   let session = await (await page.request.get('/api/auth/get-session')).json()
+
   if (!session?.user) {
     const response = await page.request.post('/api/auth/sign-in/anonymous', {
       headers: { origin },
       data: {}
     })
+
     expect(response.ok()).toBe(true)
     session = await response.json()
   }
+
   const { execFileSync } = await import('node:child_process')
+
   const { id } = JSON.parse(
     execFileSync(
       process.execPath,
@@ -113,6 +127,7 @@ export async function seedAssessment(
       }
     )
   ) as { id: string }
+
   if (assessment.draft)
     await page.evaluate(
       ({ id, promptId, text }) => {
@@ -123,6 +138,7 @@ export async function seedAssessment(
       },
       { id, promptId: assessment.prompts.at(-1)!.id, text: assessment.draft }
     )
+
   await page.goto(`/assessments/${id}`)
   return id
 }
@@ -131,6 +147,7 @@ export async function savedAssessment(page: Page) {
   const id = new URL(page.url()).pathname.split('/').at(-1)!
   const response = await page.request.get(`/api/assessments/${id}`)
   expect(response.ok()).toBe(true)
+
   return (await response.json())
     .assessment as import('../../lib/assessment/schema').Assessment
 }

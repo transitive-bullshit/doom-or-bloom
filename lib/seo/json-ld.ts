@@ -17,6 +17,7 @@ type Node = { '@type': string | string[]; '@id'?: string } & Record<
   string,
   unknown
 >
+
 export type JsonLdDocument =
   | ({ '@context': 'https://schema.org' } & Node)
   | { '@context': 'https://schema.org'; '@graph': Node[] }
@@ -35,13 +36,17 @@ const personId = (slug: string) => `${siteUrl}/users/${slug}#person`
 /** An absolute URL for a route path in a locale. */
 const pageUrl = (path: string, locale: Locale = defaultLocale) =>
   `${siteUrl}${localizedPath(path, locale)}`
+
 /** An absolute URL for a site asset such as a portrait. */
 const absolute = (path: string) =>
   /^https?:\/\//u.test(path) ? path : `${siteUrl}${path}`
+
 const ref = (id: string) => ({ '@id': id })
+
 const unique = (links: (string | null | undefined)[]) => [
   ...new Set(links.filter((link): link is string => Boolean(link)))
 ]
+
 /** ISO 8601 dates as sources record them: a year, a month or a day. */
 const isoDate = /^\d{4}(?:-\d{2}){0,2}$/u
 
@@ -111,6 +116,7 @@ const creativeWork = ({
   url,
   ...(published && isoDate.test(published) && { datePublished: published })
 })
+
 const uniqueByUrl = <T extends { url: string }>(items: T[]) => [
   ...new Map(items.map((item) => [item.url, item])).values()
 ]
@@ -142,6 +148,7 @@ export function homeJsonLd({
   appDescription: string
 }): JsonLdDocument {
   const languages = locales.map(languageTag)
+
   return {
     '@context': context,
     '@graph': [
@@ -207,6 +214,7 @@ export function aboutJsonLd({
   description: string
 }): JsonLdDocument {
   const url = pageUrl('/about', locale)
+
   return {
     '@context': context,
     '@type': 'AboutPage',
@@ -254,15 +262,18 @@ export function profileJsonLd({
   const url = pageUrl(`/users/${person.slug}`, locale)
   const id = personId(person.slug)
   const identity = identities[person.slug]
+
   const citation = uniqueByUrl(person.sources ?? []).map((source) =>
     creativeWork({ ...source, published: source.publishedAt })
   )
+
   const sameAs = unique([
     person.xUrl,
     person.profileUrl,
     identity?.wikipedia,
     identity?.wikidata
   ])
+
   return {
     '@context': context,
     '@graph': [
@@ -313,6 +324,7 @@ export function usersJsonLd({
   people: { slug: string; name: string }[]
 }): JsonLdDocument {
   const url = pageUrl('/users', locale)
+
   return {
     '@context': context,
     '@graph': [
@@ -361,8 +373,10 @@ export type ArticleInput = {
 }
 
 const blogId = `${pageUrl('/blog')}#blog`
+
 const postUrl = (slug: string, locale?: Locale) =>
   pageUrl(`/blog/${slug}`, locale)
+
 /** A post as both its page and the blog index describe it. */
 const blogPosting = (post: Omit<ArticleInput, 'words' | 'minutes'>): Node => ({
   '@type': 'BlogPosting',
@@ -386,6 +400,7 @@ const blogPosting = (post: Omit<ArticleInput, 'words' | 'minutes'>): Node => ({
  */
 export function articleJsonLd(post: ArticleInput): JsonLdDocument {
   const url = postUrl(post.slug, post.locale)
+
   return {
     '@context': context,
     ...blogPosting(post),
@@ -454,6 +469,7 @@ export function pdoomJsonLd({
   const datasetId = `${pageUrl('/p-doom')}#dataset`
   const basedOn = uniqueByUrl(sources)
   const years = basedOn.flatMap(({ year }) => (year ? [year] : []))
+
   return {
     '@context': context,
     '@graph': [

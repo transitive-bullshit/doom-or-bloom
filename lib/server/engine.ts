@@ -105,9 +105,11 @@ type StageQuestions = Record<string, Question>
 function choice(answer: ModelAnswer | undefined) {
   return answer?.type === 'choice' ? answer.choice : null
 }
+
 function confidence(answer: ModelAnswer | undefined) {
   return answer && answer.type !== 'noul' ? answer.confidence : 0
 }
+
 function promptDisplay(prompt: Prompt) {
   return {
     promptId: prompt.id,
@@ -117,6 +119,7 @@ function promptDisplay(prompt: Prompt) {
     sourceEvidenceIds: []
   }
 }
+
 function usableHistory(state: Assessment) {
   return state.answers.map((a) => ({
     id: a.id,
@@ -125,28 +128,35 @@ function usableHistory(state: Assessment) {
     correctionTarget: a.correctionClaimTarget ?? a.correctionTarget ?? null
   }))
 }
+
 function activeEvidence(state: Assessment) {
   return state.evidence.filter(
     (e) => e.status !== 'superseded' && e.status !== 'disputed'
   )
 }
+
 function catastrophicEvidence(state: Assessment) {
   const correctionIndex = state.answers.findLastIndex(
     (answer) => answer.correctionClaimTarget === 'catastrophic_risk'
   )
+
   const eligibleAnswers = new Set(
     state.answers.slice(Math.max(0, correctionIndex)).map((answer) => answer.id)
   )
+
   return activeEvidence(state).filter(
     (e) => e.vector === 'risk_landscape' && eligibleAnswers.has(e.answerId)
   )
 }
+
 function clarificationText(label: string, claim: string | null) {
   return `Our read of ${label.toLowerCase()} was: “${claim}” What would you change about that interpretation?`
 }
+
 function validateSnapshot(state: Assessment, bundle: Bundle) {
   if (state.prompts.length > promptLimit(state))
     throw new Error('Question ceiling exceeded')
+
   if (
     state.versions.content !== bundle.manifest.contentVersion ||
     state.versions.rubric !== bundle.manifest.rubricVersion ||
@@ -155,9 +165,12 @@ function validateSnapshot(state: Assessment, bundle: Bundle) {
     throw new Error(
       'This saved assessment uses an unavailable version. Export it or restart.'
     )
+
   const instances = new Set<string>()
+
   for (const [index, p] of state.prompts.entries()) {
     const authored = bundle.prompts.find((item) => item.id === p.promptId)
+
     // Local draft edits can delete a question. Keep its issued history without
     // retaining a deleted catalog entry; known questions still validate
     // exactly, against the current wording or a recorded former one.
@@ -173,6 +186,7 @@ function validateSnapshot(state: Assessment, bundle: Bundle) {
       instances.has(p.id)
     )
       throw new Error('Invalid prompt history')
+
     if (p.variant === 'tension') {
       if (
         p.promptId !== 'scope.assumption' ||
@@ -196,19 +210,24 @@ function validateSnapshot(state: Assessment, bundle: Bundle) {
       )
         throw new Error('Invalid tension clarification')
     } else if (p.quotedClaims) throw new Error('Unexpected quoted claims')
+
     // Placement questions are issued only by their operation, and only them.
     if ((p.variant === 'placement') !== (authored?.trigger === 'placement'))
       throw new Error('Invalid placement question')
+
     if (p.family === 'clarification') {
       const dimension = p.claimTarget
         ? bundle.rubric.catastrophicRisk
         : bundle.rubric.dimensions.find((d) => d.id === p.target)
+
       const prefix = `Our read of ${dimension?.label.toLowerCase()} was: “`
       const suffix = '” What would you change about that interpretation?'
+
       const claim =
         p.text.startsWith(prefix) && p.text.endsWith(suffix)
           ? p.text.slice(prefix.length, -suffix.length)
           : ''
+
       if (
         !dimension ||
         (p.claimTarget && p.target !== 'risk_landscape') ||
@@ -221,13 +240,18 @@ function validateSnapshot(state: Assessment, bundle: Bundle) {
         throw new Error('Invalid authored clarification')
     } else if (p.target || p.claimTarget)
       throw new Error('Invalid clarification scope')
+
     instances.add(p.id)
   }
+
   if (state.prompts[0]?.promptId !== 'root')
     throw new Error('Invalid assessment root')
+
   const answered = new Set<string>()
+
   for (const answer of state.answers) {
     const prompt = state.prompts.find((p) => p.id === answer.promptInstanceId)
+
     if (
       !instances.has(answer.promptInstanceId) ||
       answered.has(answer.promptInstanceId) ||
@@ -236,8 +260,10 @@ function validateSnapshot(state: Assessment, bundle: Bundle) {
       answer.correctionClaimTarget !== prompt?.claimTarget
     )
       throw new Error('Invalid answer history')
+
     answered.add(answer.promptInstanceId)
   }
+
   for (const e of state.evidence)
     if (
       !state.answers.some((a) => a.id === e.answerId) ||
@@ -246,15 +272,18 @@ function validateSnapshot(state: Assessment, bundle: Bundle) {
       )
     )
       throw new Error('Invalid evidence provenance')
+
   for (const claim of state.referenceClaims)
     if (
       !bundle.references.some((r) => r.id === claim.referenceId) ||
       !state.answers.some((a) => a.id === claim.answerId)
     )
       throw new Error('Invalid reference claim provenance')
+
   const count = state.attempts.filter(
     (a) => a.promptInstanceId === currentPrompt(state).id && a.evaluated
   ).length
+
   if (count !== state.recovery.evaluated)
     throw new Error('Recovery counters do not match history')
 }
@@ -274,17 +303,21 @@ export async function runAssessment(
     rubricQuestions,
     statusQuestion
   } = createQuestions(bundle.questionTemplates)
+
   let state = structuredClone(request.assessment)
   validateSnapshot(state, bundle)
   state.versions = { ...state.versions, assessment: versions.assessment }
+
   // Preserve legacy traces/claims, but reference checks no longer affect this flow.
   state.unresolved = state.unresolved.filter(
     (item) =>
       item.kind !== 'reference' &&
       (mode === 'persona' || item.kind !== 'tension')
   )
+
   const baseRevision = state.revision
   const started = performance.now()
+
   const trace: DebugTrace = {
     requestId: request.requestId,
     baseRevision,
@@ -292,13 +325,16 @@ export async function runAssessment(
     decisions: [],
     elapsedMs: 0
   }
+
   const operationSignal = signal
     ? AbortSignal.any([signal, AbortSignal.timeout(120_000)])
     : AbortSignal.timeout(120_000)
+
   let remainingAttempts = limits.providerAttempts as number
   // Every stage's shared state names the interview language outside English.
   const locale = participantLocale(state, request.operation)
   const participantLanguage = locale && participantLanguageNote(locale)
+
   const evaluate = async (
     name: string,
     stageInput: unknown,
@@ -311,11 +347,14 @@ export async function runAssessment(
       !Array.isArray(stageInput)
         ? { ...stageInput, participantLanguage }
         : stageInput
+
     const stageStarted = performance.now()
+
     if (remainingAttempts <= 0)
       throw new Error(
         'The local inference request budget was reached. Your answer is saved.'
       )
+
     const result = await provider
       .evaluate(
         input,
@@ -328,6 +367,7 @@ export async function runAssessment(
       .catch((err: unknown) => {
         const attempts = err instanceof EvaluationFailure ? err.attempts : 1
         remainingAttempts -= attempts
+
         const fields = [
           'completeParticipantEvidence',
           'activeSupport',
@@ -337,10 +377,12 @@ export async function runAssessment(
           'usableHistory',
           'current'
         ]
+
         const record =
           input && typeof input === 'object'
             ? (input as Record<string, unknown>)
             : {}
+
         reportServerError(
           'assessment_stage_failed',
           err,
@@ -367,7 +409,9 @@ export async function runAssessment(
           // A spend-budget block made no Jev call; it is expected, not a fault.
           err instanceof JevBudgetExhausted ? 'warn' : 'error'
         )
+
         if (!debugEnabled || !request.debug) throw err
+
         const failedStage: DebugStage = {
           name,
           state: input,
@@ -382,9 +426,12 @@ export async function runAssessment(
           usage: { input_tokens: 0, output_tokens: 0 },
           attempts: err instanceof EvaluationFailure ? err.attempts : 1
         }
+
         if (err instanceof EvaluationFailure && err.requests)
           failedStage.requests = err.requests
+
         trace.stages.push(failedStage)
+
         trace.decisions.push({
           action: 'evaluation failed; operation not committed',
           detail: {
@@ -393,14 +440,18 @@ export async function runAssessment(
               err instanceof EvaluationFailure ? (err.status ?? null) : null
           }
         })
+
         trace.elapsedMs = Math.round(performance.now() - started)
         throw new AssessmentFailure(trace, err)
       })
+
     remainingAttempts -= result.attempts
+
     if (remainingAttempts < 0)
       throw new Error(
         'The evaluator exceeded the local inference request budget'
       )
+
     const stage: DebugStage = {
       name,
       state: input,
@@ -415,14 +466,18 @@ export async function runAssessment(
       usage: result.usage,
       attempts: result.attempts
     }
+
     if (result.requests) stage.requests = result.requests
     trace.stages.push(stage)
+
     if (provider.kind === 'live' && result.model !== state.versions.model)
       throw new Error(
         'The evaluator model version changed. Restart to use the new version.'
       )
+
     return result
   }
+
   const addJudgments = (
     stage: Judgment['stage'],
     answerId: string,
@@ -432,6 +487,7 @@ export async function runAssessment(
   ) => {
     if (stage === 'route' || stage === 'project')
       state.judgments = state.judgments.filter((j) => j.stage !== stage)
+
     const judgments = Object.entries(answers).map(([id, answer]) => ({
       id: `${request.requestId}:${stage}:${id}`,
       questionId: id,
@@ -442,12 +498,15 @@ export async function runAssessment(
       model,
       rubricVersion: state.versions.rubric
     }))
+
     state.judgments.push(...judgments)
     return judgments
   }
+
   const route = async (deterministic = false, explore = false) => {
     if (atCap(state)) return false
     let tensionPrompt: Omit<PromptInstance, 'id' | 'ordinal'> | null = null
+
     const tensionIssue = state.unresolved.find(
       (issue) =>
         issue.kind === 'tension' &&
@@ -468,11 +527,14 @@ export async function runAssessment(
             )
         )
     )
+
     if (mode === 'persona' && tensionIssue && !deterministic) {
       const { pairs, question, indexedClaims, indexedPairs } =
         tensionCandidates(state)
+
       if (Object.keys(pairs).length) {
         const questions = { tension_pair: question }
+
         const evaluation = await evaluate(
           'C: clarify tension',
           {
@@ -482,6 +544,7 @@ export async function runAssessment(
           },
           questions
         )
+
         addJudgments(
           'identify',
           currentPrompt(state).id,
@@ -489,11 +552,14 @@ export async function runAssessment(
           evaluation.answers,
           evaluation.model
         )
+
         const selection = evaluation.answers.tension_pair
+
         // Screening flags have no standing without a context-checked exact pair.
         state.unresolved = state.unresolved.filter(
           (issue) => issue.id !== tensionIssue.id
         )
+
         if (
           selection?.type === 'choice' &&
           selection.choice === 'none' &&
@@ -502,6 +568,7 @@ export async function runAssessment(
           state.unresolved = state.unresolved.filter(
             (issue) => issue.id !== tensionIssue.id
           )
+
           trace.decisions.push({
             action: 'tension pair check rejected apparent conflict',
             detail: {
@@ -510,20 +577,24 @@ export async function runAssessment(
             }
           })
         }
+
         if (
           selection?.type === 'choice' &&
           pairs[selection.choice] &&
           (selection.probabilities[selection.choice] ?? 0) >= 0.5
         ) {
           const quotedClaims = pairs[selection.choice]!
+
           state.unresolved.push({
             ...tensionIssue,
             verified: true,
             quotedClaims
           })
+
           const template = bundle.prompts.find(
             (prompt) => prompt.id === 'scope.assumption'
           )!
+
           tensionPrompt = {
             ...promptDisplay(template),
             text: tensionText(quotedClaims),
@@ -535,6 +606,7 @@ export async function runAssessment(
               )
               .map((entry) => entry.id)
           }
+
           trace.decisions.push({
             action: 'scoped tension clarification',
             detail: {
@@ -547,17 +619,21 @@ export async function runAssessment(
         state.unresolved = state.unresolved.filter(
           (issue) => issue.id !== tensionIssue.id
         )
+
         trace.decisions.push({
           action: 'tension screen discarded: no exact candidate pair',
           detail: tensionIssue.id
         })
       }
     }
+
     if (tensionPrompt) {
       state = issuePrompt(state, tensionPrompt)
       return true
     }
+
     const candidates = candidatePrompts(state, bundle.prompts)
+
     trace.decisions.push({
       action: 'candidate eligibility',
       detail: candidates.map(({ prompt, reason, missing, repetition }) => ({
@@ -567,6 +643,7 @@ export async function runAssessment(
         repetition
       }))
     })
+
     const eligibleCandidates = candidates
       .filter((c) => !c.reason)
       .sort((a, b) => {
@@ -578,6 +655,7 @@ export async function runAssessment(
             2 -
           c.repetition -
           c.prompt.effort
+
         return (
           priority(b) - priority(a) || a.prompt.id.localeCompare(b.prompt.id)
         )
@@ -587,19 +665,23 @@ export async function runAssessment(
         // Five fixed profile and map questions share the batch budget.
         Math.floor((limits.questions - 5) / (state.unresolved.length ? 6 : 4))
       )
+
     if (!eligibleCandidates.length) return false
     let selected: Prompt
+
     if (deterministic || state.answers.length === 0)
       selected =
         eligibleCandidates.find((c) => c.prompt.family === 'concretization')
           ?.prompt ?? eligibleCandidates[0]!.prompt
     else {
       const facets = facetQuestions()
+
       const mapQuestions = experimentQuestions(
         { passages: {}, probabilities: {} },
         false,
         false
       )
+
       // The displayed outputs are judged every turn so readiness and routing
       // follow what the participant will see.
       const questions: StageQuestions = {
@@ -609,6 +691,7 @@ export async function runAssessment(
         'experiment:pdoom:band': mapQuestions['experiment:pdoom:band']!,
         central_basis: facets.central_basis
       }
+
       for (const { prompt } of eligibleCandidates) {
         questions[`${prompt.id}:gap`] = {
           type: 'choice',
@@ -624,9 +707,11 @@ export async function runAssessment(
               'The premise is unsupported or this distinction is peripheral to the participant’s account.'
           }
         }
+
         const benefits = ['novelty', 'coverage', 'projection'] as Array<
           'novelty' | 'coverage' | 'projection' | 'ambiguity' | 'tension'
         >
+
         for (const kind of ['ambiguity', 'tension'] as const)
           if (
             state.unresolved.some(
@@ -635,12 +720,14 @@ export async function runAssessment(
             )
           )
             benefits.push(kind)
+
         for (const benefit of benefits)
           questions[`${prompt.id}:${benefit}`] = authoredQuestion(
             `route_${benefit}`,
             { promptId: prompt.id }
           )
       }
+
       const input = {
         completeParticipantEvidence: usableHistory(state),
         evidencePolicy:
@@ -671,7 +758,9 @@ export async function runAssessment(
           intendedDistinction: questionObjective(c.prompt.id, c.prompt.text)
         }))
       }
+
       const evaluation = await evaluate('C: route', input, questions)
+
       addJudgments(
         'route',
         `route:${state.evidenceRevision}`,
@@ -679,18 +768,24 @@ export async function runAssessment(
         evaluation.answers,
         evaluation.model
       )
+
       const gap = explore
         ? null
         : mapGapQuestion(state, evaluation.answers, bundle.prompts)
+
       const gapPrompt = bundle.prompts.find((prompt) => prompt.id === gap)
+
       if (gapPrompt) {
         state = issuePrompt(state, promptDisplay(gapPrompt))
+
         trace.decisions.push({
           action: 'core map question',
           detail: { id: gapPrompt.id }
         })
+
         return true
       }
+
       const ranking = rankCandidates(
         state,
         bundle.prompts,
@@ -700,6 +795,7 @@ export async function runAssessment(
         },
         bundle.rubric
       )
+
       trace.decisions.push({
         action: 'routing priorities and tie-break by ID',
         detail: ranking.map(
@@ -730,7 +826,9 @@ export async function runAssessment(
           })
         )
       })
+
       const worthwhile = worthwhileCandidates(ranking)
+
       trace.decisions.push({
         action: 'follow-up value and early result',
         detail: {
@@ -741,11 +839,14 @@ export async function runAssessment(
           unresolved: state.unresolved.length
         }
       })
+
       const uninvestigatedIssue = state.unresolved.some((issue) => {
         const originatingAnswer = state.answers.findIndex((answer) =>
           issue.id.startsWith(`${answer.id}:`)
         )
+
         const origin = state.answers[originatingAnswer]
+
         if (
           origin &&
           state.prompts.some(
@@ -755,15 +856,18 @@ export async function runAssessment(
           )
         )
           return false
+
         return !state.answers.slice(originatingAnswer + 1).some((answer) => {
           const issued = state.prompts.find(
             (prompt) => prompt.id === answer.promptInstanceId
           )
+
           return bundle.prompts
             .find((prompt) => prompt.id === issued?.promptId)
             ?.targets.includes(issue.vector)
         })
       })
+
       if (
         !explore &&
         eligible(state) &&
@@ -772,27 +876,35 @@ export async function runAssessment(
         state.answers.length >= autoStopFloor
       )
         return false
+
       selected = (worthwhile[0] ?? ranking[0])!.prompt
     }
+
     state = issuePrompt(state, promptDisplay(selected))
+
     trace.decisions.push({
       action: 'prompt issued',
       detail: { id: selected.id, deterministic }
     })
+
     return true
   }
+
   const project = async (capped = false) => {
     if (!eligible(state) && !capped)
       throw new Error(
         'More supported coverage is needed to offer a provisional result'
       )
+
     if (state.result?.evidenceRevision === state.evidenceRevision) {
       state.result.capped = capped || state.result.capped
       state.status = capped ? 'capped' : 'results'
       return
     }
+
     let components: Component[] = []
     let experiment: ReturnType<typeof buildWorldviewExperiment> | undefined
+
     // At the question cap every substantive assessment is projected; the map,
     // not the readiness gate, decides whether the result is insufficient.
     if (
@@ -803,13 +915,17 @@ export async function runAssessment(
         bundle.rubric,
         'completeParticipantEvidence; prior typed judgments are interpretations, not independent evidence'
       )
+
       const questions: StageQuestions = {}
+
       for (const dimension of bundle.rubric.dimensions) {
         questions[`${dimension.id}:status`] = statusQuestion(
           `${dimension.label}: use dimensionDefinitions.${dimension.id}.meaning`,
           'completeParticipantEvidence'
         )
+
         questions[`${dimension.id}:score`] = scores[dimension.id]!
+
         if (
           worldviewIds.includes(dimension.id as (typeof worldviewIds)[number])
         )
@@ -824,30 +940,38 @@ export async function runAssessment(
             levels: JSON.stringify(dimension.levels)
           })
       }
+
       Object.assign(questions, facetQuestions())
       const catastrophe = bundle.rubric.catastrophicRisk
+
       questions['catastrophic_risk:status'] = statusQuestion(
         `${catastrophe.label}: ${catastrophe.meaning}`,
         'completeParticipantEvidence'
       )
+
       questions['catastrophic_risk:position'] = authoredQuestion('position', {
         meaning: `${catastrophe.label}: ${catastrophe.meaning}`,
         levels: JSON.stringify(catastrophe.levels)
       })
+
       questions['catastrophic_risk:score'] = authoredQuestion(
         'catastrophic_score',
         { meaning: `${catastrophe.label}: ${catastrophe.meaning}` },
         catastrophe.levels
       )
+
       const input = projectionInput(state, bundle)
       const allCandidates = experimentCandidates(input)
+
       // Runtime assessments skip excerpt pools but still read a percentage the
       // participant typed, so "my p(doom) is 20%" is shown as 20%.
       const candidates =
         mode === 'persona'
           ? allCandidates
           : { passages: {}, probabilities: allCandidates.probabilities }
+
       const statedPdoom = Object.keys(candidates.probabilities).length > 0
+
       Object.assign(
         questions,
         experimentQuestions(
@@ -856,12 +980,15 @@ export async function runAssessment(
           mode === 'persona' || statedPdoom
         )
       )
+
       const outlook = facets.find((f) => f.id === 'outlook_orientation')!
       const scale = experimentalAxes.transformation
+
       const placementQuestions: StageQuestions = {
         ...mapLadderQuestions('outlook', outlook.meaning, outlook.levels),
         ...mapLadderQuestions('transformation', scale.meaning, scale.levels)
       }
+
       // The map ladder reads the same state independently, so it runs beside
       // the projection rather than after it. Both settle before a failure is
       // raised, so the trace and request budget never miss a call in flight.
@@ -875,12 +1002,15 @@ export async function runAssessment(
         ),
         evaluate('D: map placement', input, placementQuestions)
       ])
+
       if (projection.status === 'rejected') throw projection.reason
       if (placement.status === 'rejected') throw placement.reason
+
       const evaluation = {
         ...projection.value,
         answers: { ...projection.value.answers, ...placement.value.answers }
       }
+
       addJudgments(
         'project',
         `result:${state.evidenceRevision}`,
@@ -888,8 +1018,10 @@ export async function runAssessment(
         evaluation.answers,
         evaluation.model
       )
+
       components = bundle.rubric.dimensions.map((dimension) => {
         const score = evaluation.answers[`${dimension.id}:score`]
+
         const evidenceIds = activeEvidence(state)
           .filter(
             (entry) =>
@@ -904,6 +1036,7 @@ export async function runAssessment(
               )
           )
           .map((entry) => entry.id)
+
         if (
           !supported(
             evaluation.answers[`${dimension.id}:status`],
@@ -913,7 +1046,9 @@ export async function runAssessment(
           score?.type !== 'score'
         )
           return emptyComponent(dimension.id, dimension.label)
+
         const position = evaluation.answers[`${dimension.id}:position`]
+
         if (
           worldviewIds.includes(
             dimension.id as (typeof worldviewIds)[number]
@@ -931,10 +1066,12 @@ export async function runAssessment(
                 position.choice === 'explicitly_unknown'
             )
           }
+
         const max = dimension.levels.length - 1
         // Evaluate raw claims independently; a routing issue is not a score or
         // permission to replace the evaluator's distribution with total ignorance.
         const unresolved = false
+
         return {
           vector: dimension.id,
           label: dimension.label,
@@ -956,8 +1093,10 @@ export async function runAssessment(
           )
         }
       })
+
       const experimentAnswers = { ...evaluation.answers }
       const excerpts = mode === 'persona' ? evidenceExcerpts(state) : {}
+
       const evidenceQuestions =
         mode === 'persona'
           ? reasoningEvidenceQuestions(
@@ -966,11 +1105,13 @@ export async function runAssessment(
               bundle.rubric
             )
           : {}
+
       if (mode === 'persona' || statedPdoom)
         Object.assign(
           evidenceQuestions,
           experimentVerificationQuestions(candidates, evaluation.answers)
         )
+
       if (Object.keys(evidenceQuestions).length) {
         const inspection = await evaluate(
           'D: result evidence',
@@ -986,9 +1127,11 @@ export async function runAssessment(
           },
           evidenceQuestions
         )
+
         Object.assign(experimentAnswers, inspection.answers)
         // Keep score and evidence judgments together instead of replacing the score pass.
         const previous = state.judgments.filter((j) => j.stage === 'project')
+
         addJudgments(
           'project',
           `result:${state.evidenceRevision}`,
@@ -996,7 +1139,9 @@ export async function runAssessment(
           inspection.answers,
           inspection.model
         )
+
         state.judgments.push(...previous)
+
         for (const component of mode === 'persona' ? components : []) {
           if (
             !epistemicIds.includes(
@@ -1006,22 +1151,29 @@ export async function runAssessment(
             component.value >= 0.85
           )
             continue
+
           const selected = inspection.answers[`${component.vector}:excerpt`]
+
           const dimension = bundle.rubric.dimensions.find(
             (d) => d.id === component.vector
           )!
+
           const level = Number(
             Object.entries(component.distribution).sort(
               (a, b) => b[1] - a[1]
             )[0]![0]
           )
+
           const excerpt =
             selected?.type === 'choice' ? excerpts[selected.choice] : undefined
+
           const probability =
             selected?.type === 'choice'
               ? (selected.probabilities[selected.choice] ?? 0)
               : 0
+
           const substantiated = Boolean(excerpt && probability >= 0.6)
+
           component.reasoningEvidence = {
             weakness: dimension.levels[level]!,
             kind: level < 2 ? 'limitation' : 'demonstrated_strength',
@@ -1032,6 +1184,7 @@ export async function runAssessment(
           }
         }
       }
+
       experiment = buildWorldviewExperiment(
         input,
         candidates,
@@ -1039,13 +1192,16 @@ export async function runAssessment(
         state.evidenceRevision,
         evaluation.model
       )
+
       const score = evaluation.answers['catastrophic_risk:score']
       const sourceIds = catastrophicEvidence(state).map((entry) => entry.id)
+
       const catastropheSupported =
         supported(
           evaluation.answers['catastrophic_risk:status'],
           bundle.rubric.presenceThreshold
         ) && sourceIds.length > 0
+
       const fingerprintRisk =
         catastropheSupported &&
         evaluation.answers['catastrophic_risk:position']?.type === 'choice' &&
@@ -1092,6 +1248,7 @@ export async function runAssessment(
                   )
                 : null
             }
+
       components.push(
         fingerprintRisk,
         ...facetComponents(state, evaluation.answers)
@@ -1100,15 +1257,19 @@ export async function runAssessment(
       components = bundle.rubric.dimensions.map((d) =>
         emptyComponent(d.id, d.label)
       )
+
     // Projection assessability is separate from evidence coverage. An explicit
     // unknown can be understood without supporting a directional coordinate.
     const result = baseResult(state, components, bundle.rubric, capped)
     if (experiment) result.experiment = experiment
+
     result.insufficient =
       result.horizontal.value === null ||
       (experiment?.transformation.value ?? null) === null
+
     result.reason = resultReason(result)
     const horizon = timelineContext(state)
+
     result.fingerprint = [
       {
         ...emptyComponent('timeline', 'Timeline'),
@@ -1140,11 +1301,13 @@ export async function runAssessment(
           emptyComponent(id, bundle.rubric.catastrophicRisk.label)
       )
     ]
+
     const presentation = selectPresentation(state, components, bundle)
     result.findings = presentation.findings
     result.resources = presentation.resources
     state.result = result
     state.status = capped ? 'capped' : 'results'
+
     trace.decisions.push({
       action: 'projection composition',
       detail: {
@@ -1161,23 +1324,29 @@ export async function runAssessment(
   }
 
   const op = request.operation
+
   if (op.type === 'answer') {
     if (!canSubmit(state))
       throw new Error('Choose a recovery action before answering this prompt')
+
     const p = currentPrompt(state)
+
     if (!bundle.prompts.some((prompt) => prompt.id === p.promptId))
       throw new Error(
         'This question is no longer available. Try a different question.'
       )
+
     const answerId = `${p.id}:a`
     const questions: StageQuestions = {}
     questions.disposition = dispositionQuestion
     questions.familiarity = authoredQuestion('familiarity')
+
     for (const dimension of bundle.rubric.dimensions) {
       questions[`${dimension.id}:status`] = statusQuestion(
         `${dimension.label}: ${dimension.meaning}`,
         '`current.answer` in the context of usableHistory'
       )
+
       if (
         state.unresolved.some(
           (u) => u.vector === dimension.id && u.kind !== 'reference'
@@ -1187,14 +1356,18 @@ export async function runAssessment(
           meaning: `${dimension.label}: ${dimension.meaning}`
         })
     }
+
     questions.horizon = authoredQuestion('horizon')
     questions.horizon_unknown = authoredQuestion('horizon_unknown')
     questions.conviction = authoredQuestion('conviction')
+
     if (mode === 'persona') {
       questions.tension_present = authoredQuestion('tension_present')
       const tensionTemplate = authoredQuestion('tension')
+
       if (tensionTemplate.type !== 'choice')
         throw new Error('Invalid tension template')
+
       questions.tension = authoredQuestion(
         'tension',
         {},
@@ -1209,6 +1382,7 @@ export async function runAssessment(
         }
       )
     }
+
     const input = {
       current: { id: answerId, prompt: p.text, answer: op.text },
       usableHistory: usableHistory(state),
@@ -1230,19 +1404,24 @@ export async function runAssessment(
         })),
       clarificationTarget: p.claimTarget ?? p.target ?? null
     }
+
     const localReply = classifyLocalReply(op.text)
+
     const evaluation = localReply
       ? null
       : await evaluate('A: interpret', input, questions)
+
     const disposition = localReply
       ? 'non_answer'
       : choice(evaluation!.answers.disposition)
+
     if (
       !['usable', 'non_answer', 'navigation', 'needs_clarification'].includes(
         disposition ?? ''
       )
     )
       throw new Error('Invalid answer disposition')
+
     state = recordDisposition(
       state,
       disposition as
@@ -1255,6 +1434,7 @@ export async function runAssessment(
       bundle.rubric.nonAnswerThreshold,
       localReply === 'paperclip_request'
     )
+
     trace.decisions.push({
       action: 'response disposition and recovery gate',
       detail: {
@@ -1268,8 +1448,10 @@ export async function runAssessment(
         consumed: state.attempts.at(-1)?.disposition
       }
     })
+
     if (state.attempts.at(-1)?.disposition === 'usable') {
       if (!evaluation) throw new Error('Missing usable answer evaluation')
+
       const answer: Answer = {
         id: answerId,
         promptInstanceId: p.id,
@@ -1294,7 +1476,9 @@ export async function runAssessment(
           evaluation.answers.conviction?.type === 'noul' &&
           evaluation.answers.conviction.noul >= bundle.rubric.presenceThreshold
       }
+
       state = acceptAnswer(state, answer)
+
       const judgments = addJudgments(
         'interpret',
         answerId,
@@ -1302,7 +1486,9 @@ export async function runAssessment(
         evaluation.answers,
         evaluation.model
       )
+
       const familiarity = choice(evaluation.answers.familiarity)
+
       if (
         ['general', 'expert'].includes(familiarity ?? '') &&
         (state.familiarity.level !== 'expert' || familiarity === 'expert') &&
@@ -1314,17 +1500,22 @@ export async function runAssessment(
           answerId,
           judgmentId: judgments.find((j) => j.questionId === 'familiarity')!.id
         }
+
       if (p.target && !p.claimTarget) {
         state.coverage[p.target] = 'unassessed'
+
         state.evidence = state.evidence.map((e) =>
           e.vector === p.target ? { ...e, status: 'superseded' } : e
         )
+
         state.unresolved = state.unresolved.filter(
           (item) => item.vector !== p.target
         )
       }
+
       for (const dimension of bundle.rubric.dimensions) {
         const status = evaluation.answers[`${dimension.id}:status`]
+
         if (supported(status, bundle.rubric.presenceThreshold)) {
           state.evidence.push({
             id: `${answerId}:e:${dimension.id}`,
@@ -1337,8 +1528,10 @@ export async function runAssessment(
             referenceIds: [],
             contextReferenceIds: []
           })
+
           state.coverage[dimension.id] = 'assessed'
           const resolution = evaluation.answers[`${dimension.id}:resolved`]
+
           if (
             resolution?.type === 'noul' &&
             resolution.noul >= bundle.rubric.presenceThreshold
@@ -1353,6 +1546,7 @@ export async function runAssessment(
           !activeEvidence(state).some((e) => e.vector === dimension.id)
         ) {
           state.coverage[dimension.id] = 'ambiguous'
+
           if (
             !state.unresolved.some(
               (u) => u.vector === dimension.id && u.kind === 'ambiguity'
@@ -1366,11 +1560,14 @@ export async function runAssessment(
             })
         }
       }
+
       const tensionPresent = evaluation.answers.tension_present
       const locatedTension = choice(evaluation.answers.tension)
+
       const tension = vectorIds.includes(locatedTension as VectorId)
         ? (locatedTension as VectorId)
         : 'internal_coherence'
+
       if (
         tensionPresent?.type === 'noul' &&
         tensionPresent.noul >= 0.35 &&
@@ -1387,6 +1584,7 @@ export async function runAssessment(
           kind: 'tension',
           verified: false
         })
+
       if (atCap(state)) await project(true)
       // A clarification or placement answer returns straight to the result.
       else if ((p.target || p.variant === 'placement') && eligible(state))
@@ -1402,6 +1600,7 @@ export async function runAssessment(
           (id) => id !== 'disposition'
         )
       })
+
       if (atCap(state)) await project(true)
     }
   } else if (op.type === 'project')
@@ -1410,6 +1609,7 @@ export async function runAssessment(
     if (!(await route(state.answers.length === 0))) await project(atCap(state))
   } else if (op.type === 'continue') {
     if (atCap(state)) throw new Error('Restart to begin another assessment')
+
     if (hasAnswered(state)) {
       if (!(await route(false, true))) await project()
     } else {
@@ -1421,16 +1621,20 @@ export async function runAssessment(
       throw new Error(
         'Clarification is unavailable; restart for another assessment'
       )
+
     if (op.claim && op.vector !== 'risk_landscape')
       throw new Error('Invalid clarification scope')
+
     const component = state.result.components.find(
       (c) =>
         c.vector === (op.claim ?? op.vector) &&
         c.claim !== null &&
         (c.value !== null || c.evidenceIds.length > 0)
     )
+
     if (!component) throw new Error('Select an assessed claim to clarify')
     const prompt = bundle.prompts.find((p) => p.id === 'concrete.general')!
+
     state = issuePrompt(state, {
       ...promptDisplay(prompt),
       family: 'clarification',
@@ -1449,17 +1653,23 @@ export async function runAssessment(
       atCap(state)
     )
       throw new Error('This question needs a current result')
+
     if (state.prompts.some((prompt) => prompt.variant === 'placement'))
       throw new Error('This question has already been asked')
+
     const question = placementQuestion(op.guess, resultPoint(state.result))
+
     const prompt = bundle.prompts.find(
       (item) => item.id === question?.id && item.trigger === 'placement'
     )
+
     if (!prompt) throw new Error('Your placement is close to your result')
+
     state = issuePrompt(state, {
       ...promptDisplay(prompt),
       variant: 'placement'
     })
+
     trace.decisions.push({
       action: 'placement question',
       detail: { id: prompt.id }
@@ -1471,6 +1681,7 @@ export async function runAssessment(
       state.status === 'capped'
     )
       throw new Error('Try a different question or restart')
+
     state.status = 'recovery'
     state.recovery.paperclipActive = false
   } else if (op.type === 'dismiss') state.recovery.paperclipActive = false
@@ -1480,12 +1691,14 @@ export async function runAssessment(
     state.recovery.clearMisses = 0
     state.recovery.paperclipActive = false
   }
+
   if (
     request.operation.type === 'answer' &&
     state.answers.length > request.assessment.answers.length
   ) {
     const before = request.assessment.result
     const after = state.result
+
     trace.decisions.push({
       action: 'observed answer gain',
       detail: {
@@ -1498,6 +1711,7 @@ export async function runAssessment(
             const previous = before?.components.find(
               (c) => c.vector === component.vector
             )
+
             const change = {
               vector: component.vector,
               before: previous?.value ?? null,
@@ -1505,6 +1719,7 @@ export async function runAssessment(
               rangeBefore: previous?.range ?? [0, 1],
               rangeAfter: component.range
             }
+
             return !previous ||
               JSON.stringify([
                 previous.value,
@@ -1524,8 +1739,10 @@ export async function runAssessment(
       }
     })
   }
+
   state.revision = baseRevision + 1
   trace.elapsedMs = Math.round(performance.now() - started)
+
   return {
     assessmentId: state.id,
     baseRevision,

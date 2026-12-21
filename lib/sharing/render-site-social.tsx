@@ -31,6 +31,7 @@ export const siteSocialSnapshotSchema = z
       message: 'Duplicate social-image slugs'
     }
   )
+
 export type SiteSocialSnapshot = z.infer<typeof siteSocialSnapshotSchema>
 
 export function siteSocialSnapshot(
@@ -40,17 +41,21 @@ export function siteSocialSnapshot(
     const shown = presentResult(result)
     const outlook = shown.horizontal.value
     const transformation = shown.experiment?.transformation.value
+
     return outlook == null || transformation == null
       ? []
       : [{ slug, avatar, outlook, transformation }]
   })
+
   const missing = siteSocialFaces.filter(
     (slug) => !placed.some((person) => person.slug === slug)
   )
+
   if (missing.length)
     throw new Error(
       `Featured faces are not placed on the featured map: ${missing.join(', ')}`
     )
+
   return siteSocialSnapshotSchema.parse(placed)
 }
 
@@ -58,13 +63,16 @@ export async function snapshotSocialPoints(
   snapshot: SiteSocialSnapshot
 ): Promise<SiteSocialPoint[]> {
   const points = siteSocialSnapshotSchema.parse(snapshot)
+
   const missing = siteSocialFaces.filter(
     (slug) => !points.some((point) => point.slug === slug)
   )
+
   if (missing.length)
     throw new Error(
       `Social-image snapshot is missing faces: ${missing.join(', ')}`
     )
+
   return Promise.all(
     points.map(async ({ slug, avatar, outlook, transformation }) => ({
       slug,
@@ -89,12 +97,14 @@ let renderer: Promise<Renderer> | undefined
 function siteRenderer() {
   return (renderer ??= (async () => {
     const instance = new Renderer()
+
     await instance.registerFont({
       name: 'Inter Tight',
       data: await readFile(
         path.join(process.cwd(), 'lib/sharing/fonts/InterTight.woff2')
       )
     })
+
     return instance
   })())
 }

@@ -44,6 +44,7 @@ export function AdminHeading({
     </div>
   )
 }
+
 export function AdminFiltersForm({
   filters,
   action
@@ -106,6 +107,7 @@ export function AdminFiltersForm({
       ]
     ]
   ] as const
+
   return (
     <form action={action} className='flex flex-col gap-4'>
       <FieldGroup className='flex-row flex-wrap gap-3'>
@@ -138,6 +140,7 @@ export function AdminFiltersForm({
     </form>
   )
 }
+
 export function AdminEmpty() {
   return (
     <Empty>
@@ -150,6 +153,7 @@ export function AdminEmpty() {
     </Empty>
   )
 }
+
 export function AdminPagination({
   total,
   filters,
@@ -190,6 +194,7 @@ export function AdminPagination({
     </div>
   )
 }
+
 export function ownerLabel(row: {
   owner_id: string
   name: string
@@ -202,8 +207,10 @@ export function ownerLabel(row: {
       ? `@${row.x_username}`
       : row.name
 }
+
 export function AdminAssessmentTable({ rows }: { rows: AdminAssessmentRow[] }) {
   if (!rows.length) return <AdminEmpty />
+
   return (
     <Table>
       <TableHeader>
@@ -277,6 +284,7 @@ export function AdminAssessmentTable({ rows }: { rows: AdminAssessmentRow[] }) {
     </Table>
   )
 }
+
 export function MetricCard({
   title,
   value,

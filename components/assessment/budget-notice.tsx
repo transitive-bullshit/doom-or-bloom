@@ -16,6 +16,7 @@ export function BudgetNotice({
   children?: ReactNode
 }) {
   const t = useTranslations('Interview.failure')
+
   return (
     <Alert data-testid='budget-notice'>
       <AlertTitle className='line-clamp-none'>{t('budgetTitle')}</AlertTitle>

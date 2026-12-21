@@ -16,6 +16,7 @@ const followerAccounts: Record<
   string,
   { followers: number; capturedAt?: string } | undefined
 > = followerSnapshot.accounts
+
 const followerAccount = (xUrl: string | null | undefined) =>
   xUrl
     ? followerAccounts[new URL(xUrl).pathname.slice(1).toLowerCase()]
@@ -24,6 +25,7 @@ const followerAccount = (xUrl: string | null | undefined) =>
 // The catalog changes only with a deployment; cached until the next one.
 export const dynamic = 'error'
 export const revalidate = false
+
 export function generateMetadata() {
   return publicPageMetadata('users')
 }
@@ -34,6 +36,7 @@ export default async function Page() {
     getTranslations('Pages'),
     loadExamples(false)
   ])
+
   const examples = people.map(
     ({ result, id, slug, name, shortName, avatar, xUrl }) => ({
       id,
@@ -62,6 +65,7 @@ export default async function Page() {
       pdoomStated: result.experiment?.pdoom?.source === 'public-statement'
     })
   )
+
   return (
     <>
       <BreadcrumbJsonLd path='/users' />

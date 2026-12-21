@@ -23,35 +23,44 @@ const { values } = parseArgs({
     send: { type: 'boolean', default: false }
   }
 })
+
 assert.ok(
   values.target === 'local' || values.target === 'production',
   'Choose --target local|production'
 )
+
 assert.match(
   values.operation ?? '',
   /^[a-f0-9-]{36}$/,
   'Supply --operation UUID'
 )
+
 const directory = resolve(
   'work/diagnostics',
   values.operation!,
   new Date().toISOString().replaceAll(':', '-')
 )
+
 await mkdir(directory, { recursive: true, mode: 0o700 })
+
 const save = (name: string, value: unknown) =>
   writeFile(resolve(directory, name), JSON.stringify(value, null, 2), {
     mode: 0o600
   })
+
 const url = new URL(inspectionDatabaseUrl(values.target))
+
 url.searchParams.set(
   'options',
   '-c default_transaction_read_only=on -c statement_timeout=15000'
 )
+
 const pool = new Pool({
   connectionString: url.toString(),
   max: 1,
   connectionTimeoutMillis: 10_000
 })
+
 const row = await pool
   .query(
     `select o.id, o.assessment_id, o.action, o.request_key, o.diagnostics,
@@ -62,13 +71,17 @@ const row = await pool
   )
   .then((result) => result.rows[0])
   .finally(() => pool.end())
+
 assert.ok(row, 'Operation not found')
 const assessment = assessmentSchema.parse(row.payload)
 const operation = operationSchema.parse(row.action)
+
 let stage:
   | { state: unknown; questions: Record<string, Question>; name?: string }
   | undefined
+
 const stop = new Error('Stop after reconstructing the first provider stage')
+
 try {
   await runAssessment(
     { assessment, operation, requestId: row.request_key, debug: false },
@@ -84,13 +97,17 @@ try {
 } catch (err) {
   if (err !== stop) throw err
 }
+
 assert.ok(stage, 'Operation has no provider stage')
+
 const request = {
   state: stage.state,
   model: assessment.versions.model,
   questions: stage.questions
 }
+
 await save('request.json', request)
+
 await save('source.json', {
   operationId: row.id,
   assessmentId: row.assessment_id,
@@ -98,6 +115,7 @@ await save('source.json', {
   diagnostics: row.diagnostics,
   stage: stage.name
 })
+
 console.log(
   JSON.stringify({
     directory,
@@ -108,6 +126,7 @@ console.log(
     send: values.send
   })
 )
+
 if (values.send) {
   const env = parseEnv(
     await readFile(
@@ -117,27 +136,35 @@ if (values.send) {
       'utf8'
     )
   )
+
   assert.ok(
     env.TYPESAFE_API_KEY?.trim(),
     'Selected environment has no TYPESAFE_API_KEY'
   )
+
   process.env.TYPESAFE_API_KEY = env.TYPESAFE_API_KEY
   const fetcher = globalThis.fetch
   let calls = 0
+
   globalThis.fetch = async (input, init) => {
     assert.equal(++calls, 1, 'Replay allows only one physical request')
+
     assert.equal(
       input instanceof Request ? input.url : input.toString(),
       'https://api.typesafe.ai/v1/systemone'
     )
+
     assert.equal(typeof init?.body, 'string', 'Expected serialized SDK JSON')
     const body = init!.body as string
+
     await writeFile(resolve(directory, 'wire-request.json'), body, {
       mode: 0o600
     })
+
     const started = performance.now()
     const response = await fetcher(input, init)
     const text = await response.clone().text()
+
     const headers = Object.fromEntries(
       [...response.headers].filter(([key]) =>
         /^(content-type|content-length|server|date|via|retry-after|x-typesafe-request-id|x-request-id|x-amzn-requestid|x-amz-cf-id|x-amz-cf-pop|x-cache|cf-ray|cf-mitigated|x-vercel-id)$/.test(
@@ -145,6 +172,7 @@ if (values.send) {
         )
       )
     )
+
     await save('response.json', {
       status: response.status,
       statusText: response.statusText,
@@ -152,6 +180,7 @@ if (values.send) {
       body: text,
       elapsedMs: Math.round(performance.now() - started)
     })
+
     console.log(
       JSON.stringify({
         status: response.status,
@@ -160,8 +189,10 @@ if (values.send) {
         requestSha256: createHash('sha256').update(body).digest('hex')
       })
     )
+
     return response
   }
+
   try {
     await createLiveProvider(assessment.versions.model).evaluate(
       stage.state,
@@ -175,12 +206,14 @@ if (values.send) {
     const cause = err instanceof Error ? err.cause : undefined
     // Exact SDK error is restricted to the private local artifact, never console.
     const details: Record<string, unknown> = { type: 'transport_or_validation' }
+
     if (cause instanceof Error) {
       details.name = cause.constructor.name
       details.message = cause.message
       if ('body' in cause) details.body = cause.body
       if ('requestId' in cause) details.requestId = cause.requestId
     }
+
     await save('sdk-error.json', details)
   } finally {
     globalThis.fetch = fetcher

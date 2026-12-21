@@ -28,15 +28,20 @@ export function DataIntervals({
   const chart = intervalsDataSchema.parse(data)
   const { min, max, log, percent } = chart.scale
   const tones = chart.series.map(seriesTone)
+
   const position = (value: number) => {
     const clamped = Math.min(max, Math.max(min, value))
+
     const share = log
       ? Math.log(clamped / min) / Math.log(max / min)
       : (clamped - min) / (max - min)
+
     return `${share * 100}%`
   }
+
   const format = (value: number) =>
     percent ? formatPercent(value, text.tag) : formatDecimal(value, text.tag)
+
   const ticks = (
     <div
       aria-hidden
@@ -61,6 +66,7 @@ export function DataIntervals({
       ))}
     </div>
   )
+
   return (
     <ChartFigure
       slot='blog-data-intervals'
@@ -104,6 +110,7 @@ export function DataIntervals({
                 {chart.series.map((series, s) => {
                   const value = row.values[series.key]
                   if (!value) return null
+
                   return (
                     <div key={series.key} className='flex items-center gap-2'>
                       {chart.series.length > 1 && (

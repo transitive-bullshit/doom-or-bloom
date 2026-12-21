@@ -22,12 +22,15 @@ const byKey = (entries: Map<string, string>) =>
 // Sample values that exercise every argument of a message.
 function sampleValues(message: string) {
   const values: Record<string, unknown> = {}
+
   for (const argument of shape(message).arguments) {
     const [name, type] = argument.split(':')
     values[name!] = type === 'plural' || type === 'selectordinal' ? 2 : 'x'
   }
+
   for (const tag of shape(message).tags)
     values[tag] = (chunks: string) => chunks
+
   return values
 }
 
@@ -53,15 +56,18 @@ describe('message catalogs', () => {
     it(`${locale} messages format without errors`, () => {
       const messages = load(locale)
       const errors: string[] = []
+
       const t = createTranslator({
         locale,
         messages,
         onError: (error) => errors.push(error.message)
       })
+
       for (const [key, message] of flatten(messages)) {
         const output = t.markup(key as never, sampleValues(message) as never)
         expect({ key, output }).not.toEqual({ key, output: key })
       }
+
       expect(errors).toEqual([])
     })
 })

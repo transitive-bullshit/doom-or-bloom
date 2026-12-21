@@ -7,6 +7,7 @@ import { conversationTurns } from '@/lib/assessment/conversation'
 import { ConversationHistory } from './conversation'
 import { ResultView } from './result-view'
 import { AnswerNavigationProvider } from './answer-navigation'
+
 export function PublishedResult({
   state,
   personas,
@@ -18,9 +19,11 @@ export function PublishedResult({
   afterResults?: ReactNode
 }) {
   const t = useTranslations('Conversation')
+
   const turns = conversationTurns(state).filter(
     (turn) => turn.replies.length > 0
   )
+
   return (
     <AnswerNavigationProvider
       answerIds={state.answers.map((answer) => answer.id)}

@@ -22,8 +22,10 @@ import {
 import { usableRows } from './usable-rows'
 
 export const simulationOwnerId = 'doom-or-bloom-simulations'
+
 export function personaRepository(pool: Pool) {
   const db = drizzle(pool)
+
   const selectedQuery = () =>
     db
       .select({
@@ -43,10 +45,12 @@ export function personaRepository(pool: Pool) {
         assessmentSnapshots,
         eq(assessmentSnapshots.id, assessments.publishedSnapshotId)
       )
+
   const publicSimulation = and(
     eq(assessments.visibility, 'public'),
     eq(assessments.origin, 'simulation')
   )
+
   const parseSelected = (
     row: Awaited<ReturnType<typeof selectedQuery>>[number]
   ) => ({
@@ -54,6 +58,7 @@ export function personaRepository(pool: Pool) {
     metadata: personaMetadataSchema.parse(row.persona.metadata),
     payload: simulationPayload.parse(row.payload)
   })
+
   // What a public profile renders: the final result, the answered questions
   // and both source lists. Per-step results, projection inputs and other
   // evaluator detail stay in the snapshot; they are most of a journey.
@@ -76,6 +81,7 @@ export function personaRepository(pool: Pool) {
       where coalesce(step -> 'answer', 'null'::jsonb) <> 'null'::jsonb
     ), '[]'::jsonb)`
   }
+
   const profileQuery = () =>
     db
       .select(profileColumns)
@@ -91,6 +97,7 @@ export function personaRepository(pool: Pool) {
         assessmentSnapshots,
         eq(assessmentSnapshots.id, assessments.publishedSnapshotId)
       )
+
   return {
     // Unparsed JSON, parsed by the code that renders it, so a stored copy
     // still gains render-time result upgrades.
@@ -98,6 +105,7 @@ export function personaRepository(pool: Pool) {
       const [row] = await profileQuery().where(
         and(publicSimulation, eq(personas.slug, slug))
       )
+
       return row ?? null
     },
     // Every selected profile, for the build's catalog snapshot.
@@ -123,6 +131,7 @@ export function personaRepository(pool: Pool) {
           eq(assessmentSnapshots.id, assessments.publishedSnapshotId)
         )
         .where(and(publicSimulation, eq(personas.slug, slug)))
+
       return row?.journey ?? null
     },
     async selectedSlugs() {
@@ -155,6 +164,7 @@ export function personaRepository(pool: Pool) {
             isAnonymous: false
           })
           .onConflictDoNothing()
+
         const [row] = await tx
           .insert(personas)
           .values({
@@ -177,6 +187,7 @@ export function personaRepository(pool: Pool) {
             }
           })
           .returning()
+
         return row!.id
       })
     },
@@ -186,18 +197,23 @@ export function personaRepository(pool: Pool) {
     async updateProfiles(profiles: PersonaMetadata[]) {
       return db.transaction(async (tx) => {
         const updated: string[] = []
+
         for (const input of profiles) {
           const metadata = personaMetadataSchema.parse(input)
+
           const [persona] = await tx
             .select()
             .from(personas)
             .where(eq(personas.slug, metadata.slug))
             .for('update')
+
           if (!persona) continue
+
           if (personaMetadataSchema.parse(persona.metadata).id !== metadata.id)
             throw new Error(
               `${metadata.slug}: profile belongs to another persona`
             )
+
           await tx
             .update(personas)
             .set({
@@ -208,8 +224,10 @@ export function personaRepository(pool: Pool) {
               updatedAt: new Date()
             })
             .where(eq(personas.id, persona.id))
+
           updated.push(metadata.slug)
         }
+
         return updated
       })
     },
@@ -219,29 +237,38 @@ export function personaRepository(pool: Pool) {
       input: SimulationPayload
     ) {
       const payload = simulationPayload.parse(input)
+
       if (payload.journey.error || !payload.journey.result)
         throw new Error(
           'Only successful simulations with results can be published'
         )
+
       const digest = fingerprint(payload)
       const generation = new Date(payload.provenance.createdAt)
+
       if (!Number.isFinite(generation.getTime()))
         throw new Error('Invalid generation date')
+
       return db.transaction(async (tx) => {
         const [persona] = await tx
           .select()
           .from(personas)
           .where(eq(personas.id, personaId))
           .for('update')
+
         if (!persona) throw new Error('Unknown curated persona')
         const metadata = personaMetadataSchema.parse(persona.metadata)
+
         if (payload.journey.personaId !== metadata.id)
           throw new Error('Simulation belongs to another persona')
+
         const [existing] = await tx
           .select()
           .from(assessments)
           .where(eq(assessments.seedKey, seedKey))
+
         let id: string
+
         if (existing) {
           if (
             existing.personaId !== personaId ||
@@ -250,10 +277,12 @@ export function personaRepository(pool: Pool) {
             throw new Error(
               'Immutable simulation provenance key reused for different content'
             )
+
           id = existing.id
         } else {
           id = randomUUID()
           const snapshotId = randomUUID()
+
           await tx.insert(assessments).values({
             id,
             ownerId: simulationOwnerId,
@@ -269,6 +298,7 @@ export function personaRepository(pool: Pool) {
             seedKey,
             createdAt: generation
           })
+
           await tx.insert(assessmentSnapshots).values({
             id: snapshotId,
             assessmentId: id,
@@ -281,6 +311,7 @@ export function personaRepository(pool: Pool) {
             createdAt: generation
           })
         }
+
         // Ordering is the start of generation, never its completion time. Replayed
         // imports or a slow older run cannot roll the selected result backward.
         if (
@@ -297,6 +328,7 @@ export function personaRepository(pool: Pool) {
             })
             .where(eq(personas.id, personaId))
         }
+
         return id
       })
     },
@@ -348,6 +380,7 @@ export function personaRepository(pool: Pool) {
           )
         )
         .orderBy(asc(personas.slug))
+
       return usableRows(
         rows.sort((a, b) => a.order - b.order),
         ({ order: _order, components, map, ...identity }) => ({
@@ -400,6 +433,7 @@ export function personaRepository(pool: Pool) {
           )
         )
         .orderBy(asc(personas.slug))
+
       return usableRows(
         rows,
         (row) => ({
@@ -421,6 +455,7 @@ export function personaRepository(pool: Pool) {
       const rows = await selectedQuery()
         .where(publicSimulation)
         .orderBy(asc(personas.slug))
+
       return rows
         .map(parseSelected)
         .sort((a, b) => a.metadata.order - b.metadata.order)

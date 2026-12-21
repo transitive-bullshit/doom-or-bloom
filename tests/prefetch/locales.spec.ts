@@ -19,7 +19,9 @@ function rewrite(rule: Rewrite, pathname: string) {
     removeUnnamedParams: true,
     strict: true
   })(pathname)
+
   if (!params) return null
+
   return prepareDestination({
     appendParamsToQuery: false,
     destination: rule.destination,
@@ -44,24 +46,29 @@ async function vercelRscFile(
 ) {
   for (const rule of rewrites.beforeFiles)
     pathname = rewrite(rule, pathname) ?? pathname
+
   const suffix = segment ? `.segments${segment}.segment.rsc` : '.rsc'
   let file = `${pathname === '/' ? '/index' : pathname}${suffix}`
   if (await isBuiltFile(file)) return file
   if (file === '/index.rsc') file = '/'
+
   for (const rule of rewrites.afterFiles) {
     const target =
       rewrite(rule, file) ??
       (file.endsWith(suffix)
         ? rewrite(rule, file.slice(0, -suffix.length))?.concat(suffix)
         : null)
+
     if (target) return target
   }
+
   return file
 }
 
 /** Segment prefetch headers for a prerendered page, e.g. `/_tree`. */
 async function segmentHeaders(prerendered: string) {
   const dir = join(builtApp, `${prerendered}.segments`)
+
   return (await readdir(dir, { recursive: true }))
     .filter((file) => file.endsWith('.segment.rsc'))
     .map((file) => `/${file.slice(0, -'.segment.rsc'.length)}`)
@@ -91,14 +98,17 @@ test('static pages are prebuilt per locale, cached and cookie-free', async ({
       // An RSC request first gains its `_rsc` cache-busting parameter.
       const response = await request.get(path, { headers })
       expect(response.status()).toBe(200)
+
       if (headers.RSC)
         expect(response.headers()['content-type'], path).toContain(
           'text/x-component'
         )
+
       expect(response.headers()['x-nextjs-cache']).toBe('HIT')
       expect(response.headers()['set-cookie']).toBeUndefined()
       expect(response.headers()['vary'] ?? '').not.toMatch(/cookie/i)
     }
+
   // The feed and post cards are built once, outside the locale tree.
   for (const path of [
     '/blog/rss.xml',
@@ -108,6 +118,7 @@ test('static pages are prebuilt per locale, cached and cookie-free', async ({
     expect(response.status(), path).toBe(200)
     expect(response.headers()['x-nextjs-cache'], path).toBe('HIT')
   }
+
   const html = await (await request.get('/es')).text()
   expect(html).toContain('<html lang="es"')
   expect(html).toContain('¿Cómo cambiará la IA nuestro futuro?')
@@ -120,6 +131,7 @@ test('RSC and segment prefetches reach each page’s prerendered files on Vercel
   const { rewrites } = JSON.parse(
     await readFile('.next/routes-manifest.json', 'utf8')
   )
+
   for (const [path, prerendered] of [
     ['/', '/en'],
     ['/es', '/es'],
@@ -130,8 +142,10 @@ test('RSC and segment prefetches reach each page’s prerendered files on Vercel
   ] as const) {
     const segments = await segmentHeaders(prerendered)
     expect(segments, prerendered).toContain('/_tree')
+
     for (const segment of [undefined, ...segments]) {
       const file = await vercelRscFile(rewrites, path, segment)
+
       expect({ path, segment, file }).toEqual({
         path,
         segment,
@@ -139,6 +153,7 @@ test('RSC and segment prefetches reach each page’s prerendered files on Vercel
           ? `${prerendered}.segments${segment}.segment.rsc`
           : `${prerendered}.rsc`
       })
+
       expect(await isBuiltFile(file), file).toBe(true)
     }
   }
@@ -153,10 +168,13 @@ test('the home page serves its segment prefetches', async ({ request }) => {
         'Next-Router-Segment-Prefetch': segment
       }
     })
+
     expect(response.status(), segment).toBe(200)
+
     expect(response.headers()['content-type'], segment).toContain(
       'text/x-component'
     )
+
     expect(response.headers()['set-cookie'], segment).toBeUndefined()
   }
 })
@@ -183,6 +201,7 @@ test('a remembered language redirects unprefixed pages before the cache', async 
   request
 }) => {
   const headers = { cookie: 'NEXT_LOCALE=es' }
+
   for (const [path, location] of [
     ['/', '/es'],
     ['/users/simonw', '/es/users/simonw'],
@@ -194,17 +213,21 @@ test('a remembered language redirects unprefixed pages before the cache', async 
     expect(response.headers()['location']).toBe(location)
     expect(response.headers()['set-cookie']).toBeUndefined()
   }
+
   // Legacy redirects run first, so the remembered language applies next.
   const legacy = await request.get('/assessment/abc', {
     headers,
     maxRedirects: 0
   })
+
   expect(legacy.status()).toBe(308)
   expect(legacy.headers()['location']).toBe('/assessments/abc')
+
   // Explicit prefixes are authoritative, and English never gains a prefix.
   expect(
     (await request.get('/es/about', { headers, maxRedirects: 0 })).status()
   ).toBe(200)
+
   const english = await request.get('/en/about', { maxRedirects: 0 })
   expect(english.status()).toBe(307)
   expect(english.headers()['location']).toBe('/about')

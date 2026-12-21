@@ -57,11 +57,13 @@ export async function generateMetadata({
   const profile = await loadPersona(username)
   if (!profile) notFound()
   const { person } = profile
+
   const [locale, t, root] = await Promise.all([
     getLocale(),
     getTranslations('Profiles'),
     getTranslations()
   ])
+
   return pageMetadata({
     locale,
     translated: false,
@@ -84,16 +86,20 @@ export default async function Page({
   const profile = await loadPersona(slug)
   if (!profile) notFound()
   const { person, assessment } = profile
+
   const [locale, similar, t, root] = await Promise.all([
     getLocale(),
     loadSimilarWorldviews(person),
     getTranslations('Profiles'),
     getTranslations()
   ])
+
   const authored = authoredTextFor(locale, person.result.versions, {
     promptIds: assessment.answers.map(({ promptId }) => promptId)
   })
+
   const path = `/users/${person.slug}`
+
   return (
     <>
       <JsonLd

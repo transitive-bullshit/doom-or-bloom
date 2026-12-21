@@ -32,35 +32,46 @@ export function profileMentions(
   people: readonly ProfileName[]
 ): ProfileMentions {
   const slugs = new Map<string, string>()
+
   for (const { slug, name } of people) {
     const full = normalize(name)
     if (!full.includes(' ')) continue
+
     for (const variant of variants(full))
       if (!slugs.has(variant)) slugs.set(variant, slug)
   }
+
   if (!slugs.size) return (text) => [{ text }]
+
   const names = [...slugs.keys()]
     .toSorted((a, b) => b.length - a.length)
     .map((name) => escape(name).replaceAll(' ', '\\s+'))
+
   // A neighboring letter, digit or hyphen means a longer word or name.
   const pattern = new RegExp(
     `(?<![\\p{L}\\p{N}-])(?:${names.join('|')})(?![\\p{L}\\p{N}-])`,
     'gu'
   )
+
   return (text, linked = new Set()) => {
     const parts: MentionPart[] = []
     let last = 0
+
     for (const match of text.matchAll(pattern)) {
       const slug = slugs.get(normalize(match[0]))!
       if (linked.has(slug)) continue
       linked.add(slug)
+
       if (match.index > last)
         parts.push({ text: text.slice(last, match.index) })
+
       parts.push({ text: match[0], slug })
       last = match.index + match[0].length
     }
+
     if (last < text.length || !parts.length)
       parts.push({ text: text.slice(last) })
+
     return parts
   }
 }

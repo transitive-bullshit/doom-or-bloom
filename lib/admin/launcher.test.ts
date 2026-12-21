@@ -7,6 +7,7 @@ import { expect, test } from 'vitest'
 
 test('production inspection imports only its dedicated DB URL and leaves normal app credentials local', () => {
   const directory = mkdtempSync(join(tmpdir(), 'doom-admin-env-'))
+
   try {
     writeFileSync(
       join(directory, '.env.development.local'),
@@ -17,6 +18,7 @@ test('production inspection imports only its dedicated DB URL and leaves normal 
         'TYPESAFE_API_KEY=local-key'
       ].join('\n')
     )
+
     writeFileSync(
       join(directory, '.env.production.local'),
       [
@@ -26,14 +28,17 @@ test('production inspection imports only its dedicated DB URL and leaves normal 
         'TYPESAFE_API_KEY=production-key'
       ].join('\n')
     )
+
     writeFileSync(
       join(directory, 'pnpm'),
       `#!${process.execPath}\nrequire('node:fs').writeFileSync('captured.json', JSON.stringify({ args: process.argv.slice(2), database: process.env.DATABASE_URL, adminDatabase: process.env.ADMIN_DATABASE_URL, auth: process.env.BETTER_AUTH_URL, providerKey: process.env.TYPESAFE_API_KEY, enabled: process.env.ADMIN_ENABLED, analytics: process.env.NEXT_PUBLIC_ANALYTICS_ENABLED }))`,
       { mode: 0o755 }
     )
+
     const launcher = fileURLToPath(
       new URL('../../scripts/dev.ts', import.meta.url)
     )
+
     const run = (...args: string[]) =>
       spawnSync(
         process.execPath,
@@ -56,14 +61,18 @@ test('production inspection imports only its dedicated DB URL and leaves normal 
           }
         }
       )
+
     const result = run('--admin=production')
+
     expect({ status: result.status, stderr: result.stderr }).toEqual({
       status: 0,
       stderr: ''
     })
+
     const captured = JSON.parse(
       readFileSync(join(directory, 'captured.json'), 'utf8')
     )
+
     expect(captured).toMatchObject({
       database: 'postgresql://localhost/app_dev',
       adminDatabase: 'postgresql://readonly@production.invalid/app',
@@ -72,11 +81,13 @@ test('production inspection imports only its dedicated DB URL and leaves normal 
       enabled: 'true',
       analytics: 'false'
     })
+
     expect(captured.args).not.toContain('--admin=production')
     expect(result.stdout).not.toContain('readonly@')
     expect(run('--admin=production', '--tailscale').status).not.toBe(0)
     expect(run('--admin=unknown').status).not.toBe(0)
     expect(run().status).toBe(0)
+
     expect(
       JSON.parse(readFileSync(join(directory, 'captured.json'), 'utf8'))
     ).toMatchObject({ enabled: 'false' })

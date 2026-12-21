@@ -24,8 +24,10 @@ export function blogFeed({
   >[]
 }) {
   const blog = `${siteUrl}/blog`
+
   const items = posts.map((post) => {
     const url = `${blog}/${post.slug}`
+
     return [
       '    <item>',
       `      <title>${escape(post.title)}</title>`,
@@ -37,6 +39,7 @@ export function blogFeed({
       '    </item>'
     ].join('\n')
   })
+
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">',

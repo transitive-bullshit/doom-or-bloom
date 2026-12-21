@@ -25,7 +25,9 @@ export const personaMetadataSchema = z.object({
   profileLabel: z.string().optional(),
   order: z.number().int()
 })
+
 export type PersonaMetadata = z.infer<typeof personaMetadataSchema>
+
 const provenanceSchema = z.object({
   runId: z.string(),
   createdAt: z.string(),
@@ -35,6 +37,7 @@ const provenanceSchema = z.object({
   originalAssessmentId: z.string().optional(),
   originalRevision: z.number().optional()
 })
+
 const historicalPayloadSchema = z.object({
   kind: z.literal('historical_journey_v1'),
   journey: journeySchema,
@@ -50,6 +53,7 @@ export const simulationPayload = z.discriminatedUnion('kind', [
   historicalPayloadSchema,
   simulationPayloadSchema
 ])
+
 export type SimulationPayload = z.infer<typeof simulationPayload>
 
 /** No provider request bodies, transport traces, failed inputs, or unpublished states. */
@@ -67,10 +71,12 @@ export function publicJourney(journey: Journey): Journey {
     components: journey.components
   })
 }
+
 export function historicalPayload(suite: JourneySuite, journey: Journey) {
   const source = suite.sourceRuns?.find((run) =>
     run.personaIds.includes(journey.personaId)
   )
+
   return historicalPayloadSchema.parse({
     kind: 'historical_journey_v1',
     journey: publicJourney(journey),
@@ -83,6 +89,7 @@ export function historicalPayload(suite: JourneySuite, journey: Journey) {
     }
   })
 }
+
 export function simulationPresentation(
   payload: Pick<SimulationPayload, 'journey'>
 ) {

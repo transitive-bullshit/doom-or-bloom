@@ -17,6 +17,7 @@ export function DataLandscape({
   text?: ChartText
 }) {
   const chart = landscapeDataSchema.parse(data)
+
   return (
     <ChartFigure
       slot='blog-data-landscape'

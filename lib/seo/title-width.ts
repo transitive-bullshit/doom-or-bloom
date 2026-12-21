@@ -8,6 +8,7 @@ export const googleTitleLimit = 600
 
 const fontSize = 20
 const unitsPerEm = 2048
+
 // U+0020 through U+007E.
 const ascii = [
   569, 569, 727, 1139, 1139, 1821, 1366, 391, 682, 682, 797, 1196, 569, 682,
@@ -19,6 +20,7 @@ const ascii = [
   1139, 1139, 682, 1024, 569, 1139, 1024, 1479, 1024, 1024, 1024, 684, 532, 684,
   1196
 ]
+
 const typographic: Record<string, number> = {
   '‘': 455,
   '’': 455,
@@ -28,6 +30,7 @@ const typographic: Record<string, number> = {
   '—': 2048,
   '…': 2048
 }
+
 // A digit's width stands in for anything else.
 const fallback = 1139
 
@@ -37,6 +40,7 @@ function units(char: string) {
   if (char in typographic) return typographic[char]!
   const base = char.normalize('NFD')[0]!
   const baseCode = base.codePointAt(0)!
+
   return base !== char && baseCode >= 0x20 && baseCode <= 0x7e
     ? ascii[baseCode - 0x20]!
     : fallback

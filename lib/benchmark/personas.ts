@@ -14,6 +14,7 @@ export const answerStyles = [
   'conversational',
   'detailed'
 ] as const
+
 export type AnswerStyle = (typeof answerStyles)[number]
 
 const personaSetsSchema = z.strictObject({
@@ -36,6 +37,7 @@ const personaSetsSchema = z.strictObject({
     })
   )
 })
+
 export type PersonaSets = z.infer<typeof personaSetsSchema>
 
 const benchmarkPersonas: Persona[] = [...catalog, ...casualPersonas]
@@ -48,12 +50,15 @@ export function findPersona(id: string) {
 
 export function loadPersonaSets(file = personaSetsPath): PersonaSets {
   const sets = personaSetsSchema.parse(JSON.parse(readFileSync(file, 'utf8')))
+
   for (const [name, set] of Object.entries(sets.sets)) {
     const ids = set.groups.flatMap((group) => group.personas)
     ids.forEach(findPersona)
+
     if (new Set(ids).size !== ids.length)
       throw new Error(`Persona set "${name}" lists a persona twice`)
   }
+
   return sets
 }
 
@@ -75,11 +80,14 @@ export function expandJobs(
   if (!set) throw new Error(`Unknown persona set: ${name}`)
   const members = new Set(set.groups.flatMap((group) => group.personas))
   const outside = filter.personas?.filter((id) => !members.has(id)) ?? []
+
   if (outside.length)
     throw new Error(
       `Not in the "${name}" set: ${outside.join(', ')}. Add personas to ${personaSetsPath} to benchmark them.`
     )
+
   const repeats = filter.repeats ?? set.repeats ?? 1
+
   const jobs = set.groups.flatMap(({ group, styles, personas }) =>
     personas
       .filter((id) => !filter.personas || filter.personas.includes(id))
@@ -97,6 +105,7 @@ export function expandJobs(
           )
       )
   )
+
   if (!jobs.length) throw new Error('The selection matches no interviews')
   return jobs
 }

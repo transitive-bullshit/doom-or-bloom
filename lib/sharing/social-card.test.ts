@@ -22,9 +22,11 @@ const suite: JourneySuite = JSON.parse(
 test('every public persona portrait renders with a representative saved result', async () => {
   for (const person of people) {
     const portrait = await loadSocialPortrait(person.avatar)
+
     expect(
       await sharp(Buffer.from(portrait.split(',')[1]!, 'base64')).metadata()
     ).toMatchObject({ width: expect.any(Number) })
+
     const result = suite.journeys[0]!.result
     expect(result).toBeTruthy()
     const data = socialCardData(result!)
@@ -32,15 +34,19 @@ test('every public persona portrait renders with a representative saved result',
     const shown = presentResult(result!)
     expect(data.horizontal).toEqual(shown.horizontal.value)
     expect(data.horizontalRange).toEqual(shown.horizontal.range)
+
     expect(data.transformation).toEqual(
       shown.experiment?.transformation.value ?? null
     )
+
     expect(data.transformationRange).toEqual(
       shown.experiment?.transformation.range ?? [0, 1]
     )
+
     const html = renderToStaticMarkup(
       SocialCard({ t, person: { ...person, result: result!, portrait } })
     )
+
     expect(html).toContain(person.name.replaceAll('&', '&amp;'))
     const placed = data.horizontal !== null && data.transformation !== null
     expect(html.includes(portrait)).toBe(placed)
@@ -64,11 +70,13 @@ test('profile social output is a decodable 1200 × 630 PNG', async () => {
     }),
     socialImageOptions
   )
+
   expect(await sharp(bytes).metadata()).toMatchObject({
     format: 'png',
     width: 1200,
     height: 630
   })
+
   expect(bytes.length).toBeLessThan(1_000_000)
 })
 
@@ -82,14 +90,17 @@ test('participant cards support unknown coordinates without simulated labeling',
   expect(html).toContain('My AI Worldview')
   expect(html).toContain('Still unplaced')
   expect(html).not.toContain('SIMULATED')
+
   const bytes = await renderShareCard(t, data, {
     devicePixelRatio: 1,
     locale: 'en'
   })
+
   expect(await sharp(bytes).metadata()).toMatchObject({
     format: 'png',
     width: 1200,
     height: 630
   })
+
   await sharp(bytes).toFile('/tmp/persistence-unplaced-card.png')
 })

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { LevelMark, type ScorecardLevel } from './level-mark'
 
 type Column = { key: string; label: string; detail: string }
+
 type Row = {
   key: string
   label: string
@@ -32,6 +33,7 @@ export function ScorecardGrid({
     row: rows[0]!.key,
     column: columns[0]!.key
   })
+
   const [hovered, setHovered] = useState<typeof selected | null>(null)
   const [phoneRow, setPhoneRow] = useState(rows[0]!.key)
   const active = hovered ?? selected
@@ -39,6 +41,7 @@ export function ScorecardGrid({
   const activeColumn = columns.find((column) => column.key === active.column)!
   const activeCell = activeRow.cells[activeColumn.key]!
   const shownRow = rows.find((row) => row.key === phoneRow)!
+
   const overview = {
     gridTemplateColumns: `minmax(0, 1fr) repeat(${columns.length}, 1.375rem)`
   }
@@ -86,9 +89,12 @@ export function ScorecardGrid({
                 </th>
                 {columns.map((column) => {
                   const cell = row.cells[column.key]!
+
                   const isActive =
                     row.key === active.row && column.key === active.column
+
                   const target = { row: row.key, column: column.key }
+
                   return (
                     <td key={column.key} className='p-0 text-center'>
                       <button
@@ -206,6 +212,7 @@ export function ScorecardGrid({
           <ul className='flex flex-col gap-3'>
             {columns.map((column) => {
               const cell = shownRow.cells[column.key]!
+
               return (
                 <li key={column.key} className='flex gap-2.5 text-sm'>
                   <span className='pt-0.5'>

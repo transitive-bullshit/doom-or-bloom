@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 
 export function SiteSocialLinks({ className }: { className?: string }) {
   const t = useTranslations('Social')
+
   return (
     <>
       <Button variant='ghost' size='icon' className={className} asChild>

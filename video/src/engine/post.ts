@@ -280,6 +280,7 @@ export class Post {
   constructor(canvas: HTMLCanvasElement, w: number, h: number) {
     this.w = w
     this.h = h
+
     const gl = canvas.getContext('webgl2', {
       preserveDrawingBuffer: true,
       antialias: false,
@@ -287,10 +288,13 @@ export class Post {
       premultipliedAlpha: false,
       powerPreference: 'high-performance'
     })
+
     if (!gl) throw new Error('WebGL2 unavailable')
     this.gl = gl
+
     if (!gl.getExtension('EXT_color_buffer_float'))
       throw new Error('EXT_color_buffer_float unavailable')
+
     gl.getExtension('OES_texture_float_linear')
     this.aniso = gl.getExtension('EXT_texture_filter_anisotropic')
     this.progs.layer = this.program(VERT_FULL, FRAG_LAYER)
@@ -305,30 +309,38 @@ export class Post {
     this.accumT = this.target(w, h)
     let mw = w >> 1
     let mh = h >> 1
+
     for (let i = 0; i < 6; i++) {
       this.mips.push(this.target(Math.max(1, mw), Math.max(1, mh)))
       mw >>= 1
       mh >>= 1
     }
+
     gl.bindVertexArray(gl.createVertexArray())
   }
 
   program(vs: string, fs: string) {
     const gl = this.gl
+
     const compile = (type: number, src: string) => {
       const s = gl.createShader(type)!
       gl.shaderSource(s, src)
       gl.compileShader(s)
+
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
         throw new Error(gl.getShaderInfoLog(s) ?? 'shader error')
+
       return s
     }
+
     const p = gl.createProgram()!
     gl.attachShader(p, compile(gl.VERTEX_SHADER, vs))
     gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs))
     gl.linkProgram(p)
+
     if (!gl.getProgramParameter(p, gl.LINK_STATUS))
       throw new Error(gl.getProgramInfoLog(p) ?? 'link error')
+
     return p
   }
 
@@ -355,6 +367,7 @@ export class Post {
     const tex = this.texture(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT)
     const fb = gl.createFramebuffer()!
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
+
     gl.framebufferTexture2D(
       gl.FRAMEBUFFER,
       gl.COLOR_ATTACHMENT0,
@@ -362,6 +375,7 @@ export class Post {
       tex,
       0
     )
+
     return { fb, tex, w, h }
   }
 
@@ -390,15 +404,18 @@ export class Post {
   planeTexture(plane: Plane) {
     const gl = this.gl
     let entry = this.planeTex.get(plane.canvas)
+
     if (!entry) {
       const tex = gl.createTexture()!
       entry = { tex, version: -1 }
       this.planeTex.set(plane.canvas, entry)
     }
+
     if (entry.version !== plane.version) {
       gl.bindTexture(gl.TEXTURE_2D, entry.tex)
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+
       gl.texImage2D(
         gl.TEXTURE_2D,
         0,
@@ -407,23 +424,29 @@ export class Post {
         gl.UNSIGNED_BYTE,
         plane.canvas
       )
+
       gl.generateMipmap(gl.TEXTURE_2D)
+
       gl.texParameteri(
         gl.TEXTURE_2D,
         gl.TEXTURE_MIN_FILTER,
         gl.LINEAR_MIPMAP_LINEAR
       )
+
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+
       if (this.aniso)
         gl.texParameterf(
           gl.TEXTURE_2D,
           this.aniso.TEXTURE_MAX_ANISOTROPY_EXT,
           16
         )
+
       entry.version = plane.version
     }
+
     return entry.tex
   }
 
@@ -433,6 +456,7 @@ export class Post {
     const p = this.use('plane')
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+
     for (const plane of planes) {
       this.bindTex(0, this.planeTexture(plane))
       gl.uniform1i(this.uni(p, 'tex'), 0)
@@ -440,6 +464,7 @@ export class Post {
       gl.uniform1f(this.uni(p, 'alpha'), plane.alpha)
       gl.drawArrays(gl.TRIANGLES, 0, 6)
     }
+
     gl.disable(gl.BLEND)
   }
 
@@ -493,6 +518,7 @@ export class Post {
     gl.uniform1f(this.uni(p, 'knee'), fx.bloomKnee)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     p = this.use('down')
+
     for (let i = 1; i < mips.length; i++) {
       this.bindTarget(mips[i]!)
       this.bindTex(0, mips[i - 1]!.tex)
@@ -500,9 +526,11 @@ export class Post {
       gl.uniform2f(this.uni(p, 'texel'), 1 / mips[i - 1]!.w, 1 / mips[i - 1]!.h)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
+
     p = this.use('up')
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.ONE, gl.ONE)
+
     for (let i = mips.length - 1; i > 0; i--) {
       this.bindTarget(mips[i - 1]!)
       this.bindTex(0, mips[i]!.tex)
@@ -511,6 +539,7 @@ export class Post {
       gl.uniform1f(this.uni(p, 'radius'), 1.0)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
+
     gl.disable(gl.BLEND)
 
     this.bindTarget(null)
@@ -530,11 +559,13 @@ export class Post {
     gl.uniform1f(this.uni(p, 'contrast'), fx.contrast)
     gl.uniform1f(this.uni(p, 'saturation'), fx.saturation)
     gl.uniform1f(this.uni(p, 'zoomBlur'), fx.zoomBlur)
+
     gl.uniform2f(
       this.uni(p, 'zoomCenter'),
       fx.zoomCenter[0],
       1 - fx.zoomCenter[1]
     )
+
     gl.uniform1f(this.uni(p, 'frame'), frame % 997)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     gl.finish()

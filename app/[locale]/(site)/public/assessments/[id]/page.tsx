@@ -33,6 +33,7 @@ export async function generateStaticParams() {
     id
   }))
 }
+
 export async function generateMetadata({
   params
 }: {
@@ -40,11 +41,13 @@ export async function generateMetadata({
 }) {
   const { id } = await params
   const saved = await loadPublished(id)
+
   const [locale, t, personas] = await Promise.all([
     getLocale(),
     getTranslations(),
     loadPersonaComparisons()
   ])
+
   // A simulation keeps its profile's wording. Each participant result gets
   // its own title and description from what the page shows
   // (docs/SEO.md#published-results).
@@ -70,6 +73,7 @@ export async function generateMetadata({
             saved.publisher?.name
           )
         }
+
   const metadata = pageMetadata({
     locale,
     translated: false,
@@ -78,6 +82,7 @@ export async function generateMetadata({
     image: publicShareCardPath(id, await publicShareCard(saved, t), locale),
     imageAlt: t('Profiles.publicImageAlt')
   })
+
   return {
     ...metadata,
     // Non-English variants keep pageMetadata's noindex.
@@ -88,6 +93,7 @@ export async function generateMetadata({
     }
   }
 }
+
 export default async function Page({
   params
 }: {
@@ -95,9 +101,11 @@ export default async function Page({
 }) {
   const { id } = await params
   const saved = await loadPublished(id)
+
   if (saved.kind === 'simulation') {
     const presentation = simulationPresentation(saved.simulation)
     const sources = saved.simulation.journey.personaSnapshot?.sources ?? []
+
     return (
       <AssessmentPage className='content-column pt-6 pb-14'>
         <SurfaceMessages surface='published'>
@@ -127,18 +135,23 @@ export default async function Page({
       </AssessmentPage>
     )
   }
+
   const state = saved.assessment
+
   const [locale, t] = await Promise.all([
     getLocale(),
     getTranslations('Profiles')
   ])
+
   const publicationDate = new Intl.DateTimeFormat(languageTag(locale), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
     timeZone: 'UTC'
   }).format(new Date(saved.publishedAt))
+
   const personas = await loadPersonaComparisons()
+
   return (
     <AssessmentPage className='content-column flex flex-col gap-8 pt-6 pb-14'>
       {saved.publisher ? (

@@ -24,6 +24,7 @@ export function ClosestPersonas({
 }) {
   const t = useTranslations('Results.closest')
   const matches = closestPersonas(result, personas)
+
   return (
     <Card role='region' aria-labelledby='closest-personas-title'>
       <CardHeader>

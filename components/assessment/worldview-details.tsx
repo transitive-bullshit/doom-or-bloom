@@ -25,6 +25,7 @@ export function WorldviewDetails({
   const root = useTranslations()
   const t = useTranslations('Results.details')
   const authored = useAuthoredText()
+
   const impacts = [
     ...components.filter(
       (component) =>
@@ -33,19 +34,23 @@ export function WorldviewDetails({
     ),
     { ...influence, vector: 'influence' }
   ]
+
   const positions = facets
     .filter(
       (facet) => !['overall_outlook', 'outlook_orientation'].includes(facet.id)
     )
     .flatMap((facet) => {
       const component = components.find((item) => item.vector === facet.id)
+
       return component?.claim &&
         component.value !== null &&
         (component.confidence ?? 0) >= 0.75
         ? [{ facet, component }]
         : []
     })
+
   if (!impacts.length && !positions.length) return null
+
   return (
     <section aria-label={t('title')} className='mt-10 flex flex-col gap-4'>
       <h4>{t('title')}</h4>

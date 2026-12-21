@@ -14,6 +14,7 @@ test('the public key file serves the IndexNow key', () => {
   expect(readFileSync(`public/${indexNowKey}.txt`, 'utf8').trim()).toBe(
     indexNowKey
   )
+
   expect(indexNowKeyLocation).toBe(`${siteUrl}/${indexNowKey}.txt`)
 })
 
@@ -23,6 +24,7 @@ test('payloads keep only the site host, deduplicated', () => {
     `${siteUrl}/p-doom`,
     'https://example.com/elsewhere'
   ])
+
   expect(payload).toEqual({
     host: new URL(siteUrl).host,
     key: indexNowKey,
@@ -61,21 +63,26 @@ test('changed URLs are those modified after the cutoff; a bare date counts for i
     changedSince(sitemapEntries(sitemap), new Date(since)).map(({ url }) =>
       url.replace(siteUrl, '')
     )
+
   expect(changed('2026-10-06T01:00:00Z')).toEqual(['/users/someone'])
   expect(changed('2026-10-06T02:00:00Z')).toEqual([])
+
   // A post dated the 4th may have been published late that day.
   expect(changed('2026-10-04T23:00:00Z')).toEqual([
     '/blog/a-post',
     '/users/someone'
   ])
+
   expect(changed('2026-10-05T00:00:00Z')).toEqual(['/users/someone'])
 })
 
 test('only 200 and 202 count as accepted', () => {
   expect(indexNowStatus(200).accepted).toBe(true)
   expect(indexNowStatus(202).accepted).toBe(true)
+
   for (const status of [400, 403, 422, 429, 500])
     expect(indexNowStatus(status).accepted).toBe(false)
+
   expect(indexNowStatus(403).meaning).toMatch(/key/)
   expect(indexNowStatus(422).meaning).toMatch(/key/)
 })

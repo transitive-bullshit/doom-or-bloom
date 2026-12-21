@@ -1,12 +1,14 @@
 import { expect, test } from 'vitest'
 import { jsonHelp, questionBrief } from './json-help'
 import type { Question } from '@/lib/assessment/schema'
+
 const question: Question = {
   type: 'choice',
   instructions:
     'Interpret the participant’s expected benefits. Keep harms separate. Do not reward jargon.',
   criteria: { stated: 'An explicit expectation is present.' }
 }
+
 test('response keys use the actual recorded question, not a new or guessed meaning', () => {
   expect(
     jsonHelp({
@@ -16,7 +18,9 @@ test('response keys use the actual recorded question, not a new or guessed meani
       context: { questions: { 'benefits:status': question } }
     })
   ).toBe('Interpret the participant’s expected benefits. Keep harms separate.')
+
   expect(questionBrief(question)).not.toContain('Do not reward')
+
   expect(
     jsonHelp({
       property: 'questionId',
@@ -27,6 +31,7 @@ test('response keys use the actual recorded question, not a new or guessed meani
     })
   ).toBe(questionBrief(question))
 })
+
 test('authored alternatives and state dimensions have context without annotating user text', () => {
   expect(
     jsonHelp({
@@ -37,6 +42,7 @@ test('authored alternatives and state dimensions have context without annotating
       context: {}
     })
   ).toBe(question.criteria.stated)
+
   expect(
     jsonHelp({
       property: 'capability_trajectory',
@@ -53,6 +59,7 @@ test('authored alternatives and state dimensions have context without annotating
       }
     })
   ).toContain('Timeline: Expected ceiling and timing.')
+
   expect(
     jsonHelp({
       property: 'answer',
@@ -61,6 +68,7 @@ test('authored alternatives and state dimensions have context without annotating
       context: {}
     })
   ).toBeUndefined()
+
   expect(
     jsonHelp({
       property: 'noul',
@@ -80,6 +88,7 @@ test('readiness help distinguishes percentages and combined support probability 
       context: {}
     })
   ).toContain('0–100 scale')
+
   expect(
     jsonHelp({
       property: 'confidence',
@@ -90,6 +99,7 @@ test('readiness help distinguishes percentages and combined support probability 
   ).toContain(
     'highest combined probability of stated or strongly implied evidence'
   )
+
   expect(
     jsonHelp({
       property: 'value',

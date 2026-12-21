@@ -22,9 +22,11 @@ const l10nEntrySchema = z.strictObject({
   reviewStatus: z.enum(['machine', 'reviewed']),
   reviewer: z.string().min(1).optional()
 })
+
 export type L10nEntry = z.infer<typeof l10nEntrySchema>
 
 export const l10nKinds = ['release', 'rubric'] as const
+
 export type L10nKind = (typeof l10nKinds)[number]
 
 export const l10nFileSchema = z.strictObject({
@@ -33,6 +35,7 @@ export const l10nFileSchema = z.strictObject({
   version: z.string().regex(/^[a-zA-Z0-9._-]+$/),
   entries: z.record(z.string(), l10nEntrySchema)
 })
+
 export type L10nFile = z.infer<typeof l10nFileSchema>
 
 /**
@@ -45,7 +48,9 @@ export const messageMetaSchema = z.strictObject({
   kind: z.literal('messages'),
   entries: z.record(z.string(), l10nEntrySchema.omit({ text: true }))
 })
+
 export type MessageMeta = z.infer<typeof messageMetaSchema>
+
 export const messageMetaPath = (locale: string) =>
   path.join('content/l10n', locale, 'messages.json')
 
@@ -71,13 +76,16 @@ export const promptFields = [
   'clarification',
   'exhausted'
 ] as const
+
 export type PromptField = (typeof promptFields)[number]
+
 export const resourceFields = [
   'title',
   'purpose',
   'question',
   'effort'
 ] as const
+
 export type ResourceField = (typeof resourceFields)[number]
 
 // Keys use colons because content IDs contain dots.
@@ -129,6 +137,7 @@ export function releaseSources(release: Release): L10nSource[] {
     ...release.resources.flatMap((resource) =>
       resourceFields.flatMap((field) => {
         const source = resource[field]
+
         return source === undefined
           ? []
           : [
@@ -176,17 +185,22 @@ export function l10nProblems(
   if (!file) return ['missing file']
   const problems: string[] = []
   const known = new Set(sources.map(({ key }) => key))
+
   for (const { key, source } of sources) {
     const entry = file.entries[key]
+
     if (!entry) problems.push(`missing ${key}`)
     else {
       if (entry.sourceHash !== sourceHash(source)) problems.push(`stale ${key}`)
+
       if (placeholders(entry.text).join() !== placeholders(source).join())
         problems.push(`placeholders differ in ${key}`)
     }
   }
+
   for (const key of Object.keys(file.entries))
     if (!known.has(key)) problems.push(`extra ${key}`)
+
   return problems
 }
 

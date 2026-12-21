@@ -18,11 +18,14 @@ type Rule = {
 function apply(rules: Rule[], path: string, cookie?: string) {
   for (const rule of rules) {
     if (rule.has?.some((item) => item.value !== cookie)) continue
+
     const params = getPathMatch(rule.source, {
       removeUnnamedParams: true,
       strict: true
     })(path)
+
     if (!params) continue
+
     return prepareDestination({
       appendParamsToQuery: false,
       destination: rule.destination,
@@ -30,6 +33,7 @@ function apply(rules: Rule[], path: string, cookie?: string) {
       query: {}
     } as Parameters<typeof prepareDestination>[0]).newUrl
   }
+
   return null
 }
 
@@ -40,6 +44,7 @@ describe('locale rewrites', () => {
   it('rewrites the root before the platform maps RSC requests to files', () => {
     // `/` would otherwise reach afterFiles as /index.rsc or /index.segments/….
     expect(apply(beforeFiles, '/')).toBe('/en')
+
     // Every other path waits for static files, such as /robots.txt.
     for (const path of ['/about', '/robots.txt', '/_next/static/chunk.js'])
       expect({ path, to: apply(beforeFiles, path) }).toEqual({ path, to: null })
@@ -51,12 +56,15 @@ describe('locale rewrites', () => {
     expect(rewrite('/users/simonw')).toBe('/en/users/simonw')
     expect(rewrite('/p-doom')).toBe('/en/p-doom')
     expect(rewrite('/blog')).toBe('/en/blog')
+
     expect(rewrite('/blog/why-p-doom-estimates-vary')).toBe(
       '/en/blog/why-p-doom-estimates-vary'
     )
+
     expect(rewrite('/public/assessments/abc')).toBe(
       '/en/public/assessments/abc'
     )
+
     expect(rewrite('/assessments')).toBe('/en/assessments')
     // An unknown locale-like prefix is just an unknown English path (404).
     expect(rewrite('/ko/about')).toBe('/en/ko/about')
@@ -96,10 +104,12 @@ describe('locale redirects', () => {
     expect(redirect('/', 'es')).toBe('/es')
     expect(redirect('/about', 'es')).toBe('/es/about')
     expect(redirect('/users/simonw', 'es')).toBe('/es/users/simonw')
+
     // English-bodied pages keep translated chrome under the chosen prefix.
     expect(redirect('/blog/why-p-doom-estimates-vary', 'es')).toBe(
       '/es/blog/why-p-doom-estimates-vary'
     )
+
     for (const path of [
       '/es/about',
       '/api/tweet',
@@ -126,6 +136,7 @@ describe('moved post redirects', () => {
 
   it('are permanent', () => {
     expect(movedPostRedirects().length).toBeGreaterThan(0)
+
     for (const rule of movedPostRedirects()) {
       expect(rule.permanent).toBe(true)
       // An optional `:rest*` becomes a trailing slash on Vercel, and with it a
@@ -138,24 +149,30 @@ describe('moved post redirects', () => {
     expect(redirect('/blog/what-is-p-doom')).toBe(
       '/blog/why-p-doom-estimates-vary'
     )
+
     for (const code of ['es', 'pt', 'hi', 'zh', 'th', 'ja', 'de', 'fr', 'id'])
       expect(redirect(`/${code}/blog/what-is-p-doom`)).toBe(
         `/${code}/blog/why-p-doom-estimates-vary`
       )
+
     // The card, which earlier link previews may still reference.
     expect(redirect('/blog/what-is-p-doom/opengraph-image')).toBe(
       '/blog/why-p-doom-estimates-vary/opengraph-image'
     )
+
     expect(redirect('/ja/blog/what-is-p-doom/opengraph-image')).toBe(
       '/ja/blog/why-p-doom-estimates-vary/opengraph-image'
     )
+
     // A remembered language applies on the next hop, from the new URL.
     expect(redirect('/blog/what-is-p-doom', 'es')).toBe(
       '/blog/why-p-doom-estimates-vary'
     )
+
     expect(redirect('/blog/why-p-doom-estimates-vary', 'es')).toBe(
       '/es/blog/why-p-doom-estimates-vary'
     )
+
     // Only the moved slug: a longer slug that starts the same is untouched.
     expect(redirect('/blog/what-is-p-doom-really')).toBeNull()
     expect(redirect('/blog/why-p-doom-estimates-vary')).toBeNull()

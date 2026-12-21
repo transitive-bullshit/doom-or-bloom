@@ -25,16 +25,20 @@ export function QuestionsInspector({
   const [family, setFamily] = useState('all')
   const [relation, setRelation] = useState<QuestionRelation>('transitions')
   const selected = prompts.find((prompt) => prompt.id === selectedId)!
+
   const edges = useMemo(
     () => questionRelationships(prompts, selectedId, relation),
     [prompts, selectedId, relation]
   )
+
   const filtered = prompts.filter(
     (prompt) =>
       (family === 'all' || prompt.family === family) &&
       JSON.stringify(prompt).toLowerCase().includes(search.toLowerCase())
   )
+
   const families = [...new Set(prompts.map((prompt) => prompt.family))].sort()
+
   return (
     <article className='mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-6 py-10'>
       <ReviewHeader

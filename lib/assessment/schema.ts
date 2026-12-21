@@ -21,7 +21,9 @@ export const epistemicIds = [
 ] as const
 export const vectorIds = [...worldviewIds, ...epistemicIds] as const
 export const vectorSchema = z.enum(vectorIds)
+
 export type VectorId = z.infer<typeof vectorSchema>
+
 export const limits = {
   prompts: 12,
   maxPrompts: 30,
@@ -79,8 +81,11 @@ export const dispositionSchema = z.enum([
   'non_answer',
   'navigation'
 ])
+
 export type Disposition = z.infer<typeof dispositionSchema>
+
 const probability = z.number().finite().min(0).max(1)
+
 const distribution = z
   .record(z.string().max(120), probability)
   .refine(
@@ -104,7 +109,9 @@ export const questionSchema = z.discriminatedUnion('type', [
     criteria: z.strictObject({ true: z.string(), false: z.string() }).optional()
   })
 ])
+
 export type Question = z.infer<typeof questionSchema>
+
 export const modelAnswerSchema = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('choice'),
@@ -121,7 +128,9 @@ export const modelAnswerSchema = z.discriminatedUnion('type', [
   }),
   z.strictObject({ type: z.literal('noul'), noul: probability })
 ])
+
 export type ModelAnswer = z.infer<typeof modelAnswerSchema>
+
 const judgmentSchema = z.strictObject({
   id: z.string().max(120),
   questionId: z.string().max(120),
@@ -133,7 +142,9 @@ const judgmentSchema = z.strictObject({
   model: z.string().max(80),
   rubricVersion: z.string().max(50)
 })
+
 export type Judgment = z.infer<typeof judgmentSchema>
+
 export const promptInstanceSchema = z.strictObject({
   id: z.string().max(120),
   promptId: z.string().max(120),
@@ -149,7 +160,9 @@ export const promptInstanceSchema = z.strictObject({
   claimTarget: z.literal('catastrophic_risk').optional(),
   sourceEvidenceIds: z.array(z.string()).max(100)
 })
+
 export type PromptInstance = z.infer<typeof promptInstanceSchema>
+
 const answerSchema = z.strictObject({
   id: z.string().max(120),
   promptInstanceId: z.string().max(120),
@@ -164,7 +177,9 @@ const answerSchema = z.strictObject({
   // Provenance since algorithm 0.7.4: the page's language when submitted.
   displayLocale: displayLocaleSchema.optional()
 })
+
 export type Answer = z.infer<typeof answerSchema>
+
 const evidenceSchema = z.strictObject({
   id: z.string().max(160),
   answerId: z.string(),
@@ -180,6 +195,7 @@ const evidenceSchema = z.strictObject({
   referenceIds: z.array(z.string()).max(12),
   contextReferenceIds: z.array(z.string()).max(12)
 })
+
 const referenceClaimSchema = z.strictObject({
   id: z.string().max(160),
   answerId: z.string(),
@@ -190,6 +206,7 @@ const referenceClaimSchema = z.strictObject({
   materiality: z.enum(['yes', 'no', 'unclear']),
   judgmentIds: z.array(z.string()).max(8)
 })
+
 const attemptSchema = z.strictObject({
   id: z.string(),
   promptInstanceId: z.string(),
@@ -215,11 +232,13 @@ export const componentSchema = z.strictObject({
       status: z.enum(['supported', 'unsubstantiated']),
       answerId: z.string().nullable(),
       excerpt: z.string().nullable(),
-      probability: probability
+      probability
     })
     .optional()
 })
+
 export type Component = z.infer<typeof componentSchema>
+
 const experimentQuoteSchema = z.strictObject({
   answerId: z.string(),
   answerNumber: z.number().int().positive(),
@@ -313,8 +332,10 @@ export const worldviewExperimentSchema = z.strictObject({
     )
     .max(3)
 })
+
 export type WorldviewExperiment = z.infer<typeof worldviewExperimentSchema>
 export type ExperimentQuote = z.infer<typeof experimentQuoteSchema>
+
 export const resultSchema = z.strictObject({
   evidenceRevision: z.number().int().min(0),
   versions: versionsSchema,
@@ -361,7 +382,9 @@ export const resultSchema = z.strictObject({
   insufficient: z.boolean(),
   reason: z.string().max(500)
 })
+
 export type Result = z.infer<typeof resultSchema>
+
 export const currentAssessmentSchema = z.strictObject({
   schemaVersion: z.literal(2),
   id: z.string().max(120),
@@ -447,6 +470,7 @@ export const currentAssessmentSchema = z.strictObject({
   result: resultSchema.nullable(),
   eventMarkers: z.array(z.string().max(200)).max(1000)
 })
+
 export type Assessment = z.infer<typeof currentAssessmentSchema>
 
 // Compatibility is confined to decoding saved v1 assessments. New state and
@@ -457,11 +481,13 @@ const legacySpanSchema = z.strictObject({
   end: z.number().int().min(0),
   text: z.string().max(limits.answerChars)
 })
+
 const legacyContext = {
   horizonSpanId: z.string().nullable(),
   convictionSpanId: z.string().nullable(),
   assumptionSpanId: z.string().nullable()
 }
+
 const legacyAssessmentSchema = currentAssessmentSchema
   .extend({
     schemaVersion: z.literal(1),
@@ -487,7 +513,9 @@ const legacyAssessmentSchema = currentAssessmentSchema
         !/:span$|:evidence$/.test(judgment.questionId) &&
         !['horizon', 'conviction', 'assumption'].includes(judgment.questionId)
     )
+
     const retainedIds = new Set(judgments.map((judgment) => judgment.id))
+
     return {
       ...old,
       schemaVersion: 2,
@@ -517,6 +545,7 @@ const legacyAssessmentSchema = currentAssessmentSchema
       judgments
     }
   })
+
 const savedAssessmentSchema = z.union([
   currentAssessmentSchema,
   legacyAssessmentSchema
@@ -531,9 +560,11 @@ export const assessmentSchema = z.preprocess((value) => {
     value.status !== 'paused'
   )
     return value
+
   const parsed = savedAssessmentSchema.safeParse(value)
   if (!parsed.success) return value
   const assessment = parsed.data
+
   if (
     assessment.recovery.paperclipShown &&
     assessment.recovery.reason === 'non_answer' &&
@@ -547,6 +578,7 @@ export const assessmentSchema = z.preprocess((value) => {
         paperclipActive: false
       }
     }
+
   return value
 }, savedAssessmentSchema)
 export const operationSchema = z.discriminatedUnion('type', [
@@ -574,7 +606,9 @@ export const operationSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('dismiss') }),
   z.strictObject({ type: z.literal('stop') })
 ])
+
 export type Operation = z.infer<typeof operationSchema>
+
 export const requestSchema = z.strictObject({
   requestId: z.string().min(1).max(120),
   assessment: currentAssessmentSchema
@@ -586,7 +620,9 @@ export const requestSchema = z.strictObject({
   operation: operationSchema,
   debug: z.boolean().default(false)
 })
+
 export type AssessmentRequest = z.infer<typeof requestSchema>
+
 export type DebugStage = {
   name: string
   state: unknown
@@ -600,6 +636,7 @@ export type DebugStage = {
   attempts: number
   requests?: DebugRequest[]
 }
+
 export type DebugRequest = {
   attempt: number
   model: string
@@ -612,6 +649,7 @@ export type DebugRequest = {
     usage: { input_tokens: number; output_tokens: number }
   }
 }
+
 export type DebugTrace = {
   requestId: string
   baseRevision: number
@@ -619,6 +657,7 @@ export type DebugTrace = {
   decisions: Array<{ action: string; detail: unknown }>
   elapsedMs: number
 }
+
 export type AssessmentResponse = {
   assessmentId: string
   baseRevision: number

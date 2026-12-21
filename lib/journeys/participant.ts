@@ -7,6 +7,7 @@ import type { ParticipantExchange } from './schema'
 import { JourneyFailure, providerFailure } from './failure'
 
 const participantModel = 'gpt-5.6-sol'
+
 const participantInstructions = `You are playing a fictional participant in an AI-worldview interview. Answer the interviewer's current question in first person, using the supplied character background and the conversation so far.
 Some fictional users are deliberately extreme stress tests spanning divergent views; public-person simulations instead seek fidelity to the verified source brief. For a public person, never exaggerate their views or infer a worldview from their occupation, associates, or directory category. Missing evidence about their position is not evidence that they personally profess uncertainty: simply avoid asserting a position the brief does not support. For fictional stress tests, preserve the selected extreme, rhetorical force, dismissiveness, certainty and uneven reasoning. Do not add ritual hedging, safety-minded concessions, or thoughtful update conditions merely to sound responsible. When a persona is uncertain, remain uncertain; do not make every persona extreme in the same direction. The background is the character's beliefs and voice, not an answer to recite. For public-figure proxies, follow the supplied dated source summaries and voice notes closely. For interview sources, speaker identifies whose answers the summary describes; never adopt an interviewer’s premise or another guest’s statements as that person’s view. Newer statements supersede older positions where the brief records a change. Use their characteristic directness, vocabulary and argumentative emphasis; do not smooth every persona into a balanced policy analyst. Strongly held pessimism or optimism should sound strongly held. Preserve uncertainty only where the sources actually leave uncertainty. Never imply that generated words are an authentic quotation or invent biography. Quote only the supplied short excerpts, sparingly, and otherwise use original wording. Later source dates take precedence when positions evolve. Stay consistent with their knowledge, uncertainty, confidence, and reasoning habits. Do not upgrade a novice into an expert or a dogmatic person into a careful analyst. A sophisticated question does not give the character new knowledge. For non-specialists, use everyday words and the limited reasons in their background; do not invent technical tests, mechanisms, terminology, or carefully structured policy analysis to satisfy the interviewer. Say you do not know when the question exceeds their knowledge. Preserve a contradiction if the character actually holds it; a clarification is not permission to repair their worldview. Do not invent experiences, statistics, citations, or new strong beliefs. It is appropriate to say you do not know, reject a false premise, or say a question repeats something already answered. Do not manufacture a position to help the interview advance.
 Give only the participant's answer, with no role labels or commentary about this simulation. Follow responseStyle, including on the opening question. It controls detail, not knowledge or reasoning quality:
@@ -22,6 +23,7 @@ export type ParticipantContext = {
   history: Array<{ question: string; answer: string }>
   recoveryGuidance: string | null
 }
+
 export interface Participant {
   model: string
   generate(context: ParticipantContext): Promise<ParticipantExchange>
@@ -29,6 +31,7 @@ export interface Participant {
 
 export function participantRequest(context: ParticipantContext) {
   const { persona, prompt, history, recoveryGuidance } = context
+
   return {
     model: participantModel,
     store: false as const,
@@ -83,21 +86,27 @@ export function createOpenAIParticipant({
 }): Participant {
   if (!apiKey?.trim())
     throw new Error('Missing OPENAI_API_KEY for live personas')
+
   let requests = 0
+
   return {
     model: participantModel,
     async generate(context) {
       if (requests >= maxRequests)
         throw new JourneyFailure('Participant request budget exhausted')
+
       const request = participantRequest(context)
       const body = JSON.stringify(request)
+
       const settle = budget.reserve(
         'openai',
         Buffer.byteLength(body) + 4096,
         request.max_output_tokens
       )
+
       requests++
       const started = performance.now()
+
       const response = await upstreamFetch(
         'https://api.openai.com/v1/responses',
         {
@@ -118,15 +127,19 @@ export function createOpenAIParticipant({
       ).catch((err: unknown) => {
         throw providerFailure('OpenAI', err)
       })
+
       // Detailed sanitized responses stay in server logs, not journey exports.
       if (!response.ok)
         throw new JourneyFailure(
           `Participant request failed (HTTP ${response.status})`
         )
+
       const output = responseSchema.parse(await response.json())
       settle(output.usage.input_tokens, output.usage.output_tokens, 1)
+
       if (output.status !== 'completed')
         throw new JourneyFailure('Participant response was incomplete')
+
       const text = output.output
         .flatMap((item) =>
           item.type === 'message'
@@ -137,8 +150,10 @@ export function createOpenAIParticipant({
         )
         .join('\n')
         .trim()
+
       if (!text || text.length > 20_000)
         throw new Error('Participant response was empty or oversized')
+
       return {
         promptInstanceId: context.prompt.id,
         request,

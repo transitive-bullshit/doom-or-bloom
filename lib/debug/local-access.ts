@@ -4,6 +4,7 @@ import { isSameOriginRequest } from '@/lib/server/request-origin'
 export function localDebugAvailable() {
   return process.env.NODE_ENV === 'development'
 }
+
 export function localWriteRequestAllowed(request: Request) {
   if (
     !localDebugAvailable() ||
@@ -11,8 +12,10 @@ export function localWriteRequestAllowed(request: Request) {
     !isSameOriginRequest(request)
   )
     return false
+
   try {
     const hostname = new URL(process.env.PORTLESS_URL || request.url).hostname
+
     return (
       hostname === 'localhost' ||
       hostname.endsWith('.localhost') ||

@@ -7,6 +7,7 @@ export function personaAssessment(journey: Journey) {
       step.result?.evidenceRevision === journey.result?.evidenceRevision &&
       step.resultState
   )
+
   return {
     answers: journey.steps
       .filter((step) => step.answer !== null)
@@ -19,4 +20,5 @@ export function personaAssessment(journey: Journey) {
     finalState: finalStep?.resultState ?? null
   }
 }
+
 export type PersonaAssessment = ReturnType<typeof personaAssessment>

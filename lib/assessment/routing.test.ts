@@ -12,12 +12,14 @@ import { timelineContext, timelineUnknown } from './timeline'
 
 test('later timing uncertainty supersedes a prior date for both the fingerprint and routing', () => {
   const state = createAssessment('revised-timing')
+
   const answer = {
     promptInstanceId: state.prompts[0]!.id,
     promptText: state.prompts[0]!.text,
     substantive: true,
     hasConviction: false
   }
+
   state.answers.push(
     { ...answer, id: 'early', text: 'Within ten years.', hasHorizon: true },
     {
@@ -28,19 +30,23 @@ test('later timing uncertainty supersedes a prior date for both the fingerprint 
       hasUnknownHorizon: true
     }
   )
+
   expect(timelineUnknown(state)).toBe(true)
   expect(timelineContext(state)).toBeNull()
+
   expect(
     candidatePrompts(state, loadBundle().prompts).find(
       (c) => c.prompt.id === 'conviction.general'
     )?.reason
   ).toBe('timing premise not established')
+
   state.answers.push({
     ...answer,
     id: 'latest',
     text: 'My new estimate is twenty years.',
     hasHorizon: true
   })
+
   expect(timelineUnknown(state)).toBe(false)
   expect(timelineContext(state)?.id).toBe('latest')
 })
@@ -51,12 +57,15 @@ test('familiarity gates specialist wording without forcing an early timing quest
   state.coverage.causal_clarity = 'assessed'
   state.coverage.capability_trajectory = 'assessed'
   const candidates = candidatePrompts(state, bundle.prompts)
+
   expect(
     candidates.find((c) => c.prompt.id === 'mechanism.chain')?.reason
   ).toContain('familiarity')
+
   expect(
     candidates.find((c) => c.prompt.id === 'timeline.general')?.missing
   ).toBe(1)
+
   const answers = Object.fromEntries(
     ['timeline.general', 'concrete.general'].flatMap((id) =>
       ['coverage', 'ambiguity', 'tension', 'projection'].map((benefit) => [
@@ -73,10 +82,13 @@ test('familiarity gates specialist wording without forcing an early timing quest
       ])
     )
   )
+
   expect(
     rankCandidates(state, bundle.prompts, answers, bundle.rubric)[0]?.prompt.id
   ).toBe('concrete.general')
+
   state.familiarity.level = 'expert'
+
   expect(
     candidatePrompts(state, bundle.prompts).find(
       (c) => c.prompt.id === 'mechanism.chain'
@@ -91,27 +103,34 @@ test('deleted questions are absent for every saved corpus and confidence questio
     'control.failuremode',
     'crux.test'
   ]
+
   for (const version of ['0.2.0-draft', '0.3.0-draft', '0.4.0-draft']) {
     const bundle = loadBundle(version)
     const state = createAssessment(`policy-${version}`)
     state.familiarity.level = 'expert'
+
     for (const vector of Object.keys(state.coverage))
       state.coverage[vector as keyof typeof state.coverage] = 'assessed'
+
     const candidates = candidatePrompts(state, bundle.prompts)
     // 0.4.0 adds the direct scale and P(doom) anchors from the 2026-09-27
     // audit and eight triggered questions from the 2026-09-29 review.
     expect(bundle.prompts).toHaveLength(version === '0.4.0-draft' ? 48 : 38)
+
     for (const id of removed) {
       expect(bundle.prompts.some((prompt) => prompt.id === id)).toBe(false)
+
       expect(candidates.some((candidate) => candidate.prompt.id === id)).toBe(
         false
       )
     }
+
     expect(
       candidates.find(
         (candidate) => candidate.prompt.id === 'conviction.general'
       )?.reason
     ).toBe('timing premise not established')
+
     state.answers.push({
       id: 'timing-answer',
       promptInstanceId: state.prompts[0]!.id,
@@ -121,9 +140,11 @@ test('deleted questions are absent for every saved corpus and confidence questio
       hasHorizon: true,
       hasConviction: false
     })
+
     const timing = candidatePrompts(state, bundle.prompts).find(
       (candidate) => candidate.prompt.id === 'conviction.general'
     )!
+
     expect(timing.reason).toBeNull()
     expect(timing.missing).toBe(1)
   }
@@ -131,6 +152,7 @@ test('deleted questions are absent for every saved corpus and confidence questio
 
 test('explicitly unknown timing is explored evidence, not an invitation to repeat the date question', () => {
   const state = createAssessment('unknown-timing')
+
   state.answers.push({
     id: 'a',
     promptInstanceId: state.prompts[0]!.id,
@@ -141,10 +163,13 @@ test('explicitly unknown timing is explored evidence, not an invitation to repea
     hasConviction: false,
     hasUnknownHorizon: true
   })
+
   const candidates = candidatePrompts(state, loadBundle().prompts)
+
   expect(
     candidates.find((c) => c.prompt.id === 'timeline.general')?.reason
   ).toBe('timing already addressed')
+
   expect(
     candidates.find((c) => c.prompt.id === 'timeline.milestone')?.calibration
   ).toBe(0)
@@ -153,9 +178,11 @@ test('explicitly unknown timing is explored evidence, not an invitation to repea
 test('control tests and control mechanisms share the repetition cost without becoming ineligible', () => {
   for (const version of ['0.2.0-draft', '0.3.0-draft', '0.4.0-draft']) {
     const bundle = loadBundle(version)
+
     for (const previous of ['control.test', 'control.general']) {
       const state = createAssessment(`overlap-${previous}`)
       const prompt = bundle.prompts.find((p) => p.id === previous)!
+
       state.prompts.push({
         ...state.prompts[0]!,
         id: 'p2',
@@ -164,11 +191,14 @@ test('control tests and control mechanisms share the repetition cost without bec
         text: prompt.text,
         family: prompt.family
       })
+
       const other =
         previous === 'control.test' ? 'control.general' : 'control.test'
+
       const candidate = candidatePrompts(state, bundle.prompts).find(
         (c) => c.prompt.id === other
       )!
+
       expect(candidate.reason).toBeNull()
       expect(candidate.repetition).toBe(1)
     }
@@ -179,6 +209,7 @@ test('routing bonuses require a matching unresolved issue rather than nonzero mo
   const bundle = loadBundle()
   const state = createAssessment('actual-issue')
   const id = 'risk.general'
+
   const answers = Object.fromEntries(
     ['coverage', 'ambiguity', 'tension', 'projection'].map((benefit) => [
       `${id}:${benefit}`,
@@ -193,23 +224,29 @@ test('routing bonuses require a matching unresolved issue rather than nonzero mo
       )
     ])
   )
+
   const rank = () =>
     rankCandidates(state, bundle.prompts, answers, bundle.rubric)[0]!
+
   expect(rank().ambiguity).toBe(0)
   expect(rank().tension).toBe(0)
+
   state.unresolved.push({
     id: 'issue',
     vector: 'human_agency',
     evidenceIds: [],
     kind: 'tension'
   })
+
   expect(rank().tension).toBe(0)
+
   state.unresolved.push({
     id: 'risk-issue',
     vector: 'risk_landscape',
     evidenceIds: [],
     kind: 'tension'
   })
+
   expect(rank().tension).toBeGreaterThan(0)
   expect(rank().ambiguity).toBe(0)
 })
@@ -217,6 +254,7 @@ test('routing bonuses require a matching unresolved issue rather than nonzero mo
 test('supported dimensions retain proportional routing gaps until evidence support reaches one', () => {
   const state = createAssessment('continuous-support')
   const bundle = loadBundle()
+
   state.answers.push({
     id: 'answer',
     promptInstanceId: state.prompts[0]!.id,
@@ -226,14 +264,17 @@ test('supported dimensions retain proportional routing gaps until evidence suppo
     hasHorizon: false,
     hasConviction: false
   })
+
   const question = {
     type: 'choice' as const,
     instructions: 'Evidence presence',
     criteria: { stated: 'Expressed', not_expressed: 'Absent' }
   }
+
   const answer = fixtureAnswer(question, 'stated')
   if (answer.type !== 'choice') throw new Error('Expected choice')
   answer.probabilities = { stated: 0.7, not_expressed: 0.3 }
+
   state.judgments.push({
     id: 'judgment',
     answerId: 'answer',
@@ -244,6 +285,7 @@ test('supported dimensions retain proportional routing gaps until evidence suppo
     model: 'fixture-v1',
     rubricVersion: state.versions.rubric
   })
+
   state.evidence.push({
     id: 'evidence',
     answerId: 'answer',
@@ -253,14 +295,18 @@ test('supported dimensions retain proportional routing gaps until evidence suppo
     referenceIds: [],
     contextReferenceIds: []
   })
+
   state.coverage.beneficial_potential = 'assessed'
+
   const gap = () =>
     candidatePrompts(state, bundle.prompts).find(
       (c) => c.prompt.id === 'upside.general'
     )!.missing
+
   expect(gap()).toBeCloseTo(0.3)
   answer.probabilities = { stated: 1, not_expressed: 0 }
   expect(gap()).toBe(0)
+
   const routeAnswers = {
     'upside.general:coverage': fixtureAnswer(
       {
@@ -284,6 +330,7 @@ test('supported dimensions retain proportional routing gaps until evidence suppo
       'not_expressed'
     )
   }
+
   const coverageBenefit = () =>
     rankCandidates(
       state,
@@ -293,7 +340,9 @@ test('supported dimensions retain proportional routing gaps until evidence suppo
       routeAnswers,
       bundle.rubric
     )[0]!.coverage
+
   expect(coverageBenefit()).toBeGreaterThan(0.9)
+
   routeAnswers['outlook:beneficial_potential:position'] = fixtureAnswer(
     {
       type: 'choice',
@@ -306,8 +355,10 @@ test('supported dimensions retain proportional routing gaps until evidence suppo
     },
     'explicitly_unknown'
   )
+
   expect(coverageBenefit()).toBeGreaterThan(0.9)
   const direct = bundle.prompts.find((p) => p.id === 'upside.general')!
+
   state.prompts.push({
     ...state.prompts[0]!,
     id: 'direct-upside',
@@ -316,6 +367,7 @@ test('supported dimensions retain proportional routing gaps until evidence suppo
     text: direct.text,
     family: direct.family
   })
+
   state.answers.push({
     ...state.answers[0]!,
     id: 'unknown-upside',
@@ -323,38 +375,48 @@ test('supported dimensions retain proportional routing gaps until evidence suppo
     promptText: direct.text,
     text: 'I do not know what benefits to expect.'
   })
+
   expect(coverageBenefit()).toBe(1) // No extra gap bonus once uncertainty has been directly elicited.
+
   state.unresolved.push({
     id: 'ambiguity',
     vector: 'beneficial_potential',
     evidenceIds: ['evidence'],
     kind: 'ambiguity'
   })
+
   expect(gap()).toBe(0.5)
 })
 
 test('the core map questions are asked once each, and explicit indecision is not re-asked', () => {
   const { prompts } = loadBundle()
   const state = createAssessment('map-gap')
+
   const choice = (probabilities: Record<string, number>) => ({
     type: 'choice' as const,
     choice: Object.entries(probabilities).sort((a, b) => b[1] - a[1])[0]![0],
     probabilities,
     confidence: 0.8
   })
+
   const answers = {
     'facet:overall_outlook': choice({ not_expressed: 0.6, '3': 0.4 }),
     // Routing already reads a scale; the direct question is still asked once.
     'experiment:transformation': choice({ '2': 0.7, not_expressed: 0.3 }),
     'experiment:pdoom:band': choice({ remote: 0.8, unknown: 0.2 })
   }
+
   expect(mapGapQuestion(state, answers, prompts)).toBe('impact.overall')
+
   const ask = (promptId: string) =>
     state.prompts.push({ ...state.prompts[0]!, id: promptId, promptId })
+
   ask('impact.overall')
+
   expect(mapGapQuestion(state, answers, prompts)).toBe(
     'transformation.ultimate'
   )
+
   // Explicit indecision about scale is an answer, not a gap.
   expect(
     mapGapQuestion(
@@ -366,12 +428,15 @@ test('the core map questions are asked once each, and explicit indecision is not
       prompts
     )
   ).toBe('risk.chance')
+
   ask('transformation.ultimate')
   expect(mapGapQuestion(state, answers, prompts)).toBe('risk.chance')
+
   // The retired everyday-life wording is never issued again.
   expect(
     prompts.find((prompt) => prompt.id === 'transformation.general')?.retired
   ).toBe(true)
+
   ask('risk.catastrophe')
   expect(mapGapQuestion(state, answers, prompts)).toBeNull()
 })
@@ -379,14 +444,17 @@ test('the core map questions are asked once each, and explicit indecision is not
 test('a split outlook reading gets one resolving question after the core map questions', () => {
   const { prompts } = loadBundle()
   const state = createAssessment('split-outlook')
+
   const choice = (probabilities: Record<string, number>) => ({
     type: 'choice' as const,
     choice: Object.entries(probabilities).sort((a, b) => b[1] - a[1])[0]![0],
     probabilities,
     confidence: 0.6
   })
+
   const ask = (promptId: string) =>
     state.prompts.push({ ...state.prompts[0]!, id: promptId, promptId })
+
   const answers = {
     'facet:overall_outlook': choice({ '2': 0.8, not_expressed: 0.2 }),
     'experiment:transformation': choice({ '3': 0.9, not_expressed: 0.1 }),
@@ -396,22 +464,27 @@ test('a split outlook reading gets one resolving question after the core map que
       not_expressed: 0.1
     })
   }
+
   // The core map questions come first.
   expect(mapGapQuestion(state, answers, prompts)).toBe(
     'transformation.ultimate'
   )
+
   ask('transformation.ultimate')
   ask('risk.chance')
   expect(mapGapQuestion(state, answers, prompts)).toBe('outlook.lean.1-2')
   // A clear lead, a non-neighboring runner-up or an unplaced outlook is not split.
   expect(splitOutlook(choice({ '1': 0.65, '2': 0.35 }))).toBeNull()
   expect(splitOutlook(choice({ '1': 0.5, '3': 0.45, '2': 0.05 }))).toBeNull()
+
   expect(
     splitOutlook(choice({ '3': 0.35, '4': 0.3, not_expressed: 0.35 }))
   ).toBeNull()
+
   expect(splitOutlook(choice({ '4': 0.45, '3': 0.4, '2': 0.15 }))).toBe('3-4')
   // It is asked once per assessment, and never ranked as an ordinary follow-up.
   ask('outlook.lean.1-2')
+
   expect(
     mapGapQuestion(
       state,
@@ -422,10 +495,13 @@ test('a split outlook reading gets one resolving question after the core map que
       prompts
     )
   ).toBeNull()
+
   const triggered = candidatePrompts(state, prompts).filter(
     (c) => c.prompt.trigger
   )
+
   expect(triggered).toHaveLength(8)
+
   expect(
     triggered.every((c) => c.reason === 'issued only by its trigger')
   ).toBe(true)

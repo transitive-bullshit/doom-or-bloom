@@ -37,6 +37,7 @@ function saved({
   const state = createAssessment('published')
   const result = baseResult(state, [], loadBundle().rubric)
   const input = { completeParticipantEvidence: [], activeSupport: [] }
+
   result.experiment = buildWorldviewExperiment(
     input,
     experimentCandidates(input),
@@ -44,23 +45,28 @@ function saved({
     state.evidenceRevision,
     'fixture-v1'
   )
+
   result.horizontal = {
     ...result.horizontal,
     value: outlook,
     range: [outlook ?? 0, outlook ?? 1]
   }
+
   result.experiment.transformation = {
     ...emptyComponent('transformation', 'Scale of transformation'),
     value: change,
     range: [change ?? 0, change ?? 1],
     ...(unsettled && { interpretation: 'unsettled' as const })
   }
+
   result.experiment.pdoom = pdoom
+
   // Every worldview dimension, so closest thought leaders can be compared.
   result.components = worldviewIds.map((id) => ({
     ...emptyComponent(id, id),
     value: 0.7
   }))
+
   return result
 }
 
@@ -72,6 +78,7 @@ const persona = (name: string, value: number): PersonaComparison => ({
   values: Object.fromEntries(worldviewIds.map((id) => [id, value])),
   map: { x: value, y: value }
 })
+
 const personas = [
   persona('Ada Lovelace', 0.7),
   persona('Alan Turing', 0.72),
@@ -84,21 +91,26 @@ describe('anonymous result titles', () => {
     expect(
       resultTitle(en, saved({ outlook: 0.8125, change: 0.75 }), null)
     ).toBe('Hopeful about AI, expects sweeping change')
+
     expect(resultTitle(en, saved({ outlook: 0.1, change: 0.95 }))).toBe(
       'Very worried about AI, expects profound change'
     )
+
     expect(resultTitle(en, saved({ outlook: 0.5, change: 0.25 }))).toBe(
       'Mixed on AI, expects modest change'
     )
+
     // An unsettled scale is the center of an open range, not a moderate view.
     expect(
       resultTitle(en, saved({ outlook: 1, change: 0.5, unsettled: true }))
     ).toBe('Very hopeful about AI, unsure how much changes')
+
     // Without a placed scale, the outlook alone; without an outlook, the
     // shared title.
     expect(resultTitle(en, saved({ outlook: 0.3, change: null }))).toBe(
       'Worried about AI'
     )
+
     expect(resultTitle(en, saved({ outlook: null, change: 0.5 }))).toBe(
       'A shared AI worldview'
     )
@@ -123,7 +135,9 @@ describe('anonymous result titles', () => {
         renderResultTitle(en, { outlook, change })
       )
     ])
+
     expect(new Set(titles).size).toBe(titles.length)
+
     expect(
       titles.filter(
         (title) => googleTitleWidth(siteTitle(title)) > googleTitleLimit
@@ -134,6 +148,7 @@ describe('anonymous result titles', () => {
   test('every language renders every title', () => {
     for (const locale of locales) {
       const t = testTranslator(locale)
+
       for (const outlook of outlookReadings)
         for (const change of [...changeReadings, 'unsettled' as const])
           expect(renderResultTitle(t, { outlook, change })).not.toMatch(
@@ -171,17 +186,21 @@ describe('result descriptions', () => {
       change: 0.7,
       pdoom: { source: 'stated', token: 'under 5%', bounds: [0, 0.05] }
     })
+
     expect(resultDescription(en, 'en', stated, [], 'Jo Smith')).toBe(
       'Jo Smith’s AI worldview with a stated P(doom) of under 5%. See where it lands between doom and bloom, and the answers behind it.'
     )
+
     const unclear = saved({
       outlook: 0.7,
       change: 0.7,
       pdoom: { ...inferred, bounds: [0.01, 0.9], estimate: 0.3 }
     })
+
     expect(resultDescription(en, 'en', unclear, personas)).toBe(
       'A participant’s AI worldview, closest to the simulated worldviews of Ada Lovelace, Alan Turing and Grace Hopper. See where it lands between doom and bloom.'
     )
+
     expect(
       resultDescription(en, 'en', saved({ outlook: 0.5, change: 0.5 }), [])
     ).toBe(
@@ -192,6 +211,7 @@ describe('result descriptions', () => {
   test('leave out the P(doom) of an outdated experiment, as the page does', () => {
     const stale = saved({ outlook: 0.7, change: 0.7, pdoom: inferred })
     stale.experiment!.evidenceRevision = stale.evidenceRevision - 1
+
     expect(resultDescription(en, 'en', stale, personas)).not.toContain(
       'P(doom)'
     )

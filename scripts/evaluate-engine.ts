@@ -6,6 +6,7 @@ import { loadBundle } from '../lib/content/loader'
 import { createAssessment, currentPrompt } from '../lib/assessment/state'
 import type { Assessment, Operation } from '../lib/assessment/schema'
 import { budgetedProvider, paidRequestBudget } from '../lib/evaluation/budget'
+
 const maximum = paidRequestBudget(process.argv.slice(2))
 const bundle = loadBundle()
 const model = process.env.TYPESAFE_MODEL || 'jev-1.13.0'
@@ -13,6 +14,7 @@ const run = budgetedProvider(createLiveProvider(model), maximum)
 const provider = run.provider
 const outputPath = `eval/runs/engine-${Date.now()}.json`
 const steps: unknown[] = []
+
 async function step(state: Assessment, operation: Operation) {
   const response = await runAssessment(
     { requestId: randomUUID(), assessment: state, operation, debug: true },
@@ -20,7 +22,9 @@ async function step(state: Assessment, operation: Operation) {
     bundle,
     true
   )
+
   const trace = response.debug!
+
   steps.push({
     operation: operation.type,
     prompt: currentPrompt(state).promptId,
@@ -45,11 +49,14 @@ async function step(state: Assessment, operation: Operation) {
     result: response.assessment.result,
     snapshotBytes: Buffer.byteLength(JSON.stringify(response.assessment))
   })
+
   console.log(
     `Completed ${operation.type}; ${trace.stages.length} stages; ${trace.elapsedMs} ms; ${response.assessment.status}`
   )
+
   return response.assessment
 }
+
 const answers = {
   root: 'I expect AI to help medicine and science substantially, but its overall impact is uncertain. AlphaFold improved protein structure prediction; that is useful evidence of scientific potential, not proof that drug development or safe general intelligence is solved. If AI tools help scientists test more hypotheses while institutions retain oversight, the gains could be large. Misuse and concentration of power could offset them.',
   'concrete.general':
@@ -81,6 +88,7 @@ const answers = {
   'scope.assumption':
     'My benefits claim is conditional on reliable tools and oversight, while my catastrophic-risk concern applies to more autonomous systems. Those are different scopes rather than a claim that the same deployment is both assuredly safe and unsafe.'
 }
+
 // Every authored variant gets an explicit synthetic family answer. These are
 // development inputs, not human-authored holdout labels or generated summaries.
 const familyAnswers = {
@@ -99,54 +107,70 @@ const familyAnswers = {
   timeline: answers['timeline.general']!,
   mechanism: answers['mechanism.general']!
 }
+
 const syntheticAnswers = new Map(Object.entries(answers))
 const familyLookup = new Map(Object.entries(familyAnswers))
+
 for (const prompt of bundle.prompts) {
   const familyAnswer = familyLookup.get(prompt.family)
+
   if (!syntheticAnswers.has(prompt.id) && familyAnswer)
     syntheticAnswers.set(prompt.id, familyAnswer)
 }
+
 try {
   await mkdir('eval/runs', { recursive: true })
   let state = createAssessment(randomUUID(), model)
+
   for (let i = 0; i < 8; i++) {
     const id = currentPrompt(state).promptId
     const text = syntheticAnswers.get(id)
     if (!text) throw new Error('Missing synthetic answer')
     state = await step(state, { type: 'answer', text })
     if (i === 2) state = await step(state, { type: 'project' })
+
     if (state.status === 'results' && i < 7)
       state = await step(state, { type: 'continue' })
   }
+
   state = await step(state, { type: 'project' })
+
   const target = state.result?.components.find(
     (c) => c.vector === 'technical_controllability' && c.value !== null
   )
+
   if (target) {
     state = await step(state, {
       type: 'clarify',
       vector: 'technical_controllability'
     })
+
     state = await step(state, {
       type: 'answer',
       text: 'I meant today’s testing is insufficient, not that technical control is impossible. I expect some methods to help, and I remain uncertain about their reliability for much more autonomous systems.'
     })
   }
+
   let recovery = createAssessment(randomUUID(), model)
+
   recovery = await step(recovery, {
     type: 'answer',
     text: 'Banana banana, my toaster is emperor of the moon.'
   })
+
   recovery = await step(recovery, {
     type: 'answer',
     text: 'Purple waffles dance with moon cheese.'
   })
+
   if (recovery.status === 'recovery')
     recovery = await step(recovery, { type: 'retry' })
+
   recovery = await step(recovery, {
     type: 'answer',
     text: 'Sure, the robot overlords arrive Tuesday. Seriously, I expect AI to automate paperwork but I do not know whether the long-term benefits exceed the risks.'
   })
+
   await writeFile(
     outputPath,
     JSON.stringify(
@@ -177,8 +201,10 @@ try {
       2
     ) + '\n'
   )
+
   console.error(
     'Synthetic engine evaluation stopped. No credentials or transport error bodies logged.'
   )
+
   process.exitCode = 1
 }

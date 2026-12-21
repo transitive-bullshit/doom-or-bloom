@@ -7,10 +7,12 @@ import { EvaluationRequestBudgetExhausted } from './provider'
 
 export function isContextOverflow(error: unknown, depth = 0): boolean {
   if (!(error instanceof Error) || depth > 4) return false
+
   if (error instanceof APIError && error.status === 400)
     return /max_tokens_exceeded|exceeded token limit|context (?:length|window)|too many tokens/i.test(
       error.message
     )
+
   return error.cause ? isContextOverflow(error.cause, depth + 1) : false
 }
 
@@ -21,6 +23,7 @@ export function errorDetails(
   depth = 0
 ): Record<string, unknown> {
   if (!(error instanceof Error)) return { type: 'NonErrorThrown' }
+
   const known = [
     'Error',
     'TypeError',
@@ -29,6 +32,7 @@ export function errorDetails(
     'AbortError',
     'TimeoutError'
   ]
+
   const systemCode =
     'code' in error &&
     typeof error.code === 'string' &&
@@ -37,6 +41,7 @@ export function errorDetails(
     )
       ? error.code
       : undefined
+
   const code = isContextOverflow(error)
     ? 'max_tokens_exceeded'
     : error instanceof EvaluationRequestBudgetExhausted
@@ -53,6 +58,7 @@ export function errorDetails(
                 : error instanceof APIError
                   ? `provider_http_${error.status}`
                   : 'unexpected_error'))
+
   const wrapper = [
     'AssessmentFailure',
     'EvaluationFailure',
@@ -61,6 +67,7 @@ export function errorDetails(
   ].includes(error.constructor.name)
     ? error.constructor.name
     : undefined
+
   const detail: Record<string, unknown> = {
     wrapper,
     type:
@@ -80,25 +87,31 @@ export function errorDetails(
       .filter((line) => /^\s+at /.test(line))
       .slice(0, 12)
   }
+
   detail.fingerprint = createHash('sha256')
     .update(JSON.stringify([detail.type, detail.code, detail.stack]))
     .digest('hex')
     .slice(0, 16)
+
   if (error instanceof APIError) {
     detail.sdk = { name: '@typesafe-ai/sdk', errorType: error.constructor.name }
     detail.status = error.status
     // A short structured code such as `billing_error`, never the message.
     const providerType = providerErrorType(error)
     if (providerType) detail.providerErrorType = providerType
+
     if (error.requestId && /^[\w-]{1,120}$/.test(error.requestId))
       detail.providerRequestId = error.requestId
   }
+
   if (error instanceof ZodError)
     detail.validationCodes = error.issues
       .slice(0, 12)
       .map((issue) => issue.code)
+
   if (error.cause && depth < 3)
     detail.cause = errorDetails(error.cause, depth + 1)
+
   return detail
 }
 
@@ -133,6 +146,7 @@ export function apiDiagnostics(request: Request, route: string) {
   const started = performance.now()
   let phase = 'request'
   const metadata: Record<string, unknown> = {}
+
   return {
     requestId,
     setPhase(value: string, context: Record<string, unknown> = {}) {

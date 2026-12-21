@@ -12,21 +12,28 @@ import { budgetedProvider, paidRequestBudget } from '../lib/evaluation/budget'
 
 async function main() {
   const budget = liveJourneyBudget(2)
+
   const paid = budgetedProvider(
     meterJev(createLiveProvider('jev-1.13.0'), budget),
     paidRequestBudget(process.argv.slice(2))
   )
+
   const participant = createOpenAIParticipant({ budget, maxRequests: 4 })
+
   const suite = suiteSchema.parse(
     await createLocalJourneyStore(process.cwd()).latest()
   )
+
   const bundle = loadBundle()
   const observations = []
+
   for (const personaId of ['brief-pragmatist', 'labor-organizer']) {
     const persona = personas.find((item) => item.id === personaId)!
+
     const opening = suite.journeys
       .find((journey) => journey.personaId === personaId)!
       .steps.find((step) => step.disposition === 'usable')!
+
     const initial = await runAssessment(
       {
         assessment: createAssessment(`grounding-${personaId}`),
@@ -38,17 +45,21 @@ async function main() {
       bundle,
       true
     )
+
     const ranked = initial.debug!.decisions.find(
       (decision) => decision.action === 'routing priorities and tie-break by ID'
     )!.detail as Array<{ id: string }>
+
     for (const promptId of new Set([ranked[0]!.id, 'grounding.general'])) {
       const prompt = bundle.prompts.find((item) => item.id === promptId)!
       // Explicit experimental intervention. Not a normal routed journey and
       // never saved in the journey inspector or represented as its selection.
       const branch = structuredClone(initial.assessment)
+
       branch.prompts = branch.prompts.filter((issued) =>
         branch.answers.some((answer) => answer.promptInstanceId === issued.id)
       )
+
       const state = issuePrompt(branch, {
         promptId,
         text: prompt.text,
@@ -56,6 +67,7 @@ async function main() {
         variant: 'original',
         sourceEvidenceIds: []
       })
+
       const exchange = await participant.generate({
         persona,
         prompt: state.prompts.at(-1)!,
@@ -65,6 +77,7 @@ async function main() {
         })),
         recoveryGuidance: null
       })
+
       const result = await runAssessment(
         {
           assessment: state,
@@ -76,6 +89,7 @@ async function main() {
         bundle,
         true
       )
+
       observations.push({
         personaId,
         arm:
@@ -89,6 +103,7 @@ async function main() {
         after: result.assessment.result,
         trace: result.debug
       })
+
       console.log(
         JSON.stringify({
           personaId,
@@ -98,6 +113,7 @@ async function main() {
       )
     }
   }
+
   await writeFile(
     'eval/runs/grounding-experiment.json',
     JSON.stringify(
@@ -112,9 +128,11 @@ async function main() {
     ) + '\n'
   )
 }
+
 void main().catch(() => {
   console.error(
     'Grounding experiment stopped; no provider bodies or credentials logged.'
   )
+
   process.exitCode = 1
 })

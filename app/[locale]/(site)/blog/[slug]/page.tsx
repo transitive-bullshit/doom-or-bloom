@@ -31,6 +31,7 @@ import { WorldviewCtaCard } from '@/components/worldview-cta-card'
 // profiles published when the post was built.
 export const dynamic = 'error'
 export const dynamicParams = false
+
 export function generateStaticParams() {
   return blogPosts().map(({ slug }) => ({ slug }))
 }
@@ -44,6 +45,7 @@ async function localizedPost(slug: string) {
   if (!post) notFound()
   const locale = await getLocale()
   const translation = postTranslation(slug, locale)
+
   return {
     post: { ...post, ...translation },
     locale,
@@ -54,6 +56,7 @@ async function localizedPost(slug: string) {
 
 export async function generateMetadata({ params }: Props) {
   const { post, locale, translated } = await localizedPost((await params).slug)
+
   return pageMetadata({
     locale,
     translated,
@@ -75,6 +78,7 @@ export default async function Page({ params }: Props) {
   const { post, locale, contentLocale, translated } = await localizedPost(
     (await params).slug
   )
+
   const [
     { default: Post },
     t,
@@ -98,6 +102,7 @@ export default async function Page({ params }: Props) {
     getTranslations('Breadcrumbs'),
     loadProfileNames()
   ])
+
   const tag = languageTag(locale)
   const contentTag = languageTag(contentLocale)
   const path = `/blog/${post.slug}`
@@ -105,6 +110,7 @@ export default async function Page({ params }: Props) {
   const mention = profileMentions(profiles)
   // Numbered by the English post, so every language shows the same numbers.
   const citations = postSources(post.slug, (text) => mention(text))
+
   return (
     <>
       <BreadcrumbTrail

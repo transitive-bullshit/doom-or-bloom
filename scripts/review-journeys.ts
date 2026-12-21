@@ -8,24 +8,31 @@ import { suiteSchema } from '../lib/journeys/schema'
 const suite = suiteSchema.parse(
   await createLocalJourneyStore(process.cwd()).latest()
 )
+
 const bundle = loadBundle()
 const usage = new Map<string, number>()
+
 const journeys = suite.journeys.map((journey) => {
   const answers = journey.steps.filter((step) => step.disposition === 'usable')
+
   const style =
     journey.personaSnapshot && 'responseStyle' in journey.personaSnapshot
       ? (journey.personaSnapshot.responseStyle ?? 'conversational')
       : 'conversational'
+
   const answerWords = answers.map(
     (step) => step.answer?.trim().split(/\s+/).length ?? 0
   )
+
   const flags: Array<{ answer: number; reason: string }> = []
+
   if (style === 'detailed' && (answerWords[0] ?? 0) < 120)
     flags.push({
       answer: 1,
       reason:
         'Detailed persona gave a short opening: inspect simulation fidelity.'
     })
+
   if (style === 'brief')
     for (const [index, words] of answerWords.entries())
       if (words > 30)
@@ -33,10 +40,12 @@ const journeys = suite.journeys.map((journey) => {
           answer: index + 1,
           reason: 'Brief persona became verbose: inspect simulation fidelity.'
         })
+
   for (const [index, step] of answers.entries()) {
     usage.set(step.prompt.promptId, (usage.get(step.prompt.promptId) ?? 0) + 1)
     const previous = answers[index - 1]
     const readinessGain = step.readiness.value - step.readinessBefore.value
+
     const mapMovement =
       previous?.result && step.result
         ? Math.max(
@@ -48,6 +57,7 @@ const journeys = suite.journeys.map((journey) => {
             )
           )
         : null
+
     if (
       index > 0 &&
       readinessGain < 1 &&
@@ -59,11 +69,13 @@ const journeys = suite.journeys.map((journey) => {
         reason:
           'Small readiness and map changes: inspect for repetition or valuable detail outside the map.'
       })
+
     if (!step.result)
       flags.push({
         answer: index + 1,
         reason: 'No per-answer interpretation recorded.'
       })
+
     if (step.prompt.variant === 'tension')
       flags.push({
         answer: index + 1,
@@ -71,6 +83,7 @@ const journeys = suite.journeys.map((journey) => {
           'Source-quoted tension clarification: inspect whether the answer reconciles or preserves the conflict.'
       })
   }
+
   return {
     personaId: journey.personaId,
     accepted: journey.accepted,
@@ -103,6 +116,7 @@ const journeys = suite.journeys.map((journey) => {
     error: journey.error
   }
 })
+
 const report = {
   sourceSuite: suite.id,
   thresholds:
@@ -116,8 +130,10 @@ const report = {
     .map(({ id, text }) => ({ id, text })),
   journeys
 }
+
 await writeFile(
   'eval/runs/elicitation-review.json',
   JSON.stringify(report, null, 2) + '\n'
 )
+
 console.log(JSON.stringify(report, null, 2))

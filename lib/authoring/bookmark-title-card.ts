@@ -16,13 +16,16 @@ export function bookmarkTitleCard(title: string, url: string) {
   const hostname = new URL(url).hostname.replace(/^www\./, '')
   const lines: string[] = []
   let line = ''
+
   for (const word of title.split(/\s+/)) {
     if (line && `${line} ${word}`.length > 31) {
       lines.push(line)
       line = ''
     }
+
     line = line ? `${line} ${word}` : word
   }
+
   if (line) lines.push(line)
   const visible = lines.slice(0, 5)
   if (lines.length > 5) visible[4] = `${visible[4]!.slice(0, 28)}…`
@@ -34,5 +37,6 @@ export function bookmarkSiteMark(url: string) {
     .replace(/^www\./, '')
     .charAt(0)
     .toUpperCase()
+
   return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="12" fill="#e1e7dc"/><text x="32" y="44" text-anchor="middle" font-family="sans-serif" font-weight="600" font-size="38" fill="#344733">${escape(initial)}</text></svg>`
 }

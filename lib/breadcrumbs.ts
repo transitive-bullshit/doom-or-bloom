@@ -45,11 +45,14 @@ export function breadcrumbTrail(
     pathname.startsWith('/admin/')
   )
     return null
+
   const crumbs: Crumb[] = [{ href: '/', label: t('home') }]
+
   let label: string | undefined =
     pathname in pageLabels
       ? t(pageLabels[pathname as keyof typeof pageLabels])
       : toolLabels[pathname]
+
   if (pathname === '/assessment' || /^\/assessments\/[^/]+$/.test(pathname)) {
     crumbs.push({ href: '/assessments', label: t('assessments') })
     label ??= t('assessment')
@@ -63,6 +66,7 @@ export function breadcrumbTrail(
     crumbs.push({ href: '/prototypes/landing', label: 'Landing preview' })
     label = `@${pathname.split('/')[4]}`
   }
+
   // Unknown routes (including not-found pages) must not expose IDs as labels.
   return { crumbs, label: label ?? t('page') }
 }

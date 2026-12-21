@@ -12,6 +12,7 @@ import { BreadcrumbJsonLd, JsonLd } from '@/components/json-ld'
 // translation, or in English with a note, and defer to the English index in
 // search (see docs/BLOG.md).
 export const dynamic = 'error'
+
 export function generateMetadata() {
   return publicPageMetadata('blog', { feed: true })
 }
@@ -22,8 +23,10 @@ export default async function Page() {
     getTranslations('Blog'),
     getTranslations('Pages')
   ])
+
   const tag = languageTag(locale)
   const posts = blogPosts()
+
   return (
     <>
       <JsonLd
@@ -44,6 +47,7 @@ export default async function Page() {
             const translation = postTranslation(post.slug, locale)
             const shown = translation ?? post
             const lang = languageTag(translation ? locale : defaultLocale)
+
             return (
               <li key={post.slug}>
                 <article className='flex flex-col gap-2'>

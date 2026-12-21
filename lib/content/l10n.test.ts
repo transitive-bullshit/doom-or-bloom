@@ -17,6 +17,7 @@ import {
 } from './l10n-loader'
 
 const release = readRelease(versions.content)
+
 const entry = (text: string, source: string) => ({
   text,
   sourceHash: sourceHash(source),
@@ -28,6 +29,7 @@ const entry = (text: string, source: string) => ({
 describe('authored-content translation files', () => {
   test('enumerate exact visible source keys and review requirements', () => {
     const prompt = release.prompts[0]!
+
     const sources = releaseSources({
       prompts: [
         {
@@ -75,6 +77,7 @@ describe('authored-content translation files', () => {
         }
       ]
     })
+
     expect(sources).toEqual([
       { key: 'prompt:root:text', source: 'Root question', review: true },
       { key: 'prompt:root:reask', source: 'Root reask', review: true },
@@ -133,7 +136,9 @@ describe('authored-content translation files', () => {
         review: false
       }
     ])
+
     const rubric = readRubric(versions.rubric)
+
     expect(
       rubricSources({
         ...rubric,
@@ -163,6 +168,7 @@ describe('authored-content translation files', () => {
       { key: 'b', source: 'Two {count}', review: false },
       { key: 'c', source: 'Three', review: false }
     ]
+
     const file: L10nFile = {
       locale: 'es',
       kind: 'release',
@@ -173,13 +179,16 @@ describe('authored-content translation files', () => {
         d: entry('Cuatro', 'Four')
       }
     }
+
     expect(l10nProblems(null, sources)).toEqual(['missing file'])
+
     expect(l10nProblems(file, sources)).toEqual([
       'stale a',
       'placeholders differ in b',
       'missing c',
       'extra d'
     ])
+
     // Stale translations fall back to English.
     expect(translated(file, 'a', 'One')).toBe('One')
     expect(translated(file, 'b', 'Two {count}')).toBe('Dos')
@@ -188,25 +197,32 @@ describe('authored-content translation files', () => {
 
   test('load Spanish text for a pinned release and nothing in English', () => {
     expect(authoredText('en', versions)).toBeNull()
+
     expect(
       authoredText('es', { content: '0.1.0-draft', rubric: versions.rubric })
     ).toBeNull()
+
     const spanish = authoredText('es', versions)!
+
     expect(spanish.prompts.root).toEqual({
       source: release.prompts[0]!.text,
       text: '¿Qué crees que significa la IA para nuestro futuro y por qué?'
     })
+
     const trimmed = authoredTextFor('es', versions, {
       promptIds: ['root'],
       findingIds: [release.findings[0]!.id]
     })!
+
     expect(Object.keys(trimmed.prompts)).toEqual(['root'])
     expect(Object.keys(trimmed.findings)).toEqual([release.findings[0]!.id])
     expect(trimmed.resources).toEqual({})
     expect(trimmed.levels).toEqual(spanish.levels)
+
     expect(recoveryCopy('en', versions.content).root).toEqual(
       release.prompts[0]!.recoveryVariants
     )
+
     expect(recoveryCopy('es', versions.content).root!.reask).not.toBe(
       release.prompts[0]!.recoveryVariants.reask
     )

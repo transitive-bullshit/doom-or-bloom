@@ -10,30 +10,36 @@ export function questionRelationships(
 ): GraphEdge[] {
   const selected = prompts.find((prompt) => prompt.id === selectedId)
   if (!selected) return []
+
   if (relation === 'transitions') {
     const permitted = (from: Prompt, to: Prompt) =>
       to.family !== 'root' &&
       (to.permittedAfter.includes('*') ||
         to.permittedAfter.includes(from.family))
+
     return prompts
       .filter((prompt) => prompt.id !== selectedId)
       .flatMap((prompt) => {
         const edges: GraphEdge[] = []
+
         if (permitted(selected, prompt))
           edges.push({
             source: selectedId,
             target: prompt.id,
             label: 'Permitted next family'
           })
+
         if (permitted(prompt, selected))
           edges.push({
             source: prompt.id,
             target: selectedId,
             label: 'Permitted previous family'
           })
+
         return edges
       })
   }
+
   return prompts
     .filter((prompt) => prompt.id !== selectedId)
     .flatMap((prompt) => {
@@ -43,11 +49,13 @@ export function questionRelationships(
           : prompt.noveltyGroup === selected.noveltyGroup
             ? [prompt.noveltyGroup]
             : []
+
       return shared.length
         ? [{ source: selectedId, target: prompt.id, label: shared.join(', ') }]
         : []
     })
 }
+
 export function corpusRelationships(
   references: Reference[],
   selectedId: string

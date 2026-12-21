@@ -31,7 +31,9 @@ export function SocialCard({
   const title = person
     ? t('Cards.personTitle', { name: person.name })
     : t('Cards.siteTitle')
+
   const displayTitle = title.length > 64 ? `${title.slice(0, 61)}…` : title
+
   return (
     <div
       style={{

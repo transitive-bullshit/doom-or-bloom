@@ -13,13 +13,17 @@ const repository = vi.hoisted(() => ({
   selectedComparisons: vi.fn<(featured: boolean) => Promise<unknown[]>>(),
   selectedSlugs: vi.fn<() => Promise<{ username: string }[]>>()
 }))
+
 const snapshot = vi.hoisted(() => ({
   current: null as CatalogSnapshot | null
 }))
+
 vi.mock('@/lib/db', () => ({ getPool: () => ({}) }))
+
 vi.mock('@/lib/personas/repository', () => ({
   personaRepository: () => repository
 }))
+
 vi.mock('@/lib/personas/catalog-snapshot', () => ({
   snapshotDatabaseKey: () => 'database',
   readCatalogSnapshot: () => snapshot.current
@@ -31,10 +35,13 @@ const data = await import('@/components/landing/data')
 const suite: JourneySuite = JSON.parse(
   readFileSync('lib/journeys/__fixtures__/sample-journeys.json', 'utf8')
 )
+
 const journey = suite.journeys.find(
   (journey) => journey.personaId === 'anti-doomer'
 )!
+
 const brief = personas.find((persona) => persona.id === 'anti-doomer')!
+
 const metadata = {
   id: 'anti-doomer',
   slug: 'sample',
@@ -48,6 +55,7 @@ const metadata = {
   featured: true,
   order: 1
 }
+
 const row: PublicProfileRow = {
   slug: 'sample',
   assessmentId: 'sample-assessment',
@@ -57,6 +65,7 @@ const row: PublicProfileRow = {
   result: journey.result,
   answers: personaAssessment(journey).answers
 }
+
 const summary = {
   assessmentId: 'sample-assessment',
   metadata,
@@ -64,6 +73,7 @@ const summary = {
   recordedSources: brief.sources,
   result: journey.result!
 }
+
 const comparison = {
   id: 'anti-doomer',
   name: 'Sample',
@@ -71,6 +81,7 @@ const comparison = {
   avatar: '/sample.webp',
   values: {}
 }
+
 const catalog = (): CatalogSnapshot => ({
   summaries: [summary, { ...summary, metadata: { ...metadata, slug: 'b' } }],
   featuredSummaries: [summary],
@@ -84,6 +95,7 @@ beforeEach(() => {
   snapshot.current = catalog()
   vi.stubEnv('NODE_ENV', 'production')
 })
+
 afterEach(() => {
   vi.unstubAllEnvs()
 })
@@ -93,10 +105,12 @@ test('production reads public profiles from the build snapshot, never Postgres',
   expect(profile.person.name).toBe('Sample Person')
   expect(profile.person.sources).toHaveLength(brief.sources.length)
   expect(profile.person.result.reason).toBeDefined()
+
   // Only what the page renders: answers, no evaluator state.
   expect(profile.assessment).toEqual({
     answers: personaAssessment(journey).answers
   })
+
   expect(profile.assessment.answers.length).toBeGreaterThan(0)
   // Unknown slugs are not found without a query.
   expect(await data.loadPersona('unknown')).toBeNull()
@@ -104,6 +118,7 @@ test('production reads public profiles from the build snapshot, never Postgres',
   expect((await data.loadExamples()).map(({ slug }) => slug)).toEqual([
     'sample'
   ])
+
   expect(await data.loadExamples(false)).toHaveLength(2)
   expect(await data.loadPersonaPaths()).toEqual([{ username: 'sample' }])
   expect(await data.loadPersonaComparisons()).toEqual([comparison])
@@ -124,16 +139,19 @@ test('development reads Postgres, so local imports show immediately', async () =
 test('a deployment without its snapshot warns once and reads Postgres', async () => {
   snapshot.current = null
   vi.stubEnv('VERCEL', '1')
+
   expectDiagnostics({
     event: 'catalog_snapshot_unavailable',
     severity: 'warn'
   })
+
   const reads = vi.spyOn(console, 'info').mockImplementation(() => {})
   repository.selectedProfile.mockResolvedValue(row)
   repository.selectedComparisons.mockResolvedValue([comparison])
   await data.loadPersona('sample')
   await data.loadPersonaComparisons()
   expect(repository.selectedProfile).toHaveBeenCalledOnce()
+
   expect(reads.mock.calls.map(([line]) => JSON.parse(line).read)).toEqual([
     'profile',
     'comparisons'
@@ -142,10 +160,12 @@ test('a deployment without its snapshot warns once and reads Postgres', async ()
 
 test('an unavailable comparison catalog is logged and left empty', async () => {
   snapshot.current = null
+
   expectDiagnostics({
     event: 'persona_comparisons_unavailable',
     severity: 'error'
   })
+
   repository.selectedComparisons.mockRejectedValue(new Error('Unavailable'))
   expect(await data.loadPersonaComparisons()).toEqual([])
 })

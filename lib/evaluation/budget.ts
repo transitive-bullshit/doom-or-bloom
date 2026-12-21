@@ -4,6 +4,7 @@ import { EvaluationRequestBudgetExhausted } from '@/lib/server/provider'
 
 export function paidRequestBudget(args: string[]) {
   const budgetArg = args.find((arg) => arg.startsWith('--max-requests='))
+
   if (
     !args.includes('--allow-paid') ||
     !budgetArg ||
@@ -13,6 +14,7 @@ export function paidRequestBudget(args: string[]) {
     throw new Error(
       'Paid evaluation is disabled. Explicitly pass --allow-paid and --max-requests=1..24 for a reviewed, budgeted run.'
     )
+
   return Number(budgetArg.split('=')[1])
 }
 
@@ -28,7 +30,9 @@ export function budgetedProvider(
     ceiling > 1536
   )
     throw new Error('Invalid evaluation request budget')
+
   let reserved = 0
+
   const bounded: Provider = {
     kind: provider.kind,
     evaluate: async (state, questions, signal, attemptBudget, captureDebug) => {
@@ -37,11 +41,14 @@ export function budgetedProvider(
         attemptBudget ?? limits.providerAttempts,
         maximum - reserved
       )
+
       if (!Number.isInteger(granted) || granted < 1)
         throw new EvaluationRequestBudgetExhausted()
+
       // Reserve before awaiting to cover concurrent stages. On failure retain
       // the reservation because the physical request count may be unknown.
       reserved += granted
+
       const result = await provider.evaluate(
         state,
         questions,
@@ -49,16 +56,19 @@ export function budgetedProvider(
         granted,
         captureDebug
       )
+
       if (
         !Number.isInteger(result.attempts) ||
         result.attempts < 1 ||
         result.attempts > granted
       )
         throw new Error('Provider exceeded the evaluation request budget')
+
       reserved -= granted - result.attempts
       return result
     }
   }
+
   return {
     provider: bounded,
     report: () => ({ maximum, usedOrReserved: reserved })

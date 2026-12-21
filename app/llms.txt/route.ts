@@ -5,6 +5,7 @@ import { blogPosts } from '@/lib/blog/posts'
 import { pdoomDownloadPath } from '@/lib/p-doom/copy'
 
 import { loadExamples } from '@/components/landing/data'
+
 // Profiles and posts change only with a deployment.
 export const dynamic = 'error'
 export const revalidate = false
@@ -15,10 +16,12 @@ export async function GET() {
     loadExamples(false),
     getTranslations({ locale: defaultLocale, namespace: 'Pages' })
   ])
+
   const personaPages = people.map((person) => ({
     path: `/users/${person.slug}`,
     title: person.name
   }))
+
   const text = [
     '# Doom or Bloom',
     '',

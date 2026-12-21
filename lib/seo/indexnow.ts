@@ -21,6 +21,7 @@ export function indexNowPayloads(urls: string[]) {
   const host = new URL(siteUrl).host
   const own = [...new Set(urls)].filter((url) => new URL(url).host === host)
   const payloads = []
+
   for (let start = 0; start < own.length; start += batchSize)
     payloads.push({
       host,
@@ -28,6 +29,7 @@ export function indexNowPayloads(urls: string[]) {
       keyLocation: indexNowKeyLocation,
       urlList: own.slice(start, start + batchSize)
     })
+
   return payloads
 }
 
@@ -57,6 +59,7 @@ export function indexNowStatus(status: number) {
 /** Submits URLs to every endpoint. Returns each request's status. */
 export async function submitToIndexNow(urls: string[]) {
   const results: { endpoint: string; status: number }[] = []
+
   for (const payload of indexNowPayloads(urls))
     for (const endpoint of indexNowEndpoints) {
       const response = await fetch(endpoint, {
@@ -64,8 +67,10 @@ export async function submitToIndexNow(urls: string[]) {
         headers: { 'content-type': 'application/json; charset=utf-8' },
         body: JSON.stringify(payload)
       })
+
       results.push({ endpoint, status: response.status })
     }
+
   return results
 }
 
@@ -89,6 +94,7 @@ const dateOnly = /^\d{4}-\d{2}-\d{2}$/
  */
 export function changedSince(entries: SitemapEntry[], since: Date) {
   const day = since.toISOString().slice(0, 10)
+
   return entries.filter(({ lastmod }) => {
     if (!lastmod) return false
     if (dateOnly.test(lastmod)) return lastmod >= day

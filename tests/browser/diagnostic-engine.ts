@@ -7,6 +7,7 @@ import { createFixtureProvider } from '../../lib/server/provider'
 const input = requestSchema
   .extend({ assessment: assessmentSchema })
   .parse(JSON.parse(readFileSync(0, 'utf8')))
+
 console.log(
   JSON.stringify(
     await runAssessment(input, createFixtureProvider(), loadBundle(), true)

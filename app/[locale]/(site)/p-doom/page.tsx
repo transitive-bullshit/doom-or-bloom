@@ -27,6 +27,7 @@ import { pdoomJsonLd } from '@/lib/seo/json-ld'
 // Cached until the next deployment, which is when the catalog changes.
 export const dynamic = 'error'
 export const revalidate = false
+
 export function generateMetadata() {
   return publicPageMetadata('pdoom')
 }
@@ -38,11 +39,14 @@ export default async function Page() {
     getTranslations('Pages'),
     loadExamples(false)
   ])
+
   const tag = languageTag(locale)
+
   // Dated by its newest cited statement or source, not by when the page last
   // regenerated, so the date moves only when the content does.
   const { rows, asOf, survey, intro, scenarios, footnotes, readings } =
     hubContent(people)
+
   return (
     <>
       <JsonLd

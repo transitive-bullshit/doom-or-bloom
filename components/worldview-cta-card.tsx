@@ -5,6 +5,7 @@ import { WorldviewCta } from '@/components/worldview-cta'
 
 export function WorldviewCtaCard({ className }: { className?: string }) {
   const t = useTranslations('Cta')
+
   return (
     <Card
       className={cn(

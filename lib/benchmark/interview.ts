@@ -69,6 +69,7 @@ function recoveryGuidance(bundle: Bundle, promptId: string, reason: string) {
   const prompt =
     bundle.prompts.find((p) => p.id === promptId) ??
     bundle.prompts.find((p) => p.id === 'root')!
+
   return reason === 'needs_clarification'
     ? prompt.recoveryVariants.clarification
     : prompt.recoveryVariants.reask
@@ -108,10 +109,12 @@ export async function runInterview({
   state.versions.content = bundle.manifest.contentVersion
   state.versions.rubric = bundle.manifest.rubricVersion
   let operations = 0
+
   // A failed operation is retried on the same saved state, like the app's
   // retry. A spent budget is final.
   const call = async (operation: Operation, assessment = state) => {
     const requestId = `${id}:op${++operations}`
+
     for (let attempt = 1; ; attempt++) {
       try {
         const response = await runAssessment(
@@ -123,6 +126,7 @@ export async function runInterview({
           undefined,
           'runtime'
         )
+
         return response.assessment
       } catch (err) {
         if (attempt >= 3 || isBudgetExhausted(err)) throw err
@@ -130,12 +134,14 @@ export async function runInterview({
       }
     }
   }
+
   const interview: Interview = {
     steps: [],
     firstReadyAt: null,
     autoStopAt: null,
     stopReason: 'answer limit'
   }
+
   while (state.answers.length < maxAnswers) {
     if (
       state.status === 'capped' ||
@@ -144,25 +150,32 @@ export async function runInterview({
       interview.stopReason = 'question cap'
       break
     }
+
     if (state.status === 'results') {
       if (!continueAfterResult) {
         interview.stopReason = 'automatic result'
         break
       }
+
       state = await call({ type: 'continue' })
+
       if (state.status !== 'answering') {
         interview.stopReason = 'no further question'
         break
       }
     }
+
     const prompt = currentPrompt(state)
+
     const history = state.answers.map((a) => ({
       question: a.promptText,
       answer: a.text
     }))
+
     const before = state.answers.length
     const replies: Step['replies'] = []
     let guidance: string | null = null
+
     while (
       state.answers.length === before &&
       replies.length < limits.recovery &&
@@ -175,29 +188,37 @@ export async function runInterview({
         history,
         recoveryGuidance: guidance
       })
+
       state = await call({ type: 'answer', text })
+
       replies.push({
         text,
         disposition: state.attempts.at(-1)?.disposition ?? 'unknown'
       })
+
       guidance = recoveryGuidance(
         bundle,
         prompt.promptId,
         state.recovery.reason ?? ''
       )
     }
+
     const accepted = state.answers.length > before
     const readiness = evidenceReadiness(state)
     if (readiness.ready) interview.firstReadyAt ??= state.answers.length
+
     const automatic =
       ['results', 'capped'].includes(state.status) &&
       state.result?.evidenceRevision === state.evidenceRevision
+
     if (automatic) interview.autoStopAt ??= state.answers.length
     let shown = automatic ? shownResult(state.result!) : null
+
     if (!shown && accepted && inspect && readiness.ready) {
       const inspected = await call({ type: 'project' })
       if (inspected.result) shown = shownResult(inspected.result)
     }
+
     const step: Step = {
       answers: state.answers.length,
       promptId: prompt.promptId,
@@ -210,12 +231,15 @@ export async function runInterview({
       shown,
       shownFrom: shown ? (automatic ? 'automatic' : 'inspection') : null
     }
+
     interview.steps.push(step)
     onStep?.(step)
+
     if (!accepted) {
       interview.stopReason = 'reply not accepted'
       break
     }
   }
+
   return interview
 }

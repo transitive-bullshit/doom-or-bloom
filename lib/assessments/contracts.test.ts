@@ -13,10 +13,12 @@ test('HTTP submissions accept operation identifiers and reject client-supplied a
       locale: 'es'
     }
   }
+
   expect(submitSchema.parse(submission)).toEqual({
     ...submission,
     debug: false
   })
+
   for (const extra of [
     { assessment: createAssessment('untrusted') },
     { draft: 'PRIVATE_DRAFT' },

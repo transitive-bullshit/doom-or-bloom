@@ -22,9 +22,11 @@ export function DataScorecard({
   text?: ChartText
 }) {
   const chart = scorecardDataSchema.parse(data)
+
   const levels = Object.fromEntries(
     chart.levels.map((entry) => [entry.key, entry.label])
   ) as Record<ScorecardLevel, string>
+
   return (
     <ChartFigure
       slot='blog-data-scorecard'

@@ -41,6 +41,7 @@ const colors = {
   line: '#8f9b8b',
   dot: '#8c9987'
 }
+
 const absolute: CSSProperties = { position: 'absolute' }
 const portraitSize = 85
 // Keep the approved portrait centers while reducing their visual prominence.
@@ -60,8 +61,10 @@ export function separateVertically(
 ) {
   const placed = points.map((point) => ({ ...point }))
   const clearance = diameter + gap
+
   for (let pass = 0; pass < 200; pass++) {
     let moved = false
+
     for (let i = 0; i < placed.length; i++) {
       for (let j = i + 1; j < placed.length; j++) {
         const a = placed[i]!
@@ -78,8 +81,10 @@ export function separateVertically(
         moved = true
       }
     }
+
     if (!moved) break
   }
+
   return placed
 }
 
@@ -98,8 +103,10 @@ export function keepInside(
   const placed = points.map((point) => ({ ...point }))
   const clearance = diameter + gap
   const group = placed.map((_, i) => i)
+
   const root = (i: number): number =>
     group[i] === i ? i : (group[i] = root(group[i]!))
+
   for (let i = 0; i < placed.length; i++)
     for (let j = i + 1; j < placed.length; j++)
       if (
@@ -107,13 +114,16 @@ export function keepInside(
         Math.abs(placed[i]!.y - placed[j]!.y) < clearance + 0.5
       )
         group[root(i)] = root(j)
+
   const stacks = Map.groupBy(placed, (_, i) => root(i))
+
   for (const stack of stacks.values()) {
     const high = Math.min(...stack.map((point) => point.y))
     const low = Math.max(...stack.map((point) => point.y))
     const shift = high < top ? top - high : low > bottom ? bottom - low : 0
     for (const point of stack) point.y += shift
   }
+
   return placed
 }
 
@@ -122,13 +132,16 @@ export function siteSocialLayout(points: readonly SiteSocialPoint[]) {
     x: plot.x + point.outlook * plot.width,
     y: plot.y + (1 - point.transformation) * plot.height
   })
+
   const featured = points.filter((point) => point.portrait)
+
   const spots = keepInside(
     separateVertically(featured.map(position), portraitSpacing),
     portraitSpacing,
     plot.y,
     plot.y + plot.height
   )
+
   return {
     dots: points.filter((point) => !point.portrait).map(position),
     portraits: featured.map((point, index) => ({
@@ -154,6 +167,7 @@ export function BrandMark({ size = 20 }: { size?: number }) {
 function MapSurface() {
   const centerX = chartPanel.x + chartPanel.width / 2
   const centerY = chartPanel.y + chartPanel.height / 2
+
   return (
     <>
       <div
@@ -197,6 +211,7 @@ export function SiteSocialCard({
   points: readonly SiteSocialPoint[]
 }) {
   const { dots, portraits } = siteSocialLayout(points)
+
   return (
     <div
       style={{

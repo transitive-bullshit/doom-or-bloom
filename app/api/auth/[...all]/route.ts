@@ -5,9 +5,11 @@ import { hasTrustedOrigin } from '@/lib/auth/origin'
 import { getAuth } from '@/lib/auth/server'
 
 export const dynamic = 'force-dynamic'
+
 export async function GET(request: Request) {
   return handle(request)
 }
+
 export async function POST(request: Request) {
   if (!hasTrustedOrigin(request)) return new Response(null, { status: 403 })
   return handle(request)
@@ -23,6 +25,7 @@ function handle(request: Request) {
     async () => {
       try {
         const response = await getAuth().handler(request)
+
         if (response.status >= 400)
           reportServerError(
             'auth_request_failed',
@@ -36,12 +39,14 @@ function handle(request: Request) {
             },
             response.status >= 500 ? 'error' : 'warn'
           )
+
         return response
       } catch (err) {
         reportServerError('auth_request_failed', err, {
           boundary: 'auth',
           application: { effect: 'exception_rethrown' }
         })
+
         throw err
       }
     }
