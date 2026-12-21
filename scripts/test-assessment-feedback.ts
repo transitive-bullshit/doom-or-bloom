@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Pool } from 'pg'
+import { z } from 'zod'
 import {
   assessmentRepository,
   type Evaluator
 } from '../lib/assessments/repository'
 import { feedbackRepository } from '../lib/assessments/feedback-repository'
-import type { FeedbackRequest } from '../lib/assessments/feedback'
+import {
+  feedbackItemSchema,
+  type FeedbackRequest
+} from '../lib/assessments/feedback'
 import {
   versions,
   type Assessment,
@@ -26,7 +30,7 @@ const feedback = feedbackRepository(pool)
 const owner = randomUUID(),
   stranger = randomUUID()
 
-const users = [owner, stranger]
+const users: string[] = [owner, stranger]
 const ids: string[] = []
 
 const component = (vector: string, value: number | null): Component => ({
@@ -135,9 +139,21 @@ const placement = (
   guess: { x, y }
 })
 
+type StoredFeedbackRow = {
+  kind: string
+  evidence_revision: number
+  snapshot_id: string
+  algorithm_version: string
+  current_snapshot_id: string
+}
+
+const responseBody = z.looseObject({
+  code: z.string().optional()
+})
+
 const rows = async (id: string) =>
   (
-    await pool.query(
+    await pool.query<StoredFeedbackRow>(
       'SELECT f.kind, f.evidence_revision, f.snapshot_id, f.algorithm_version, a.current_snapshot_id FROM assessment_feedback f JOIN assessments a ON a.id = f.assessment_id WHERE f.assessment_id=$1 ORDER BY f.created_at, f.id',
       [id]
     )
@@ -197,6 +213,7 @@ try {
   const kept = await rows(id)
   assert.equal(kept.length, 1)
   const [stored] = kept
+  assert.ok(stored)
   assert.equal(stored.snapshot_id, stored.current_snapshot_id)
   assert.equal(stored.algorithm_version, versions.assessment)
 
@@ -280,12 +297,15 @@ try {
 
   const other = await create(owner)
 
-  const otherSnapshot = (
-    await pool.query(
+  const [otherRow] = (
+    await pool.query<{ current_snapshot_id: string }>(
       'SELECT current_snapshot_id FROM assessments WHERE id=$1',
       [other]
     )
-  ).rows[0].current_snapshot_id
+  ).rows
+
+  assert.ok(otherRow)
+  const otherSnapshot = otherRow.current_snapshot_id
 
   const insert = (kind: string, revision: number, snapshot: string) =>
     pool.query(
@@ -346,11 +366,15 @@ try {
       )
 
       assert.equal(response.status, 200)
-      const { user } = await response.json()
+
+      const { user } = z
+        .object({ user: z.object({ id: z.string() }) })
+        .parse(await response.json())
+
       users.push(user.id)
 
       return {
-        id: user.id as string,
+        id: user.id,
         cookie: response.headers
           .getSetCookie()
           .map((cookie) => cookie.split(';')[0])
@@ -388,7 +412,11 @@ try {
             )
 
       assert.equal(response.headers.get('cache-control'), 'private, no-store')
-      return { status: response.status, body: await response.json() }
+
+      return {
+        status: response.status,
+        body: responseBody.parse(await response.json())
+      }
     }
 
     const { id: participantOwner, cookie } = await signIn()
@@ -421,12 +449,14 @@ try {
     const created = await call(participant, cookie, guess)
     assert.equal(created.status, 200)
 
-    assert.deepEqual(created.body.feedback, {
+    const createdFeedback = feedbackItemSchema.parse(created.body.feedback)
+
+    assert.deepEqual(createdFeedback, {
       kind: 'self_placement',
       evidenceRevision: 0,
       payload: { guess: { x: 0.6, y: 0.3 }, placed: { x: 0.7, y: 0.2 } },
-      createdAt: created.body.feedback.createdAt,
-      updatedAt: created.body.feedback.createdAt
+      createdAt: createdFeedback.createdAt,
+      updatedAt: createdFeedback.createdAt
     })
 
     const stale = await call(participant, cookie, placement(1, 0, 0))
@@ -434,7 +464,7 @@ try {
 
     assert.deepEqual(await call(participant, cookie), {
       status: 200,
-      body: { feedback: [created.body.feedback] }
+      body: { feedback: [createdFeedback] }
     })
 
     const intruder = await signIn()

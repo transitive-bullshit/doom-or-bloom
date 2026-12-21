@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
+import { z } from 'zod'
 import { createAuth } from '../lib/auth/config'
 import { firstTouchCookie } from '../lib/attribution/first-touch'
 import * as schema from '../lib/db/auth-schema'
@@ -33,8 +34,12 @@ function absorb(response: Response) {
 }
 
 const firstTouchOf = async (id: string) =>
-  (await pool.query('SELECT first_touch FROM "user" WHERE id=$1', [id])).rows[0]
-    ?.first_touch
+  (
+    await pool.query<{ first_touch: unknown }>(
+      'SELECT first_touch FROM "user" WHERE id=$1',
+      [id]
+    )
+  ).rows[0]?.first_touch
 
 function setFirstTouch(ref: string, at: string) {
   const touch = { v: 1, ref, landing: 'home', at }
@@ -90,6 +95,19 @@ globalThis.fetch = async (input) => {
 
 let callbackPath = ''
 
+const authUserResponse = z.object({
+  user: z.object({
+    id: z.string(),
+    isAnonymous: z.boolean().nullish(),
+    xUsername: z.string().nullish(),
+    firstTouch: z.unknown().optional()
+  })
+})
+
+async function readAuthUserResponse(response: Response) {
+  return authUserResponse.parse(await response.json())
+}
+
 async function beginLogin() {
   const started = await call('/sign-in/social', {
     provider: 'twitter',
@@ -97,7 +115,11 @@ async function beginLogin() {
   })
 
   assert.equal(started.status, 200)
-  const authorization = new URL((await started.json()).url)
+
+  const authorization = new URL(
+    z.object({ url: z.string() }).parse(await started.json()).url
+  )
+
   assert.equal(authorization.searchParams.get('scope'), 'users.read tweet.read')
 
   assert.equal(
@@ -115,7 +137,11 @@ async function login() {
 
 try {
   const earliest = setFirstTouch('hn', '2026-10-01T00:00:00.000Z')
-  const anonymous = await (await call('/sign-in/anonymous', {})).json()
+
+  const anonymous = await readAuthUserResponse(
+    await call('/sign-in/anonymous', {})
+  )
+
   identities.add(anonymous.user.id)
   assert.deepEqual(await firstTouchOf(anonymous.user.id), earliest)
   // The X user is created without the cookie, so only the claim can supply it.
@@ -133,7 +159,7 @@ try {
   await beginLogin()
 
   assert.equal(
-    (await (await call('/get-session')).json()).user.id,
+    (await readAuthUserResponse(await call('/get-session'))).user.id,
     anonymous.user.id
   )
 
@@ -177,7 +203,7 @@ try {
   release()
   await operation
   assert.equal(callback.status, 302)
-  const signedIn = await (await call('/get-session')).json()
+  const signedIn = await readAuthUserResponse(await call('/get-session'))
   assert.ok(signedIn.user && !signedIn.user.isAnonymous)
   assert.equal(signedIn.user.xUsername, providerUsername)
   identities.add(signedIn.user.id)
@@ -212,7 +238,7 @@ try {
   cookies.clear()
   providerUsername = 'renamed_fixture'
   await login()
-  const recovered = await (await call('/get-session')).json()
+  const recovered = await readAuthUserResponse(await call('/get-session'))
   assert.equal(recovered.user.id, signedIn.user.id)
   assert.equal(recovered.user.xUsername, providerUsername)
 
@@ -222,14 +248,18 @@ try {
   )
 
   assert.equal(
-    (await (await call('/get-session')).json()).user.xUsername,
+    (await readAuthUserResponse(await call('/get-session'))).user.xUsername,
     providerUsername
   )
 
   assert.equal((await repo.list(recovered.user.id))[0]!.id, assessment.id)
   await call('/sign-out', {})
   const later = setFirstTouch('lw', '2026-10-05T00:00:00.000Z')
-  const anotherAnonymous = await (await call('/sign-in/anonymous', {})).json()
+
+  const anotherAnonymous = await readAuthUserResponse(
+    await call('/sign-in/anonymous', {})
+  )
+
   identities.add(anotherAnonymous.user.id)
   assert.deepEqual(await firstTouchOf(anotherAnonymous.user.id), later)
 
@@ -292,7 +322,7 @@ try {
   )
 
   assert.equal(failedCallback.headers.get('set-cookie'), null)
-  const stillAnonymous = await (await call('/get-session')).json()
+  const stillAnonymous = await readAuthUserResponse(await call('/get-session'))
   assert.equal(stillAnonymous.user.id, anotherAnonymous.user.id)
 
   assert.equal(
@@ -305,7 +335,7 @@ try {
   await pool.query(`DROP FUNCTION ${faultName}()`)
   faultInstalled = false
   await login()
-  const merged = await (await call('/get-session')).json()
+  const merged = await readAuthUserResponse(await call('/get-session'))
   assert.equal(merged.user.id, signedIn.user.id)
   assert.equal(merged.user.xUsername, providerUsername)
   // Merging a later browser into an existing account keeps the older origin.
@@ -331,7 +361,7 @@ try {
   // The header's display reads the hour-long cookie cache, but authorization
   // (authorizedSession) bypasses it and sees the expiry at once.
   assert.equal(
-    (await (await call('/get-session')).json()).user.id,
+    (await readAuthUserResponse(await call('/get-session'))).user.id,
     merged.user.id
   )
 
@@ -341,12 +371,16 @@ try {
   )
 
   await login()
-  const renewed = await (await call('/get-session')).json()
+  const renewed = await readAuthUserResponse(await call('/get-session'))
   assert.equal(renewed.user.id, signedIn.user.id)
   assert.equal((await repo.list(renewed.user.id)).length, 2)
   // A revoked anonymous session's cookie-cache copy cannot claim on sign-in.
   await call('/sign-out', {})
-  const revoked = await (await call('/sign-in/anonymous', {})).json()
+
+  const revoked = await readAuthUserResponse(
+    await call('/sign-in/anonymous', {})
+  )
+
   identities.add(revoked.user.id)
   const unclaimed = await repo.create(revoked.user.id, randomUUID(), 'fixture')
   assert.ok(unclaimed.id)
@@ -355,7 +389,7 @@ try {
   await login()
 
   assert.equal(
-    (await (await call('/get-session')).json()).user.id,
+    (await readAuthUserResponse(await call('/get-session'))).user.id,
     signedIn.user.id
   )
 
