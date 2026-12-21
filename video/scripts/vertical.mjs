@@ -17,12 +17,12 @@ const { url, close } = await startServer()
 const browser = await chromium.launch({ headless: true, args: chromeArgs })
 const page = await browser.newPage()
 await page.goto(url)
-await page.evaluate(() => window.__ready)
+await page.evaluate(() => globalThis.window.__ready)
 
 const { png, w, h, filmY, filmH, frames, fps } = await page.evaluate(() => ({
-  ...window.renderVerticalOverlay(),
-  frames: window.FRAMES,
-  fps: window.FPS
+  ...globalThis.window.renderVerticalOverlay(),
+  frames: globalThis.window.FRAMES,
+  fps: globalThis.window.FPS
 }))
 
 await writeFile(overlay, Buffer.from(png.split(',')[1], 'base64'))
@@ -86,10 +86,10 @@ args.push(
   output
 )
 
-await new Promise((res, rej) =>
+await new Promise((res, rej) => {
   spawn('ffmpeg', args, { stdio: 'inherit' }).on('exit', (c) =>
     c === 0 ? res() : rej(new Error(`ffmpeg exited ${c}`))
   )
-)
+})
 
 console.log(`Wrote ${output}`)

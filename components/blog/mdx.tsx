@@ -169,23 +169,29 @@ export function postComponents({
   const linkNames = (children: ReactNode) => prose(children, new Set())
 
   return {
-    h2: ({ children, ...props }) => (
+    h2: ({ children, ...props }: ComponentProps<'h2'>) => (
       <h2 id={id(children)} className='scroll-mt-24' {...props}>
         {children}
       </h2>
     ),
-    h3: ({ children, ...props }) => (
+    h3: ({ children, ...props }: ComponentProps<'h3'>) => (
       <h3 id={id(children)} className='scroll-mt-24' {...props}>
         {children}
       </h3>
     ),
-    p: ({ children, ...props }) => <p {...props}>{linkNames(children)}</p>,
-    strong: ({ children, ...props }) => (
+    p: ({ children, ...props }: ComponentProps<'p'>) => (
+      <p {...props}>{linkNames(children)}</p>
+    ),
+    strong: ({ children, ...props }: ComponentProps<'strong'>) => (
       <strong {...props}>{prose(children)}</strong>
     ),
-    em: ({ children, ...props }) => <em {...props}>{prose(children)}</em>,
-    li: ({ children, ...props }) => <li {...props}>{linkNames(children)}</li>,
-    td: ({ children, ...props }) => (
+    em: ({ children, ...props }: ComponentProps<'em'>) => (
+      <em {...props}>{prose(children)}</em>
+    ),
+    li: ({ children, ...props }: ComponentProps<'li'>) => (
+      <li {...props}>{linkNames(children)}</li>
+    ),
+    td: ({ children, ...props }: ComponentProps<'td'>) => (
       <td className='border-b px-2 py-2 align-top tabular-nums' {...props}>
         {linkNames(children)}
       </td>

@@ -58,7 +58,7 @@ export function ScorecardGrid({
           </colgroup>
           <thead>
             <tr>
-              <td />
+              <td aria-hidden />
               {columns.map((column) => (
                 <th
                   key={column.key}

@@ -45,14 +45,14 @@ page.on('console', (m) => {
 
 page.on('pageerror', (e) => console.log('[pageerror]', e.message))
 await page.goto(url)
-await page.evaluate(() => window.__ready)
+await page.evaluate(() => globalThis.window.__ready)
 await mkdir('out/stills', { recursive: true })
 
 for (const s of specs) {
   const f = toFrame(s)
 
   const ms = await page.evaluate(
-    ([f, n, c]) => window.renderFrame(f, n, c),
+    ([f, n, c]) => globalThis.window.renderFrame(f, n, c),
     [f, samples, clean]
   )
 

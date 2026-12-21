@@ -222,12 +222,9 @@ export function drawWeeks(ctx: Ctx, s: S) {
             : mixHex('#2c2c27', prismAt(t), 0.3 + seed * 0.7)
       }
 
-      const cur =
-        sweeps.findIndex(([a]) => b >= a) >= 0
-          ? sweeps.filter(([a]) => b >= a).length - 1
-          : -1
+      const edge =
+        !done && sweeps.some(([a]) => b >= a) && Math.abs(pos - level) < 0.025
 
-      const edge = !done && cur >= 0 && Math.abs(pos - level) < 0.025
       rrect(ctx, x, y, cell, cell, 5, edge ? C.paper : col)
     }
   }
