@@ -44,8 +44,7 @@ const desired = slugs.map((slug) => {
   const metadata = catalog.find((profile) => profile.slug === slug)
   if (!metadata) throw new Error(`${slug}: not in components/landing/people.ts`)
   // As jsonb stores it: no undefined fields.
-  const json = JSON.stringify(metadata)
-  return JSON.parse(json) as PersonaMetadata
+  return JSON.parse(JSON.stringify(metadata)) as PersonaMetadata
 })
 
 const show = (value: unknown) => JSON.stringify(value) ?? 'missing'
