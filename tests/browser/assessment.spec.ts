@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import sharp from 'sharp'
 import { Pool } from 'pg'
 import { randomUUID } from 'node:crypto'
@@ -102,7 +103,7 @@ test('provider rejection explains the failure across reload and keeps the saved 
   }
 })
 
-async function submit(page: import('@playwright/test').Page, text: string) {
+async function submit(page: Page, text: string) {
   await page.getByLabel('Your answer', { exact: true }).fill(text)
 
   const response = page.waitForResponse(

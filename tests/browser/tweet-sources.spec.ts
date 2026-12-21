@@ -1,3 +1,4 @@
+import type { AssessmentResponse } from '../../lib/assessment/schema'
 import {
   expect,
   test,
@@ -132,7 +133,7 @@ test('assessment resources embed tweets and keep a bookmark when a post cannot l
         ],
         { input: JSON.stringify(input), encoding: 'utf8' }
       )
-    )
+    ) as AssessmentResponse
 
     // Early answers have no result yet; resources attach once one exists.
     if (!response.assessment.result) return response

@@ -156,7 +156,9 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
         async () => {
           try {
             const meta = await cachedResponse('APP_ROUTE', `${image}.meta`)
-            return JSON.parse(meta).headers['content-type']
+
+            return (JSON.parse(meta) as { headers: Record<string, string> })
+              .headers['content-type']
           } catch {
             return null
           }

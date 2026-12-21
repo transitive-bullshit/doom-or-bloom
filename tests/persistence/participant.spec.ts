@@ -52,8 +52,11 @@ test('first CTA creates directly, draft survives reload, answer is server-saved,
     await expect
       .poll(
         async () =>
-          (await (await page.request.get(`/api/assessments/${id}`)).json())
-            .assessment.revision
+          (
+            (await (
+              await page.request.get(`/api/assessments/${id}`)
+            ).json()) as { assessment: { revision: number } }
+          ).assessment.revision
       )
       .toBe(1)
 
@@ -140,8 +143,11 @@ test('lost successful response resolves with the original request key after refr
     await expect
       .poll(
         async () =>
-          (await (await page.request.get(`/api/assessments/${id}`)).json())
-            .assessment.revision
+          (
+            (await (
+              await page.request.get(`/api/assessments/${id}`)
+            ).json()) as { assessment: { revision: number } }
+          ).assessment.revision
       )
       .toBe(1)
 
@@ -194,8 +200,11 @@ test('publish, fork, and revoke preserve independent assessments and deny public
     await expect
       .poll(
         async () =>
-          (await (await page.request.get(`/api/assessments/${id}`)).json())
-            .assessment.revision
+          (
+            (await (
+              await page.request.get(`/api/assessments/${id}`)
+            ).json()) as { assessment: { revision: number } }
+          ).assessment.revision
       )
       .toBe(1)
 
@@ -229,9 +238,9 @@ test('publish, fork, and revoke preserve independent assessments and deny public
 
     expect(projected.status()).toBe(200)
 
-    const readyLibrary = await (
+    const readyLibrary = (await (
       await page.request.get('/api/assessments')
-    ).json()
+    ).json()) as { id: string; title: string }[]
 
     expect(
       readyLibrary.find((item: { id: string }) => item.id === id)
@@ -335,7 +344,19 @@ test('publish, fork, and revoke preserve independent assessments and deny public
       'image/png'
     )
 
-    const json = await (await visitor.request.get(`${publicURL}/data`)).json()
+    const json = (await (
+      await visitor.request.get(`${publicURL}/data`)
+    ).json()) as {
+      assessment: {
+        answers: { promptInstanceId: string; text: string }[]
+        interactionHistory: { promptInstanceId: string }[]
+        prompts: unknown[]
+        draft?: unknown
+      }
+      ownerId?: unknown
+      operation?: unknown
+    }
+
     expect(json.assessment.answers).toHaveLength(1)
     expect(json.ownerId).toBeUndefined()
     expect(json.assessment.draft).toBeUndefined()
@@ -469,7 +490,7 @@ test('publish, fork, and revoke preserve independent assessments and deny public
 
     await expect(
       conversation.getByRole('region', { name: 'Answer 1 to question 1' })
-    ).toHaveText(json.assessment.answers[0].text)
+    ).toHaveText(json.assessment.answers[0]!.text)
 
     await conversation.getByRole('button', { name: /Collapse answer/ }).click()
     await expect(expand).toHaveAttribute('aria-expanded', 'false')

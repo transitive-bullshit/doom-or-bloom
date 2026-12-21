@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import sharp from 'sharp'
 import { readFile } from 'node:fs/promises'
 import { expect, test, seedAssessment } from './fixtures'
@@ -86,7 +87,7 @@ async function rangeContrast(png: Buffer, exportOffset = 0) {
   return best
 }
 
-async function contrastRatios(page: import('@playwright/test').Page) {
+async function contrastRatios(page: Page) {
   return page.evaluate(() => {
     const map = document.querySelector('[data-slot="worldview-map"]')!
     const style = getComputedStyle(map)

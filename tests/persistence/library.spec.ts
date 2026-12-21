@@ -33,17 +33,20 @@ test('library sorts by creation date and status and keeps management in row menu
       await expect
         .poll(
           async () =>
-            (await (await page.request.get(`/api/assessments/${id}`)).json())
-              .assessment.revision
+            (
+              (await (
+                await page.request.get(`/api/assessments/${id}`)
+              ).json()) as { assessment: { revision: number } }
+            ).assessment.revision
         )
         .toBe(1)
 
-      const savedItems = await (
+      const savedItems = (await (
         await page.request.get('/api/assessments')
-      ).json()
+      ).json()) as { id: string; title: string }[]
 
       expect(
-        savedItems.find((item: { id: string }) => item.id === id).title
+        savedItems.find((item: { id: string }) => item.id === id)?.title
       ).toBe(`Your AI worldview #${ids.length}`)
 
       await pool.query(

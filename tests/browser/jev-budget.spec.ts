@@ -63,7 +63,11 @@ async function submitBlocked(page: Page) {
 async function savedOperation(page: Page) {
   const id = new URL(page.url()).pathname.split('/').at(-1)
 
-  const { rows } = await pool.query(
+  const { rows } = await pool.query<{
+    status: string
+    action: string
+    failure_category: string | null
+  }>(
     `SELECT status, action, failure_category FROM assessment_operations
      WHERE assessment_id = $1 ORDER BY created_at DESC LIMIT 1`,
     [id]

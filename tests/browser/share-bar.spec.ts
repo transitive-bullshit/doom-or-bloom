@@ -1,6 +1,7 @@
+import type { Locator, Page } from '@playwright/test'
 import { expect, test, startAssessment, skipSelfPlacement } from './fixtures'
 
-async function reachResult(page: import('@playwright/test').Page) {
+async function reachResult(page: Page) {
   await startAssessment(page)
 
   // Fixture judgments place the map after one answer; this does not test live semantics.
@@ -102,7 +103,7 @@ test('the result shares a card-only link, created on first use, and publishing b
     .locator('[data-slot="card"]:visible')
     .filter({ hasText: 'Where do you land?' })
 
-  const top = async (locator: import('@playwright/test').Locator) =>
+  const top = async (locator: Locator) =>
     (await locator.boundingBox())!.y + (await page.evaluate(() => scrollY))
 
   const map = page.locator('[data-slot="worldview-map-svg"]').first()

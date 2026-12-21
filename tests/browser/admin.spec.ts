@@ -25,8 +25,11 @@ test('local admin filters real saved states and previews private results without
     await expect
       .poll(
         async () =>
-          (await (await page.request.get(`/api/assessments/${id}`)).json())
-            .assessment.revision
+          (
+            (await (
+              await page.request.get(`/api/assessments/${id}`)
+            ).json()) as { assessment: { revision: number } }
+          ).assessment.revision
       )
       .toBe(1)
 

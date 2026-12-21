@@ -1,3 +1,4 @@
+import type { AssessmentResponse } from '../../lib/assessment/schema'
 import { startAssessment, mockEvaluation, skipSelfPlacement } from './fixtures'
 import { unzipSync, strFromU8 } from 'fflate'
 import { expect, test } from './fixtures'
@@ -19,7 +20,7 @@ test('answer diagnostics preserve traces without generating intermediate results
         ],
         { input: JSON.stringify(input), encoding: 'utf8' }
       )
-    )
+    ) as AssessmentResponse
 
     return response
   })
@@ -131,29 +132,40 @@ test('answer diagnostics preserve traces without generating intermediate results
 
   const downloaded = await downloading
   const files = unzipSync(await readFile((await downloaded.path())!))
-  const data = JSON.parse(strFromU8(files['diagnostics.json']!))
+
+  const data = JSON.parse(strFromU8(files['diagnostics.json']!)) as {
+    reportVersion: number
+    diagnosticTrace: {
+      completeness: string
+      operations: {
+        assessment: { result: { evidenceRevision: number } | null }
+        trace: { stages: { name: string }[]; decisions: { action: string }[] }
+      }[]
+    }
+  }
+
   expect(data.reportVersion).toBe(2)
   expect(data.diagnosticTrace.completeness).toBe('complete')
   const operations = data.diagnosticTrace.operations
   expect(operations).toHaveLength(3)
-  expect(operations[0].assessment.result).toBeNull()
-  expect(operations[1].assessment.result).toBeNull()
-  expect(operations[2].assessment.result.evidenceRevision).toBe(2)
+  expect(operations[0]!.assessment.result).toBeNull()
+  expect(operations[1]!.assessment.result).toBeNull()
+  expect(operations[2]!.assessment.result?.evidenceRevision).toBe(2)
 
   expect(
-    operations[0].trace.stages.some(
+    operations[0]!.trace.stages.some(
       (s: { name: string }) => s.name === 'D: projection'
     )
   ).toBe(false)
 
   expect(
-    operations[0].trace.decisions.some(
+    operations[0]!.trace.decisions.some(
       (d: { action: string }) => d.action === 'core map question'
     )
   ).toBe(true)
 
   expect(
-    operations[1].trace.decisions.some(
+    operations[1]!.trace.decisions.some(
       (d: { action: string }) => d.action === 'observed answer gain'
     )
   ).toBe(true)

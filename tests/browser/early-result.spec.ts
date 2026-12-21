@@ -1,3 +1,4 @@
+import type { AssessmentResponse } from '../../lib/assessment/schema'
 import { startAssessment, mockEvaluation, skipSelfPlacement } from './fixtures'
 import { expect, test } from './fixtures'
 import { execFileSync } from 'node:child_process'
@@ -23,7 +24,7 @@ test('automatic results after the answer floor offer voluntary follow-ups and sc
         ],
         { input: JSON.stringify(input), encoding: 'utf8' }
       )
-    )
+    ) as AssessmentResponse
 
     return response
   })
