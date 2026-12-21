@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { expect, test } from 'vitest'
 import { loadBundle } from '@/lib/content/loader'
 import { createAssessment } from '@/lib/assessment/state'
@@ -521,8 +522,8 @@ test('result evidence sends only selected experiment candidates and preserves th
           ([pool, entries]) => Object.keys(entries).map((id) => `${pool}.${id}`)
         )
 
-        expect(new Set(supplied)).toEqual(referenced)
-        expect(context.completeParticipantEvidence?.[0]?.answer).toBe(text)
+        assert.deepEqual(new Set(supplied), referenced)
+        assert.equal(context.completeParticipantEvidence?.[0]?.answer, text)
       }
 
       const response = await fixture.evaluate(...args)
@@ -602,12 +603,12 @@ test('runtime keeps full answers and core results without generating excerpt req
       if (questions['experiment:influence']) {
         stages.push('projection')
 
-        expect(JSON.stringify(context.completeParticipantEvidence)).toContain(
-          text
+        assert.ok(
+          JSON.stringify(context.completeParticipantEvidence).includes(text)
         )
 
-        expect(questions).toHaveProperty('experiment:transformation')
-        expect(questions).toHaveProperty('experiment:pdoom:band')
+        assert.ok(Object.hasOwn(questions, 'experiment:transformation'))
+        assert.ok(Object.hasOwn(questions, 'experiment:pdoom:band'))
       }
 
       return fixture.evaluate(...args)

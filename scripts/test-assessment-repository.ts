@@ -101,7 +101,7 @@ try {
 
   ids.push(located.id!)
 
-  const countries = await pool.query(
+  const countries = await pool.query<{ id: string; country: string | null }>(
     'SELECT id, country FROM assessments WHERE id = ANY($1::uuid[])',
     [[id, located.id]]
   )

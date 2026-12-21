@@ -173,7 +173,12 @@ try {
   await repo.remove(owner, id)
 
   const lineage = (
-    await pool.query(
+    await pool.query<{
+      is_fork: boolean
+      source_assessment_id: string | null
+      source_snapshot_id: string | null
+      country: string | null
+    }>(
       'SELECT is_fork, source_assessment_id, source_snapshot_id, country FROM assessments WHERE id=$1',
       [fork.id]
     )

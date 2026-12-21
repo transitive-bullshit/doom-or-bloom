@@ -185,16 +185,18 @@ console.log(
 // translation file that exists must be current too.
 const l10nRoot = path.join(process.cwd(), 'content/l10n')
 
-const required = locales
-  .filter((locale) => locale !== defaultLocale)
-  .flatMap((locale) => [
-    ...supportedContentVersions.map((version) => ({
-      locale,
-      kind: 'release' as L10nKind,
-      version
-    })),
-    { locale, kind: 'rubric' as L10nKind, version: versions.rubric }
-  ])
+const required = locales.flatMap((locale) =>
+  locale === defaultLocale
+    ? []
+    : [
+        ...supportedContentVersions.map((version) => ({
+          locale,
+          kind: 'release' as L10nKind,
+          version
+        })),
+        { locale, kind: 'rubric' as L10nKind, version: versions.rubric }
+      ]
+)
 
 const present = existsSync(l10nRoot)
   ? readdirSync(l10nRoot).flatMap((locale) =>

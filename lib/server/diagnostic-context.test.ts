@@ -39,11 +39,9 @@ test('concurrent request contexts stay isolated and explicit operation IDs win',
   release()
   await first
 
-  expect(logs.map((log) => JSON.parse(log).requestId)).toEqual([
-    'second',
-    'first',
-    'operation-key'
-  ])
+  expect(
+    logs.map((log) => (JSON.parse(log) as { requestId?: string }).requestId)
+  ).toEqual(['second', 'first', 'operation-key'])
 
   expect(diagnosticContext()).toBeUndefined()
   expect(logs.join('')).not.toContain('private')

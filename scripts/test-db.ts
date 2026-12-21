@@ -24,13 +24,13 @@ async function signIn() {
   )
 
   assert.equal(response.status, 200)
-  const data = await response.json()
+  const data = (await response.json()) as { user: { id: string } }
   owners.push(data.user.id)
   const cookieHeader = response.headers.get('set-cookie')!
   assert.match(cookieHeader, /HttpOnly/i)
   assert.match(cookieHeader, /SameSite=Lax/i)
   const cookie = cookieHeader.split(';')[0]!
-  return { id: data.user.id as string, cookie }
+  return { id: data.user.id, cookie }
 }
 
 try {
@@ -83,12 +83,12 @@ try {
     true
   )
 
-  const lifetime = await pool.query(
+  const lifetime = await pool.query<{ seconds: string }>(
     'SELECT extract(epoch from (expires_at - created_at)) AS seconds FROM session WHERE user_id=$1',
     [first.id]
   )
 
-  assert.ok(Number(lifetime.rows[0].seconds) >= 364 * 86400)
+  assert.ok(Number(lifetime.rows[0]?.seconds) >= 364 * 86400)
 
   await pool.query(
     "UPDATE session SET expires_at = now() - interval '1 second' WHERE user_id=$1",
