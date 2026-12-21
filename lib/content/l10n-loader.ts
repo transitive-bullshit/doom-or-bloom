@@ -44,6 +44,7 @@ export function readL10n(
 export function readRelease(version: string) {
   if (!/^[a-zA-Z0-9._-]+$/u.test(version)) throw new Error('Invalid version')
   const file = (name: string) => `content/releases/${version}/${name}`
+
   return {
     prompts: z.array(promptSchema).parse(read(file('prompts.json'))),
     findings: z.array(findingSchema).parse(read(file('findings.json'))),
@@ -75,21 +76,26 @@ export function authoredText(
   const id = `${locale}:${versions.content}:${versions.rubric}`
   if (cache.has(id)) return cache.get(id)!
   let text: AuthoredText | null = null
+
   if (
     supportedContentVersions.some((version) => version === versions.content)
   ) {
     const release = readRelease(versions.content)
+
     const rubric = existsSync(
       path.join(process.cwd(), 'content/rubrics', versions.rubric)
     )
       ? readRubric(versions.rubric)
       : null
+
     const releaseL10n = readL10n(locale, 'release', versions.content)
     const rubricL10n = readL10n(locale, 'rubric', versions.rubric)
+
     const entry = (file: L10nFile | null, key: string, source: string) => ({
       source,
       text: translated(file, key, source)
     })
+
     text = {
       prompts: Object.fromEntries(
         release.prompts.map((prompt) => [
@@ -109,6 +115,7 @@ export function authoredText(
           Object.fromEntries(
             resourceFields.flatMap((field) => {
               const source = resource[field]
+
               return source === undefined
                 ? []
                 : [
@@ -144,6 +151,7 @@ export function authoredText(
       )
     }
   }
+
   cache.set(id, text)
   return text
 }
@@ -159,10 +167,12 @@ export function authoredTextFor(
 ): AuthoredText | null {
   const text = authoredText(locale, versions)
   if (!text) return null
+
   const pick = <T>(entries: Record<string, T>, ids: string[] = []) =>
     Object.fromEntries(
       Object.entries(entries).filter(([id]) => ids.includes(id))
     )
+
   return {
     prompts: pick(text.prompts, used.promptIds),
     findings: pick(text.findings, used.findingIds),
@@ -174,10 +184,12 @@ export function authoredTextFor(
 /** Each question's recovery copy in a locale, by prompt ID. */
 export function recoveryCopy(locale: Locale, contentVersion: string) {
   const release = readRelease(contentVersion)
+
   const file =
     locale === defaultLocale
       ? null
       : readL10n(locale, 'release', contentVersion)
+
   return Object.fromEntries(
     release.prompts.map((prompt) => [
       prompt.id,

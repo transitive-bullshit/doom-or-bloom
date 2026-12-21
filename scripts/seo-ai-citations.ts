@@ -47,17 +47,23 @@ const { values } = parseArgs({
     concurrency: { type: 'string', default: '8' }
   }
 })
+
 if (values['dry-run'] === values['allow-paid'])
   throw new Error('Choose --dry-run or --allow-paid --max-cost=<usd>')
+
 const maxCost = Number(values['max-cost'])
+
 if (values['allow-paid'] && !(maxCost > 0 && maxCost <= 1))
   throw new Error('--max-cost must be greater than 0 and at most $1')
+
 if (!Object.hasOwn(modelRates, values.model!))
   throw new Error(
     `--model must be one of ${Object.keys(modelRates).join(', ')}`
   )
+
 const model = values.model as CitationModel
 const concurrency = Number(values.concurrency)
+
 if (!Number.isInteger(concurrency) || concurrency < 1)
   throw new Error('--concurrency must be a positive whole number')
 
@@ -67,11 +73,13 @@ if (!Number.isInteger(concurrency) || concurrency < 1)
 // lower (about $0.011 on gpt-5-nano), and the cap holds even in the worst case.
 const maxSearches = 3
 const maxOutputTokens = 6000
+
 const answerBound = replyCost(model, {
   inputTokens: 128_000 * maxSearches,
   outputTokens: maxOutputTokens,
   searches: maxSearches
 })
+
 // Asked as written, with no instructions, from an approximate US location.
 // Every answer searches at least once.
 const request = {
@@ -93,11 +101,14 @@ const request = {
 console.log(
   `${aiQuestions.length} questions to ${model} with web search, at most about $${(answerBound * aiQuestions.length).toFixed(2)} (up to ${maxSearches} searches per answer):`
 )
+
 for (const question of aiQuestions)
   console.log(`  ${question.id.padEnd(28)} ${question.question}`)
+
 if (values['dry-run']) process.exit(0)
 
 const apiKey = process.env.OPENAI_API_KEY?.trim()
+
 if (!apiKey)
   throw new Error(
     "Missing OPENAI_API_KEY. Run from a login shell that has it: bash -lc 'pnpm seo:ai-citations …'"
@@ -136,6 +147,7 @@ async function errorCode(response: Response) {
   try {
     const body = (await response.json()) as { error?: { code?: unknown } }
     const code = body.error?.code
+
     return typeof code === 'string' && /^[a-z0-9_]{1,64}$/u.test(code)
       ? ` ${code}`
       : ''
@@ -150,11 +162,15 @@ async function ask(question: AiQuestion): Promise<QuestionResult> {
     status: 'failed',
     error
   })
+
   const body = JSON.stringify({ ...request, input: question.question })
+
   for (let attempt = 1; ; attempt++) {
     if (spent + unresolved + reserved + answerBound > maxCost)
       return failed(`skipped to stay under the $${maxCost} cap`)
+
     reserved += answerBound
+
     const response = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: {
@@ -164,21 +180,28 @@ async function ask(question: AiQuestion): Promise<QuestionResult> {
       body,
       signal: AbortSignal.timeout(180_000)
     }).catch(() => null)
+
     reserved -= answerBound
+
     if (!response) {
       // Timed out or dropped after it may have been accepted and billed.
       unresolved += answerBound
       record(question, answerBound, { unresolved: true })
     }
+
     if (!response || response.status === 429 || response.status >= 500) {
       if (attempt >= 3)
         return failed(`HTTP ${response?.status ?? 'transport'} after 3 tries`)
+
       await sleep(3000 * attempt)
       continue
     }
+
     if (!response.ok)
       return failed(`HTTP ${response.status}${await errorCode(response)}`)
+
     let reply
+
     try {
       reply = readReply(await response.json())
     } catch {
@@ -187,6 +210,7 @@ async function ask(question: AiQuestion): Promise<QuestionResult> {
       record(question, answerBound, { unreadable: true })
       return failed('unreadable reply')
     }
+
     const usd = replyCost(model, reply.usage)
     spent += usd
     record(question, usd, reply.usage)
@@ -199,6 +223,7 @@ async function ask(question: AiQuestion): Promise<QuestionResult> {
 const startedAt = new Date()
 const date = startedAt.toISOString().slice(0, 10)
 const results = await pMap(aiQuestions, ask, { concurrency })
+
 const run: CitationRun = {
   version: 1,
   date,
@@ -210,17 +235,21 @@ const run: CitationRun = {
   unresolvedUsd: unresolved,
   results
 }
+
 const directory = 'work/seo/ai-citations'
 mkdirSync(path.join(root, directory), { recursive: true })
 // Save the paid run first, so nothing below can lose it.
 const file = `${directory}/${runFileName(date, model)}`
 writeFileSync(path.join(root, file), `${JSON.stringify(run, null, 2)}\n`)
+
 const previousName = previousRunFile(
   readdirSync(path.join(root, directory)),
   date,
   model
 )
+
 let previous: CitationRun | null = null
+
 if (previousName)
   try {
     previous = JSON.parse(
@@ -229,11 +258,15 @@ if (previousName)
   } catch {
     console.warn(`Couldn't read ${previousName}; skipping the comparison.`)
   }
+
 console.log(`\n${formatSummary(run, previous)}`)
+
 const possible = unresolved
   ? ` plus up to $${unresolved.toFixed(3)} for requests that got no response`
   : ''
+
 console.log(
   `\nWrote ${file}. Spent about $${spent.toFixed(3)}${possible} (ledger ${ledger}).`
 )
+
 if (results.some((result) => result.status === 'failed')) process.exitCode = 1

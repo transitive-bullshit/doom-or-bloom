@@ -23,6 +23,7 @@ export function Harness({
   const picker = useRef<HTMLElement>(null)
   const highlight = useRef<HTMLSpanElement>(null)
   const buttons = useRef<Array<HTMLButtonElement | null>>([])
+
   const choose = (index: number) => {
     setActive(index)
     setReplay((n) => n + 1)
@@ -30,33 +31,41 @@ export function Harness({
     url.searchParams.set('v', String(index + 1))
     window.history.replaceState(null, '', url)
   }
+
   useLayoutEffect(() => {
     const measure = () => {
       const button = buttons.current[active]
+
       if (button && highlight.current) {
         highlight.current.style.width = `${button.offsetWidth}px`
         highlight.current.style.transform = `translateX(${button.offsetLeft}px)`
       }
     }
+
     measure()
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
   }, [active])
+
   useEffect(() => {
     let second = 0
+
     const first = requestAnimationFrame(() => {
       second = requestAnimationFrame(() =>
         picker.current?.setAttribute('data-ready', '')
       )
     })
+
     return () => {
       cancelAnimationFrame(first)
       cancelAnimationFrame(second)
     }
   }, [])
+
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement
+
       if (
         /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) ||
         target.isContentEditable ||
@@ -66,7 +75,9 @@ export function Harness({
         event.shiftKey
       )
         return
+
       const number = Number(event.key)
+
       if (number >= 1 && number <= variants.length) choose(number - 1)
       else if (event.key === 'ArrowRight') {
         event.preventDefault()
@@ -76,10 +87,13 @@ export function Harness({
         choose((active - 1 + variants.length) % variants.length)
       } else if (event.key.toLowerCase() === 'r') setReplay((n) => n + 1)
     }
+
     document.addEventListener('keydown', keydown)
     return () => document.removeEventListener('keydown', keydown)
   }, [active])
+
   const Variant = variants[active]!
+
   return (
     <>
       <div className={active === 0 ? 'landing-stage' : 'map-lab-stage'}>
@@ -97,6 +111,7 @@ export function Harness({
         />
         {names.map((name, index) => (
           <button
+            type='button'
             key={name}
             className='proto-picker-item'
             data-active={index === active ? '' : undefined}

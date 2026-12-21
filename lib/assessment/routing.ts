@@ -8,11 +8,14 @@ export function candidatePrompts(state: Assessment, prompts: Prompt[]) {
   const support = new Map(
     evidenceReadiness(state).dimensions.map((d) => [d.vector, d.contribution])
   )
+
   const previous = currentPrompt(state)
   const horizonMissing = timelineContext(state) === null
   const timingUnexplored = horizonMissing && !timelineUnknown(state)
+
   return prompts.map((prompt) => {
     const uses = state.prompts.filter((p) => p.promptId === prompt.id).length
+
     const reason =
       prompt.family === 'root'
         ? 'root already issued'
@@ -45,7 +48,9 @@ export function candidatePrompts(state: Assessment, prompts: Prompt[]) {
                             )
                           ? 'coverage exclusion'
                           : null
+
     const convictionMissing = !state.answers.some((a) => a.hasConviction)
+
     const missing =
       (prompt.family === 'timeline' && timingUnexplored) ||
       (prompt.noveltyGroup === 'conviction' && convictionMissing)
@@ -54,6 +59,7 @@ export function candidatePrompts(state: Assessment, prompts: Prompt[]) {
             (sum, vector) => sum + 1 - (support.get(vector) ?? 0),
             0
           ) / prompt.targets.length
+
     const repetition = state.prompts.some(
       (p) =>
         prompts.find((item) => item.id === p.promptId)?.noveltyGroup ===
@@ -61,12 +67,14 @@ export function candidatePrompts(state: Assessment, prompts: Prompt[]) {
     )
       ? 1
       : 0
+
     const calibration =
       timingUnexplored &&
       prompt.family === 'timeline' &&
       state.answers.length < 3
         ? 1
         : 0
+
     return { prompt, reason, missing, repetition, calibration }
   })
 }
@@ -87,37 +95,46 @@ export function mapGapQuestion(
   const available = (id: string) =>
     prompts.some((prompt) => prompt.id === id && !prompt.retired) &&
     !state.prompts.some((prompt) => prompt.promptId === id)
+
   const probability = (answer: ModelAnswer | undefined, key: string) =>
     answer?.type === 'choice' ? (answer.probabilities[key] ?? 0) : null
+
   const overall = answers['facet:overall_outlook']
+
   if (
     available('impact.overall') &&
     (probability(overall, 'not_expressed') ?? 0) >= 0.35 &&
     (probability(overall, 'explicitly_unknown') ?? 1) < 0.5
   )
     return 'impact.overall'
+
   if (
     available('transformation.ultimate') &&
     (probability(answers['experiment:transformation'], 'explicitly_unknown') ??
       0) < 0.5
   )
     return 'transformation.ultimate'
+
   // P(doom) is best effort; "no idea" still counts as an answer.
   if (
     available('risk.chance') &&
     !state.prompts.some((prompt) => prompt.promptId === 'risk.catastrophe')
   )
     return 'risk.chance'
+
   // With the core questions settled, a reading split between two neighboring
   // outlook levels gets one question that names both readings.
   const split = splitOutlook(answers['facet:outlook_orientation'])
+
   const askedSplit = state.prompts.some(
     (issued) =>
       prompts.find((prompt) => prompt.id === issued.promptId)?.trigger ===
       'split_outlook'
   )
+
   if (split && !askedSplit && available(splitOutlookPrompt(split)))
     return splitOutlookPrompt(split)
+
   return null
 }
 
@@ -136,15 +153,19 @@ export const splitOutlookPrompt = (pair: string) => `outlook.lean.${pair}`
  */
 export function splitOutlook(answer: ModelAnswer | undefined) {
   if (answer?.type !== 'choice') return null
+
   const levels = [0, 1, 2, 3, 4].map(
     (level) => answer.probabilities[String(level)] ?? 0
   )
+
   const mass = levels.reduce((sum, probability) => sum + probability, 0)
   // An unplaced outlook is a different gap, not a split reading.
   if (mass < 0.7) return null
+
   const [top, next] = levels
     .map((probability, level) => ({ probability: probability / mass, level }))
     .sort((a, b) => b.probability - a.probability || a.level - b.level)
+
   if (
     !top ||
     !next ||
@@ -153,6 +174,7 @@ export function splitOutlook(answer: ModelAnswer | undefined) {
     Math.abs(top.level - next.level) !== 1
   )
     return null
+
   const low = Math.min(top.level, next.level)
   return `${low}-${low + 1}` as (typeof splitOutlookPairs)[number]
 }
@@ -165,7 +187,9 @@ export function rankCandidates(
 ) {
   const normalized = (id: string) =>
     answers[id]?.type === 'score' ? answers[id].score / 3 : 0
+
   const weights = rubric.routingWeights
+
   return candidatePrompts(state, prompts)
     .filter((item) => !item.reason && answers[`${item.prompt.id}:coverage`])
     .map((item) => {
@@ -173,13 +197,16 @@ export function rankCandidates(
         item.prompt.targets.reduce((sum, vector) => {
           const position = answers[`outlook:${vector}:position`]
           if (position?.type !== 'choice') return sum
+
           const directlyAnswered = state.answers.some((answer) => {
             const issued = state.prompts.find(
               (p) => p.id === answer.promptInstanceId
             )
+
             const prompt = prompts.find((p) => p.id === issued?.promptId)
             return prompt?.targets.length === 1 && prompt.targets[0] === vector
           })
+
           // Broad opening uncertainty may concern the net balance, not each
           // component. Offer one direct elicitation; accept unknown after it.
           return (
@@ -190,34 +217,43 @@ export function rankCandidates(
               : (position.probabilities.explicitly_unknown ?? 0))
           )
         }, 0) / item.prompt.targets.length
+
       const coverage =
         normalized(`${item.prompt.id}:coverage`) * (1 + positionGap * 0.25)
+
       // A distribution's small nonzero score is not evidence that an issue exists.
       const hasIssue = (kind: 'ambiguity' | 'tension') =>
         state.unresolved.some(
           (issue) =>
             issue.kind === kind && item.prompt.targets.includes(issue.vector)
         )
+
       const ambiguity = hasIssue('ambiguity')
         ? normalized(`${item.prompt.id}:ambiguity`)
         : 0
+
       const tension = hasIssue('tension')
         ? normalized(`${item.prompt.id}:tension`)
         : 0
+
       const noveltyAnswer = answers[`${item.prompt.id}:novelty`]
       const gap = answers[`${item.prompt.id}:gap`]
+
       const answerableGap =
         gap?.type === 'choice'
           ? (gap.probabilities.unasked ?? 0) + (gap.probabilities.partial ?? 0)
           : 1
+
       const novelty = Math.min(
         noveltyAnswer?.type === 'noul' ? noveltyAnswer.noul : 0,
         answerableGap
       )
+
       // Grounding and crux questions compete on their own value; their former
       // bonuses existed only to satisfy the retired central-basis gate.
       const noveltyThreshold = followUpNoveltyThreshold
       const projection = normalized(`${item.prompt.id}:projection`)
+
       const priority =
         weights.coverage * coverage +
         weights.ambiguity * ambiguity +
@@ -225,6 +261,7 @@ export function rankCandidates(
         weights.projection * projection -
         weights.effort * item.prompt.effort -
         weights.repetition * item.repetition
+
       return {
         ...item,
         coverage,

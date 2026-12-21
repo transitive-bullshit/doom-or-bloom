@@ -38,6 +38,7 @@ const StageView = memo(function StageView({
   dimensions: DimensionDefinition[]
 }) {
   const [open, setOpen] = useState(true)
+
   const exchanges = useMemo(
     () =>
       stage.requests?.map((request) => ({
@@ -52,6 +53,7 @@ const StageView = memo(function StageView({
       })),
     [stage]
   )
+
   const stageRequest = useMemo(
     () => ({
       state: stage.state,
@@ -60,10 +62,12 @@ const StageView = memo(function StageView({
     }),
     [stage]
   )
+
   const stageResponse = useMemo(
     () => ({ model: stage.model, answers: stage.answers, usage: stage.usage }),
     [stage]
   )
+
   return (
     <Collapsible
       open={open}
@@ -213,9 +217,11 @@ export function DebugPanel({
 }) {
   const [open, setOpen] = useState(false)
   const historyId = useId()
+
   const traceProvider =
     operations.find((entry) => entry.trace.requestId === trace?.requestId)
       ?.provider ?? provider
+
   const localState = useMemo(
     () => ({
       counters: {
@@ -234,6 +240,7 @@ export function DebugPanel({
     }),
     [assessment]
   )
+
   return (
     <section className='mt-8 border-t pt-6'>
       {process.env.NODE_ENV === 'development' && (
@@ -298,6 +305,7 @@ export function DebugPanel({
                           (entry) =>
                             entry.trace.requestId === event.target.value
                         )
+
                         if (selected) onSelectTrace(selected.trace)
                       }}
                     >

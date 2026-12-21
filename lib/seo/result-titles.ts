@@ -36,6 +36,7 @@ export const changeReadings = [
   'sweeping',
   'profound'
 ] as const
+
 export type OutlookReading = (typeof outlookReadings)[number]
 export type ChangeReading = (typeof changeReadings)[number] | 'unsettled'
 
@@ -54,6 +55,7 @@ export function mapReadings(saved: Result): {
 } {
   const result = presentResult(saved)
   const { x, y } = resultPoint(result)
+
   return {
     outlook: x === null ? null : outlookReadings[level(x)]!,
     change:
@@ -72,6 +74,7 @@ export function renderResultTitle(
 ) {
   if (!outlook) return t('Profiles.sharedTitle')
   const phrase = t(`Profiles.resultTitle.outlook.${outlook}`)
+
   return change
     ? t('Profiles.resultTitle.full', {
         outlook: phrase,
@@ -103,22 +106,27 @@ export function resultDescription(
   name?: string | null
 ) {
   const result = presentResult(saved)
+
   // Like the page, ignore an experiment from an older evidence revision.
   const pdoom =
     result.experiment?.evidenceRevision === result.evidenceRevision
       ? result.experiment.pdoom
       : null
+
   const source = pdoom
     ? (pdoom.source ?? (pdoom.adjustment ? 'inferred' : 'stated'))
     : null
+
   // An unclear inference has no single number to quote.
   const token =
     pdoom?.token && pdoom.token !== unclearToken
       ? pdoomTokenLabel(t, pdoom.token)
       : null
+
   const names = closestPersonas(result, personas).map(({ name }) => name)
   const estimate = token ? (source === 'inferred' ? 'rough' : 'stated') : ''
   const kind = `${estimate}${names.length ? (estimate ? 'Closest' : 'closest') : ''}`
+
   return t('Profiles.resultDescription', {
     kind: kind || 'other',
     worldview: name

@@ -6,6 +6,7 @@ import { personaComparison } from '@/lib/sharing/compare-data'
 // who started from their page. Unfeatured users are included.
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
+
 export async function GET(
   _request: Request,
   context: RouteContext<'/api/personas/[slug]/comparison'>
@@ -14,12 +15,15 @@ export async function GET(
     .string()
     .regex(/^[a-z0-9_-]{1,80}$/)
     .safeParse((await context.params).slug)
+
   const profile = slug.success ? await loadPersona(slug.data) : null
+
   if (!profile)
     return Response.json(
       { code: 'not_found' },
       { status: 404, headers: { 'Cache-Control': 'no-store' } }
     )
+
   return Response.json(personaComparison(profile.person), {
     headers: {
       // Public profile data, refreshed like the profile page.

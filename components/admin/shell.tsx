@@ -32,6 +32,7 @@ const navigation = [
   { href: '/admin/assessments', title: 'Assessments', icon: ListChecks },
   { href: '/admin/users', title: 'Users', icon: Users }
 ]
+
 function AdminNavigation({ target }: { target: string }) {
   const pathname = usePathname()
   const search = useSearchParams()
@@ -39,6 +40,7 @@ function AdminNavigation({ target }: { target: string }) {
   const filters = new URLSearchParams(search)
   filters.delete('page')
   filters.delete('snapshot')
+
   return (
     <Sidebar
       style={{ position: 'sticky', top: '1rem', height: 'calc(100svh - 8rem)' }}
@@ -89,6 +91,7 @@ function AdminNavigation({ target }: { target: string }) {
     </Sidebar>
   )
 }
+
 export function AdminShell({
   children,
   target
@@ -97,6 +100,7 @@ export function AdminShell({
   target: string
 }) {
   const router = useRouter()
+
   return (
     <SidebarProvider
       className='mx-auto min-h-[70svh] max-w-[1500px] items-start px-3 [&_[data-slot=sidebar-gap]]:hidden'

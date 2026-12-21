@@ -17,6 +17,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Metadata')
+
   return {
     metadataBase: new URL(siteUrl),
     title: 'Doom or Bloom',
@@ -32,6 +33,7 @@ export default async function RootLayout({
   children: ReactNode
 }) {
   const locale = await getLocale()
+
   return (
     <html lang={languageTag(locale)} suppressHydrationWarning>
       <body>

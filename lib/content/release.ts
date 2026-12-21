@@ -19,6 +19,7 @@ export function validateRequiredSourceReview(bundle: Bundle, intake: Intake) {
             )
         ))
   )
+
   if (unresolved.length)
     throw new Error(
       `Required source incorporation/review is incomplete (${unresolved.length} originals). Resolve access, compatible mappings and human review before freezing.`

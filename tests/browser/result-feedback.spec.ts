@@ -5,16 +5,19 @@ test('participants place themselves before the reveal and can say whether the re
 }, testInfo) => {
   await startAssessment(page)
   const id = new URL(page.url()).pathname.split('/').at(-1)!
+
   // Fixture judgments place the map after one answer; this does not test live semantics.
   await page
     .getByLabel('Your answer', { exact: true })
     .fill('I expect useful tools and serious risks, depending on oversight.')
+
   await page.getByRole('button', { name: /^Continue/ }).click()
   await page.getByRole('button', { name: 'View my results' }).click()
 
   await expect(
     page.getByRole('heading', { name: 'Your results are ready', exact: true })
   ).toBeVisible()
+
   const reveal = page.getByRole('button', { name: 'Show where I landed' })
   await expect(reveal).toBeDisabled()
   await expect(page.getByRole('img', { name: /^Doom–Bloom:/ })).toHaveCount(0)
@@ -30,21 +33,28 @@ test('participants place themselves before the reveal and can say whether the re
   await expect(
     page.getByRole('heading', { name: 'Results', exact: true })
   ).toBeVisible()
+
   await expect(page.getByText('Your guess', { exact: true })).toBeVisible()
+
   await expect(
     page.getByText(/^Your answers read as|^Close to where you placed yourself/)
   ).toBeVisible()
+
   const feedback = page.getByRole('region', { name: 'Result feedback' })
   await expect(feedback.getByText('Does this feel right?')).toBeVisible()
   await feedback.getByRole('button', { name: 'Not quite' }).click()
+
   await feedback
     .getByRole('button', { name: 'I’m more hopeful than this' })
     .click()
+
   await feedback
     .getByLabel('What feels off (optional)')
     .fill('I am more optimistic about oversight.')
+
   await feedback.getByRole('button', { name: 'Send' }).click()
   await expect(feedback.getByText(/Thanks for telling us/)).toBeVisible()
+
   await page.screenshot({
     path: testInfo.outputPath('result-feedback.png'),
     fullPage: true
@@ -52,13 +62,16 @@ test('participants place themselves before the reveal and can say whether the re
 
   const saved = await page.request.get(`/api/assessments/${id}/feedback`)
   expect(saved.ok()).toBe(true)
+
   const { feedback: items } = (await saved.json()) as {
     feedback: Array<{ kind: string; payload: Record<string, unknown> }>
   }
+
   expect(items.map((item) => item.kind).sort()).toEqual([
     'agreement',
     'self_placement'
   ])
+
   expect(
     items.find((item) => item.kind === 'agreement')?.payload
   ).toMatchObject({
@@ -68,20 +81,26 @@ test('participants place themselves before the reveal and can say whether the re
     // The server records what was displayed alongside the rating.
     shown: { x: expect.any(Number), y: expect.any(Number) }
   })
+
   const guess = items.find((item) => item.kind === 'self_placement')
     ?.payload as { guess: { x: number; y: number } }
+
   expect(guess.guess.x).toBeGreaterThan(0.6)
   expect(guess.guess.y).toBeGreaterThan(0.6)
 
   // A reveal is never offered twice, and saved feedback is shown again.
   await page.reload()
+
   await expect(
     page.getByRole('heading', { name: 'Results', exact: true })
   ).toBeVisible()
+
   await expect(
     page.getByRole('heading', { name: 'Your results are ready' })
   ).toHaveCount(0)
+
   await expect(page.getByText('Your guess', { exact: true })).toBeVisible()
+
   await expect(
     page
       .getByRole('region', { name: 'Result feedback' })
@@ -93,9 +112,11 @@ test('a large placement gap offers one question, and answering it updates the re
   page
 }, testInfo) => {
   await startAssessment(page)
+
   await page
     .getByLabel('Your answer', { exact: true })
     .fill('I expect useful tools and serious risks, depending on oversight.')
+
   await page.getByRole('button', { name: /^Continue/ }).click()
   await page.getByRole('button', { name: 'View my results' }).click()
   // Fixture judgments place the result at the worried, low-change corner; a
@@ -110,29 +131,37 @@ test('a large placement gap offers one question, and answering it updates the re
   const question = page.getByRole('region', {
     name: 'A question about the difference'
   })
+
   await expect(
     question.getByText(
       'You placed yourself as more hopeful than your answers suggest. What gives you hope that we missed?'
     )
   ).toBeVisible()
+
   await page.screenshot({
     path: testInfo.outputPath('placement-question.png'),
     fullPage: true
   })
+
   await question.getByRole('button', { name: 'Answer this question' }).click()
+
   await page
     .getByLabel('Your answer', { exact: true })
     .fill('I expect people to adapt and share the gains over time.')
+
   await page.getByRole('button', { name: /^Continue/ }).click()
 
   // The answer returns straight to an updated result, and the question is not offered again.
   await expect(
     page.getByRole('heading', { name: 'Results', exact: true })
   ).toBeVisible()
+
   await expect(
     page.getByRole('heading', { name: 'Your results are ready' })
   ).toHaveCount(0)
+
   await expect(page.getByText(/^Your answers read as/)).toBeVisible()
+
   await expect(
     page.getByRole('region', { name: 'A question about the difference' })
   ).toHaveCount(0)

@@ -25,6 +25,7 @@ export function CompareToggle({
   onShownChange: (shown: boolean) => void
 }) {
   const t = useTranslations('Compare')
+
   return (
     <ToggleGroup
       type='single'

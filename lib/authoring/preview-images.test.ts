@@ -14,6 +14,7 @@ test('social metadata wins; structured article and responsive hero images surviv
   <img src="/tracking.gif" width="1">
   <main><img class="hero" src="/small.jpg" srcset="/medium.jpg 640w, /large.jpg 1200w">
   <img src="/author-avatar.jpg"></main>`
+
   expect(previewImages(html, 'https://example.com/story')).toEqual([
     { url: 'https://example.com/social.jpg', kind: 'social' },
     { url: 'https://example.com/article.jpg', kind: 'article' },
@@ -40,11 +41,13 @@ test('descriptions prefer HTML metadata, decode entities and fall back to social
       '<meta property="og:description" content="Social"><meta name="description" content="  Science &amp;   progress  ">'
     )
   ).toBe('Science & progress')
+
   expect(
     previewDescription(
       '<meta name="description" content=" "><meta property="og:description" content="Social">'
     )
   ).toBe('Social')
+
   expect(previewDescription('<p>No metadata</p>')).toBeNull()
 })
 
@@ -52,14 +55,18 @@ test('YouTube preview lookup accepts video URL variants but not unrelated hosts 
   const expected = youtubeOembedUrl(
     'https://www.youtube.com/watch?v=pYXy-A4siMw'
   )
+
   expect(expected).toContain('https://www.youtube.com/oembed?')
   expect(youtubeOembedUrl('https://youtu.be/pYXy-A4siMw?t=12')).toBe(expected)
+
   expect(youtubeOembedUrl('https://m.youtube.com/shorts/pYXy-A4siMw')).toBe(
     expected
   )
+
   expect(
     youtubeOembedUrl('https://youtube.com.evil.test/watch?v=pYXy-A4siMw')
   ).toBeNull()
+
   expect(youtubeOembedUrl('https://youtube.com/@RobertMilesAI')).toBeNull()
 })
 
@@ -70,6 +77,7 @@ test('embedded YouTube episodes supply publisher thumbnails and touch icons prec
       'https://theinsideview.ai/rob'
     )
   ).toBe(youtubeOembedUrl('https://youtu.be/DyZye1GZtfk'))
+
   expect(
     previewIcons(
       '<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/touch.png">',

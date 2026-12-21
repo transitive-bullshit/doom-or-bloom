@@ -16,6 +16,7 @@ import {
   CardDescription,
   CardContent
 } from '@/components/ui/card'
+
 export default async function Page({
   searchParams
 }: {
@@ -23,10 +24,12 @@ export default async function Page({
 }) {
   await requireLocalAdmin()
   const filters = adminFilters(await searchParams)
+
   const [metrics, recent] = await Promise.all([
     overview(filters),
     listAssessments({ ...filters, page: 1 })
   ])
+
   return (
     <>
       <AdminHeading

@@ -43,6 +43,7 @@ export function journeyHashes(
 ) {
   const hash = (value: string) =>
     createHash('sha256').update(value).digest('hex')
+
   const collect = (directory: string): string[] =>
     readdirSync(directory, { withFileTypes: true })
       .flatMap((e) =>
@@ -53,12 +54,14 @@ export function journeyHashes(
             : []
       )
       .sort()
+
   const files = ['lib/assessment', 'lib/server', 'lib/journeys']
     .flatMap(collect)
     .filter(
       (file) =>
         includeMechanical || !file.startsWith('lib/journeys/mechanical/')
     )
+
   return {
     inputHash: hash(JSON.stringify(inputs)),
     engineHash: hash(
@@ -95,45 +98,58 @@ export async function runPersona(
 ): Promise<Journey> {
   if (!Number.isInteger(turns) || turns < 1 || turns > 12)
     throw new Error('Journey turn bound is 1–12')
+
   if (participant && live?.kind !== 'live')
     throw new Error(
       'Generated participants require the live assessment provider'
     )
+
   if (resume && (!resume.failedOperation || !live || participant))
     throw new Error(
       'Resume requires a saved failed operation and an evaluator, without a participant generator'
     )
+
   const source = live ?? mechanical?.provider
+
   if (transcript && (!live || participant || mechanical || resume))
     throw new Error('Transcript replay requires only a live evaluator')
+
   const fixed =
     transcript ?? (persona.id === fixedUserPersona.id ? fixedUserAnswers : null)
+
   if (!source || (!resume && !participant && !mechanical && !fixed))
     throw new Error(
       'Journey runs require an evaluator and generated participant; mechanical tests must supply an explicit adapter'
     )
+
   // A recorded transcript already contains any recovery exchange it had.
   const prelude = transcript
     ? []
     : (mechanical?.prelude ?? recoveryPreludes.get(persona.id) ?? [])
+
   let currentStage: NonNullable<Journey['failureStage']> = 'operation'
   let completedStages: DebugStage[] = []
   let failedOperation: FailedOperation | undefined
   let failedElapsedMs = 0
+
   const provider: Provider = {
     kind: source.kind,
     async evaluate(...args) {
       const questions = args[1]
       // The map ladder runs beside the projection, as part of that stage.
       const ladder = Object.keys(questions).some((id) => id.startsWith('map:'))
+
       currentStage = questions.disposition
         ? 'interpret'
         : ladder || Object.keys(questions).some((id) => id.endsWith(':score'))
           ? 'project'
           : 'route'
+
       const started = performance.now()
+
       try {
         const result = await source.evaluate(...args)
+
         const completed: DebugStage = {
           name:
             currentStage === 'interpret'
@@ -157,6 +173,7 @@ export async function runPersona(
           usage: result.usage,
           attempts: result.attempts
         }
+
         if (result.requests) completed.requests = result.requests
         completedStages.push(completed)
         return result
@@ -166,20 +183,25 @@ export async function runPersona(
       }
     }
   }
+
   let state = resume?.failedOperation
     ? structuredClone(resume.failedOperation.assessment)
     : createAssessment(
         `journey-${live ? randomUUID() : createHash('sha256').update(persona.id).digest('hex').slice(0, 20)}`,
         live ? versions.model : 'persona-script-v1'
       )
+
   if (!resume) {
     state.versions.content = bundle.manifest.contentVersion
     state.versions.rubric = bundle.manifest.rubricVersion
   }
+
   const steps: JourneyStep[] = structuredClone(resume?.steps ?? [])
+
   const participantExchanges: ParticipantExchange[] = structuredClone(
     resume?.participantExchanges ?? []
   )
+
   let pendingAnswer: string | null = resume?.pendingAnswer ?? null
   let firstReadyAnswer: number | null = resume?.firstReadyAnswer ?? null
   let error: string | null = null
@@ -187,9 +209,11 @@ export async function runPersona(
   let earlyResult = false
   const answerSnapshots = !mechanical
   let latestResult = resume?.result ?? null
+
   let latestResultAssessment = resume?.finalAssessment
     ? structuredClone(resume.finalAssessment)
     : null
+
   async function step(
     operation: Operation,
     reply?: { text: string; key: string },
@@ -201,6 +225,7 @@ export async function runPersona(
     const previous = state
     const before = evidenceReadiness(previous)
     const requestId = `${state.id}:step${steps.length + 1}`
+
     const response = await runAssessment(
       {
         requestId,
@@ -219,12 +244,15 @@ export async function runPersona(
         completedStages = err.trace.stages.filter(
           (stage) => Object.keys(stage.answers).length > 0
         )
+
         err = err.cause
       }
+
       const safe =
         err instanceof JourneyFailure
           ? err
           : new JourneyFailure('Assessment operation failed before completion.')
+
       failedOperation = {
         requestId,
         assessment: structuredClone(previous),
@@ -235,11 +263,15 @@ export async function runPersona(
         error: safe.message,
         attempts: safe.evaluation?.attempts ?? null
       }
+
       if (snapshot) failedOperation.snapshot = true
+
       if (safe.evaluation?.requests)
         failedOperation.requests = safe.evaluation.requests
+
       throw safe
     })
+
     if (snapshot) {
       const recorded = steps.at(-1)!
       recorded.result = response.assessment.result ?? undefined
@@ -247,10 +279,12 @@ export async function runPersona(
       delete recorded.resultUnavailable
       latestResult = response.assessment.result
       latestResultAssessment = structuredClone(response.assessment)
+
       if (recorded.trace && response.debug) {
         recorded.trace.stages.push(...response.debug.stages)
         recorded.trace.decisions.push(...response.debug.decisions)
       }
+
       recorded.stages.push(
         ...response.debug!.stages.map((s) => ({
           name: s.name,
@@ -260,16 +294,22 @@ export async function runPersona(
           usage: s.usage
         }))
       )
+
       return
     }
+
     state = response.assessment
     const readiness = evidenceReadiness(state)
+
     if (readiness.ready && firstReadyAnswer === null)
       firstReadyAnswer = state.answers.length
+
     const decision = response.debug!.decisions.find(
       (d) => d.action === 'routing priorities and tie-break by ID'
     )
+
     const rankings = rankingSchema.array().parse(decision?.detail ?? [])
+
     const recorded: JourneyStep = {
       ordinal: steps.length + 1,
       operation: operation.type as JourneyStep['operation'],
@@ -304,15 +344,19 @@ export async function runPersona(
       })),
       trace: response.debug
     }
+
     if (
       exerciseResults &&
       state.result &&
       ['results', 'capped'].includes(state.status)
     )
       recorded.result = state.result
+
     if (!answerSnapshots || operation.type === 'answer') steps.push(recorded)
+
     if (answerSnapshots && operation.type === 'answer') {
       recorded.resultState = projectionInput(state, bundle)
+
       if (state.result?.evidenceRevision === state.evidenceRevision) {
         recorded.result = state.result
         latestResult = state.result
@@ -320,14 +364,17 @@ export async function runPersona(
       } else if (readiness.ready) {
         recorded.resultUnavailable =
           'Projection did not complete; inspect the saved failure.'
+
         await step({ type: 'project' }, undefined, true)
       } else {
         recorded.resultUnavailable =
           'The real readiness gate does not yet allow a result.'
+
         latestResult = null
       }
     }
   }
+
   try {
     if (resume?.failedOperation) {
       await step(
@@ -335,10 +382,12 @@ export async function runPersona(
         undefined,
         resume.failedOperation.snapshot ?? false
       )
+
       pendingAnswer = null
       stopped = 'saved operation resumed'
     } else {
       for (const text of prelude) await step({ type: 'answer', text })
+
       if (
         prelude.length &&
         state.status === 'recovery' &&
@@ -347,9 +396,11 @@ export async function runPersona(
         )
       )
         await step({ type: 'retry' })
+
       for (let i = 0; i < (fixed ? fixed.length : turns); i++) {
         if (fixed) {
           const original = fixed[i]!
+
           // A reworded question replays the wording the answer was given to.
           const authored = bundle.prompts.find(
             (p) =>
@@ -357,10 +408,12 @@ export async function runPersona(
               (p.text === original.question ||
                 p.formerTexts?.includes(original.question))
           )
+
           if (!authored)
             throw new Error(
               'Fixed transcript question no longer matches its authored replay bundle'
             )
+
           // The original transcript is fixed, not answers transplanted onto a
           // newly selected question. Preserve the actual router decision in the prior step.
           if (
@@ -370,6 +423,7 @@ export async function runPersona(
             state.prompts = state.prompts.filter((p) =>
               state.answers.some((a) => a.promptInstanceId === p.id)
             )
+
             state = issuePrompt(state, {
               promptId: authored.id,
               text: original.question,
@@ -378,11 +432,14 @@ export async function runPersona(
               sourceEvidenceIds: []
             })
           }
+
           state.status = 'answering'
+
           await step(
             { type: 'answer', text: original.answer },
             { text: original.answer, key: 'fixed-original-answer' }
           )
+
           steps.at(-1)?.trace?.decisions.push({
             action: 'fixed transcript replay',
             detail: {
@@ -391,15 +448,19 @@ export async function runPersona(
               note: 'Next replay question is held fixed, regardless of the router recommendation.'
             }
           })
+
           if (state.answers.length !== i + 1)
             throw new Error('An original fixed answer was not accepted')
+
           stopped = 'fixed transcript replay complete'
           continue
         }
+
         if (state.status === 'capped') {
           stopped = 'app prompt cap reached'
           break
         }
+
         if (hasAnswered(state)) {
           if (state.status === 'results' && participant) {
             stopped = 'automatic result: no consequential unanswered follow-up'
@@ -411,17 +472,22 @@ export async function runPersona(
             break
           }
         }
+
         if (!canSubmit(state)) {
           stopped = 'recovery requires editorial inspection'
           break
         }
+
         const prompt = bundle.prompts.find(
           (p) => p.id === currentPrompt(state).promptId
         )
+
         if (!prompt)
           throw new Error('Chosen prompt is missing from the content bundle')
+
         if (participant) {
           currentStage = 'participant'
+
           const exchange = await participant.generate({
             persona,
             prompt: currentPrompt(state),
@@ -436,6 +502,7 @@ export async function runPersona(
                 ? prompt.recoveryVariants.clarification
                 : null
           })
+
           participantExchanges.push(exchange)
           pendingAnswer = exchange.response.text
           await step({ type: 'answer', text: pendingAnswer })
@@ -445,6 +512,7 @@ export async function runPersona(
           const reply = mechanical.reply(prompt)
           await step({ type: 'answer', text: reply.text }, reply)
         }
+
         if (
           state.status === 'recovery' &&
           ['exhausted', 'stopped', 'navigation'].includes(
@@ -454,6 +522,7 @@ export async function runPersona(
           stopped = 'paused for recovery or unavailable evidence'
           break
         }
+
         if (
           !answerSnapshots &&
           exerciseResults &&
@@ -462,6 +531,7 @@ export async function runPersona(
         ) {
           if (i === turns - 2) {
             await step({ type: 'project' })
+
             const component = state
               .result!.components.filter(
                 (c) => c.claim !== null && c.evidenceIds.length > 0
@@ -471,6 +541,7 @@ export async function runPersona(
                   Number(a.value !== null) - Number(b.value !== null) ||
                   b.range[1] - b.range[0] - (a.range[1] - a.range[0])
               )[0]
+
             if (component) {
               await step(
                 component.vector === 'catastrophic_risk'
@@ -492,6 +563,7 @@ export async function runPersona(
           }
         }
       }
+
       if (
         !answerSnapshots &&
         evidenceReadiness(state).ready &&
@@ -516,8 +588,10 @@ export async function runPersona(
       err instanceof JourneyFailure
         ? err.message
         : 'Run stopped before completing an operation. Inspect the saved exchanges and pending answer; check provider access, request/cost budgets or script coverage locally.'
+
     stopped = 'operation failed'
   }
+
   const journey: Journey = {
     personaId: persona.id,
     personaSnapshot: resume?.personaSnapshot
@@ -535,23 +609,31 @@ export async function runPersona(
     components:
       (answerSnapshots ? latestResult : state.result)?.components ?? []
   }
+
   if (participant || resume?.participantExchanges) {
     journey.participantExchanges = participantExchanges
     journey.pendingAnswer = pendingAnswer
   }
+
   if (error) journey.failureStage = currentStage
   if (failedOperation) journey.failedOperation = failedOperation
+
   if (live) {
     const snapshot = journey.personaSnapshot
+
     const statement =
       snapshot && 'statedPdoom' in snapshot ? snapshot.statedPdoom : undefined
+
     journey.result = applyPublicPdoom(journey.result, statement)
+
     for (const recorded of journey.steps)
       if (recorded.result)
         recorded.result = applyPublicPdoom(recorded.result, statement)!
   }
+
   if (live) {
     const final = answerSnapshots ? latestResultAssessment : state
+
     if (final && journey.result)
       journey.finalAssessment = {
         ...structuredClone(final),
@@ -560,6 +642,7 @@ export async function runPersona(
         eventMarkers: []
       }
   }
+
   return journey
 }
 
@@ -601,22 +684,29 @@ export async function runJourneySuite({
     throw new Error(
       'Live journey suites require Jev and a generated participant'
     )
+
   const bundle = loadBundle()
   const hashes = journeyHashes(bundle, { personas, fixedUserAnswers })
   const allPersonas = [...personas, fixedUserPersona]
+
   const selected = personaIds
     ? allPersonas.filter((p) => personaIds.includes(p.id))
     : personaId
       ? allPersonas.filter((p) => p.id === personaId)
       : allPersonas
+
   if (!selected.length) throw new Error('Unknown persona')
+
   if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 4)
     throw new Error('Journey concurrency must be between one and four')
+
   const createdAt = new Date().toISOString()
+
   const journeys = await pMap(
     selected,
     async (persona) => {
       await onStart?.(persona, { runId: id, createdAt, ...hashes })
+
       const journey = await runPersona(
         persona,
         bundle,
@@ -624,11 +714,13 @@ export async function runJourneySuite({
         live,
         persona.id === fixedUserPersona.id ? undefined : participant
       )
+
       await onJourney?.(journey)
       return journey
     },
     { concurrency }
   )
+
   const suite: JourneySuite = {
     schemaVersion: 1,
     id,
@@ -644,6 +736,7 @@ export async function runJourneySuite({
     requestBudget: budgetReport?.() ?? null,
     journeys
   }
+
   suite.participantModel = participant.model
   suite.answerSnapshots = true
   if (costReport) suite.cost = costReport()

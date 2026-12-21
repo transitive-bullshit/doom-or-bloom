@@ -28,8 +28,10 @@ import { cardFonts } from '../lib/sharing/card-fonts'
 const { values } = parseArgs({
   options: { source: { type: 'string', default: '/Library/Fonts' } }
 })
+
 const root = process.cwd()
 const work = mkdtempSync(path.join(tmpdir(), 'card-fonts-'))
+
 const fonttools = (...args: string[]) =>
   execFileSync(
     'uv',
@@ -40,13 +42,17 @@ const fonttools = (...args: string[]) =>
 /** Every character a locale's catalog and authored translations contain. */
 function catalogText(locale: CatalogCode) {
   let text = readFileSync(path.join(root, `messages/${locale}.json`), 'utf8')
+
   for (const kind of ['releases', 'rubrics']) {
     const directory = path.join(root, 'content/l10n', locale, kind)
+
     for (const file of readdirSync(directory))
       text += readFileSync(path.join(directory, file), 'utf8')
   }
+
   // Translated blog posts' titles, which their cards show.
   const blog = path.join(root, 'content/l10n', locale, 'blog')
+
   if (existsSync(blog))
     for (const file of readdirSync(blog).filter((name) =>
       name.endsWith('.mdx')
@@ -54,6 +60,7 @@ function catalogText(locale: CatalogCode) {
       text += readFileSync(path.join(blog, file), 'utf8').match(
         /^title: (.*)$/mu
       )?.[1]
+
   // Card dates, and the Chinese numerals of a typed P(doom) like 百分之三十.
   for (let month = 0; month < 12; month++)
     text += new Intl.DateTimeFormat(languageTag(locale), {
@@ -62,6 +69,7 @@ function catalogText(locale: CatalogCode) {
       year: 'numeric',
       timeZone: 'UTC'
     }).format(new Date(Date.UTC(2026, month, 28)))
+
   return `${text}百分之零〇一二两三四五六七八九十点`
 }
 
@@ -71,17 +79,22 @@ const sources: Record<string, string> = {
   NotoSansJP: 'NotoSansJP[wght].ttf',
   NotoSansSC: 'NotoSansSC[wght].ttf'
 }
+
 const coverage: Record<string, string> = {}
+
 for (const font of cardFonts) {
   const source = path.join(values.source!, sources[font.family]!)
+
   const characters = new Set(
     font.locales
       .flatMap((locale) => Array.from(catalogText(locale)))
       .filter((char) => font.script.test(char))
   )
+
   const textFile = path.join(work, `${font.family}.txt`)
   writeFileSync(textFile, [...characters].join(''))
   const subset = path.join(work, `${font.family}-subset.ttf`)
+
   // Keep every layout feature: Devanagari conjuncts, Thai mark placement and
   // the Japanese and Chinese locl forms depend on them.
   fonttools(
@@ -95,8 +108,10 @@ for (const font of cardFonts) {
     '--no-hinting',
     `--output-file=${subset}`
   )
+
   for (const face of font.faces) {
     const instance = path.join(work, `${face.file}.ttf`)
+
     fonttools(
       'varLib.instancer',
       subset,
@@ -108,6 +123,7 @@ for (const font of cardFonts) {
       '-o',
       instance
     )
+
     fonttools(
       'ttLib.woff2',
       'compress',
@@ -116,6 +132,7 @@ for (const font of cardFonts) {
       path.join(root, 'lib/sharing/fonts', face.file)
     )
   }
+
   coverage[font.family] = fonttools(
     'ttx',
     '-q',
@@ -131,10 +148,12 @@ for (const font of cardFonts) {
     .toSorted()
     .join('')
 }
+
 writeFileSync(
   path.join(root, 'lib/sharing/fonts/coverage.json'),
   `${JSON.stringify(coverage, null, 2)}\n`
 )
+
 console.log(
   cardFonts
     .flatMap((font) => font.faces.map((face) => face.file))
@@ -142,6 +161,7 @@ console.log(
       const size = readFileSync(
         path.join(root, 'lib/sharing/fonts', file)
       ).length
+
       return `${file}: ${(size / 1024).toFixed(0)} KB`
     })
     .join('\n')

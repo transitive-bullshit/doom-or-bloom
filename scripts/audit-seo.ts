@@ -7,6 +7,7 @@ import { defaultLocale, locales } from '../i18n/config'
 
 const origin = process.argv[2] ?? 'https://www.doom-or-bloom.com'
 const output = process.argv[3] ?? '/tmp/doom-seo-audit/production.json'
+
 // Portless hostnames resolve in Chrome; Node needs an explicit loopback lookup.
 async function fetchPage(
   url: string,
@@ -14,6 +15,7 @@ async function fetchPage(
 ): Promise<Response> {
   const parsed = new URL(url)
   if (!parsed.hostname.endsWith('.localhost')) return fetch(url, options)
+
   return new Promise((resolve, reject) => {
     http
       .get(
@@ -29,6 +31,7 @@ async function fetchPage(
         (response) => {
           const chunks: Buffer[] = []
           response.on('data', (chunk: Buffer) => chunks.push(chunk))
+
           response.on('end', () =>
             resolve(
               new Response(Buffer.concat(chunks), {
@@ -37,27 +40,34 @@ async function fetchPage(
               })
             )
           )
+
           response.on('error', reject)
         }
       )
       .on('error', reject)
   })
 }
+
 // Discover current database-backed public routes, not the authored persona fixture list.
 const directory = load(
   await (await fetchPage(`${origin}/sitemap.xml`)).text(),
   { xmlMode: true }
 )
+
 const paths = directory('loc')
   .map((_, element) => new URL(directory(element).text()).pathname)
   .get()
+
 const pages = []
+
 for (const path of paths) {
   const response = await fetchPage(`${origin}${path}`, {
     headers: { 'User-Agent': 'Twitterbot/1.0' }
   })
+
   const html = await response.text()
   const $ = load(html)
+
   const meta = Object.fromEntries(
     $('head meta')
       .toArray()
@@ -66,6 +76,7 @@ for (const path of paths) {
         $(element).attr('content')
       ])
   )
+
   pages.push({
     path,
     status: response.status,
@@ -83,9 +94,12 @@ for (const path of paths) {
     bytes: Buffer.byteLength(html)
   })
 }
+
 const files = []
+
 for (const path of ['/robots.txt', '/sitemap.xml', '/llms.txt']) {
   const response = await fetchPage(`${origin}${path}`)
+
   files.push({
     path,
     status: response.status,
@@ -93,7 +107,9 @@ for (const path of ['/robots.txt', '/sitemap.xml', '/llms.txt']) {
     text: await response.text()
   })
 }
+
 const images = []
+
 for (const url of new Set(
   pages
     .flatMap((p) => [p.meta['og:image'], p.meta['twitter:image']])
@@ -104,12 +120,15 @@ for (const url of new Set(
       .replace('https://doom-or-bloom.com', origin)
       .replace('https://www.doom-or-bloom.com', origin)
   )
+
   const bytes = Buffer.from(await response.arrayBuffer())
+
   const decoded = response.ok
     ? await sharp(bytes)
         .metadata()
         .catch(() => null)
     : null
+
   images.push({
     url,
     status: response.status,
@@ -120,7 +139,9 @@ for (const url of new Set(
     height: decoded?.height
   })
 }
+
 await mkdir(output.slice(0, output.lastIndexOf('/')), { recursive: true })
+
 await writeFile(
   output,
   JSON.stringify(
@@ -129,6 +150,7 @@ await writeFile(
     2
   )
 )
+
 console.log(
   JSON.stringify(
     {
@@ -147,32 +169,40 @@ console.log(
 
 if (process.argv.includes('--check')) {
   const canonicalOrigin = 'https://www.doom-or-bloom.com'
+
   for (const page of pages) {
     assert.equal(page.status, 200, page.path)
+
     assert.equal(
       new URL(page.canonical!).href,
       canonicalOrigin + page.path,
       page.path
     )
+
     assert.equal(page.meta['og:url'], page.canonical, page.path)
     assert.equal(page.meta['og:title'], page.title, page.path)
     assert.equal(page.meta['twitter:title'], page.title, page.path)
     assert.equal(page.meta['og:description'], page.meta.description, page.path)
+
     assert.equal(
       page.meta['twitter:description'],
       page.meta.description,
       page.path
     )
+
     assert.equal(page.meta['twitter:card'], 'summary_large_image', page.path)
     assert.equal(page.meta.robots, 'index, follow', page.path)
+
     assert(
       page.meta.description &&
         page.meta['og:image:alt'] &&
         page.meta['twitter:image:alt'],
       page.path
     )
+
     const ogImage = new URL(page.meta['og:image']!)
     assert.equal(ogImage.origin, canonicalOrigin, page.path)
+
     // Profiles and posts have their own cards; a translated post's card is
     // under its locale prefix (docs/SEO.md#where-things-live).
     if (
@@ -189,8 +219,10 @@ if (process.argv.includes('--check')) {
         page.path
       )
     }
+
     assert.equal(page.meta['twitter:image'], page.meta['og:image'], page.path)
   }
+
   for (const image of images) {
     assert.equal(image.status, 200, image.url)
     assert.equal(image.type, 'image/png', image.url)
@@ -198,11 +230,14 @@ if (process.argv.includes('--check')) {
     assert.equal(image.width, 1200, image.url)
     assert.equal(image.height, 630, image.url)
   }
+
   for (const file of files) assert.equal(file.status, 200, file.path)
+
   const sitemap = load(
     files.find((file) => file.path === '/sitemap.xml')!.text,
     { xmlMode: true }
   )
+
   assert.deepEqual(
     sitemap('loc')
       .map((_, el) => sitemap(el).text())
@@ -210,8 +245,10 @@ if (process.argv.includes('--check')) {
       .sort(),
     paths.map((path) => canonicalOrigin + path).sort()
   )
+
   const robots = files.find((file) => file.path === '/robots.txt')!.text
   assert(robots.includes('Allow: /'))
+
   assert.deepEqual(
     robots.split('\n').filter((line) => line.startsWith('Disallow:')),
     [
@@ -232,6 +269,7 @@ if (process.argv.includes('--check')) {
       '/public/assessments/*/data$'
     ].map((path) => `Disallow: ${path}`)
   )
+
   console.log(
     'All public metadata, social images, sitemap and crawler checks passed'
   )

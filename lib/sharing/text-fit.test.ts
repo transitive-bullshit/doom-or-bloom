@@ -5,6 +5,7 @@ test('estimates wider text for longer and full-width labels', () => {
   expect(textWidth('Your view', 12)).toBeLessThan(
     textWidth('Visión simulada', 12)
   )
+
   expect(textWidth('你的观点', 12)).toBeGreaterThan(textWidth('abcd', 12))
 })
 

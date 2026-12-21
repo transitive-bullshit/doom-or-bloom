@@ -18,6 +18,7 @@ export function participantLocale(
   const locale =
     (operation.type === 'answer' && operation.locale) ||
     state.answers.at(-1)?.displayLocale
+
   return locale &&
     locale !== defaultLocale &&
     catalogCodes.some((code) => code === locale)

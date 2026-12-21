@@ -20,6 +20,7 @@ export function CompareCta({
   className?: string
 }) {
   const t = useTranslations('Cta')
+
   return (
     <Card
       className={cn(

@@ -12,6 +12,7 @@ import {
 import { questionSchema, modelAnswerSchema } from '@/lib/assessment/schema'
 import { personaProfileSchema } from './catalog'
 import { mechanicalCaseSchema } from './mechanical/schema'
+
 export const recordedBackgroundSchema = personaProfileSchema
 
 const participantExchangeSchema = z.strictObject({
@@ -35,13 +36,17 @@ const participantExchangeSchema = z.strictObject({
   }),
   elapsedMs: z.number()
 })
+
 export type ParticipantExchange = z.infer<typeof participantExchangeSchema>
+
 const providerUsage = z.strictObject({
   requests: z.number(),
   inputTokens: z.number(),
   outputTokens: z.number()
 })
+
 const rates = z.strictObject({ input: z.number(), output: z.number() })
+
 const costSchema = z.strictObject({
   maximumUsd: z.number(),
   estimatedUsd: z.number(),
@@ -168,21 +173,21 @@ const journeyStepSchema = z.strictObject({
   ),
   trace: traceSchema.optional()
 })
+
 const failedOperationSchema = z.strictObject({
   requestId: z.string(),
   snapshot: z.boolean().optional(),
   assessment: assessmentSchema,
   operation: operationSchema,
   // Zod exposes object fields through its shape API.
-  // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names
   completedStages: traceSchema.shape.stages,
   stage: z.enum(['interpret', 'route', 'project', 'operation']),
   elapsedMs: z.number().nonnegative(),
   error: z.string(),
   attempts: z.number().int().nonnegative().nullable(),
-  // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names
   requests: traceSchema.shape.stages.element.shape.requests
 })
+
 export type FailedOperation = z.infer<typeof failedOperationSchema>
 
 export const journeySchema = z.strictObject({
@@ -206,8 +211,10 @@ export const journeySchema = z.strictObject({
   finalReadiness: readinessSchema,
   components: z.array(componentSchema)
 })
+
 export type Journey = z.infer<typeof journeySchema>
 export type JourneyStep = z.infer<typeof journeyStepSchema>
+
 export const suiteSchema = z.strictObject({
   schemaVersion: z.literal(1),
   id: z.string().regex(/^(baseline|[0-9]{13}-[a-f0-9-]{36})$/),
@@ -249,7 +256,9 @@ export const suiteSchema = z.strictObject({
     .nullable(),
   journeys: z.array(journeySchema).max(256)
 })
+
 export type JourneySuite = z.infer<typeof suiteSchema>
+
 export type RunIndex = Pick<
   JourneySuite,
   | 'id'
@@ -278,6 +287,7 @@ export function runIndex(suite: JourneySuite): RunIndex {
     contentHash,
     turns
   } = suite
+
   const index: RunIndex = {
     id,
     createdAt,
@@ -289,6 +299,7 @@ export function runIndex(suite: JourneySuite): RunIndex {
     turns,
     personaIds: suite.journeys.map((j) => j.personaId)
   }
+
   if (suite.participantModel) index.participantModel = suite.participantModel
   if (suite.answerSnapshots) index.answerSnapshots = true
   if (suite.exerciseResults) index.exerciseResults = true
@@ -357,6 +368,7 @@ function journeySnapshot(journey: Journey) {
 export function compareJourneys(before: Journey, after: Journey) {
   const a = journeySnapshot(before),
     b = journeySnapshot(after)
+
   return Object.keys(a).filter(
     (key) =>
       JSON.stringify(a[key as keyof typeof a]) !==

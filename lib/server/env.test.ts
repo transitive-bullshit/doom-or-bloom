@@ -11,8 +11,10 @@ test('boolean settings are strict and fixture mode is explicit', () => {
   expect(() => serverEnv()).toThrow()
   vi.unstubAllEnvs()
 })
+
 test('fixture provider requires no secret and identifies itself', async () => {
   const provider = createFixtureProvider()
+
   const result = await provider.evaluate(
     {},
     {
@@ -23,6 +25,7 @@ test('fixture provider requires no secret and identifies itself', async () => {
       }
     }
   )
+
   expect(provider.kind).toBe('fixture')
   expect(result.model).toBe('fixture-v1')
   expect(result.usage.input_tokens).toBe(0)
@@ -34,6 +37,7 @@ test('Vercel analytics is independent of PostHog configuration', () => {
   vi.stubEnv('NEXT_PUBLIC_POSTHOG_KEY', 'test-project')
   vi.stubEnv('NEXT_PUBLIC_POSTHOG_HOST', 'https://example.com')
   vi.stubEnv('POSTHOG_IP_DISPOSAL_CONFIRMED', 'false')
+
   try {
     expect(serverEnv()).toMatchObject({ analytics: true, posthog: false })
     vi.stubEnv('POSTHOG_IP_DISPOSAL_CONFIRMED', 'true')

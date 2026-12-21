@@ -9,9 +9,11 @@ import { emptyComponent } from '../../lib/assessment/projections'
 // Discover that namespace without coupling this check to Next's route hash.
 async function cachedResponse(kind: 'APP_PAGE' | 'APP_ROUTE', path: string) {
   const directory = `.next/server/route-cache/${kind}`
+
   const file = (await readdir(directory, { recursive: true })).find((entry) =>
     entry.endsWith(`/$${path}`)
   )
+
   if (!file) throw new Error(`No cached response for ${path}`)
   return readFile(`${directory}/${file}`, 'utf8')
 }
@@ -22,15 +24,18 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
   baseURL
 }) => {
   const headers = { origin: baseURL! }
+
   const signedIn = await request.post('/api/auth/sign-in/anonymous', {
     headers,
     data: {}
   })
+
   expect(signedIn.ok()).toBe(true)
   const session = await (await request.get('/api/auth/get-session')).json()
   const state = createAssessment(randomUUID(), 'fixture-v1')
   const marker = `Public cache fixture ${randomUUID()}`
   state.status = 'results'
+
   state.answers = [
     {
       id: 'cache-answer',
@@ -42,6 +47,7 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
       hasConviction: false
     }
   ]
+
   state.result = {
     evidenceRevision: state.evidenceRevision,
     versions: state.versions,
@@ -57,6 +63,7 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
     insufficient: true,
     reason: 'Synthetic cache acceptance fixture; no inference.'
   }
+
   const { id } = JSON.parse(
     execFileSync(
       process.execPath,
@@ -72,10 +79,12 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
       }
     )
   ) as { id: string }
+
   const visitor = await playwright.request.newContext({
     baseURL,
     ignoreHTTPSErrors: true
   })
+
   const path = `/public/assessments/${id}`
   // The Spanish variant renders on its first request and is revoked with English.
   const spanish = `/es${path}`
@@ -83,13 +92,16 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
   // The Spanish page advertises its own card, rendered on first request.
   const spanishImage = `/es${image}`
   const mutation = `/api/assessments/${id}`
+
   const visibility = async (value: 'public' | 'private') => {
     const response = await request.patch(mutation, {
       headers,
       data: { expectedRevision: 0, visibility: value }
     })
+
     expect(response.status()).toBe(200)
   }
+
   const unavailable = async () => {
     for (const page of [path, spanish])
       for (const extraHeaders of [{}, { RSC: '1' }] as Record<
@@ -100,12 +112,15 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
         expect(response.status()).toBe(404)
         expect(await response.text()).not.toContain(marker)
       }
+
     expect((await visitor.get(`${path}/data`)).status()).toBe(404)
     expect((await visitor.get(image)).status()).toBe(404)
     expect((await visitor.get(spanishImage)).status()).toBe(404)
   }
+
   try {
     await unavailable() // Also exercise invalidation of cached private 404s.
+
     expect(
       (
         await visitor.patch(mutation, {
@@ -114,7 +129,9 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
         })
       ).status()
     ).toBe(401)
+
     await visibility('public')
+
     // Observe generation on disk instead of warming the page with a test GET.
     await expect
       .poll(
@@ -133,6 +150,7 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
         { timeout: 20_000 }
       )
       .toBe(true)
+
     await expect
       .poll(
         async () => {
@@ -146,6 +164,7 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
         { timeout: 20_000 }
       )
       .toBe('image/png')
+
     // Crawler cache-busting query strings share the one generated image.
     for (const url of [image, `${image}?v=test`]) {
       const response = await visitor.get(url)
@@ -154,6 +173,7 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
       expect(response.headers()['content-type']).toBe('image/png')
       expect(response.headers()['cache-control']).toContain('s-maxage=172800')
     }
+
     for (const extraHeaders of [{}, { RSC: '1' }] as Record<string, string>[]) {
       const response = await visitor.get(path, { headers: extraHeaders })
       expect(response.status()).toBe(200)
@@ -161,6 +181,7 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
       expect(response.headers()['cache-control']).toContain('s-maxage=172800')
       expect(await response.text()).toContain(marker)
     }
+
     // Rendered on the first request, then served from the full-route cache.
     for (const cached of [false, true]) {
       const response = await visitor.get(spanish)
@@ -173,6 +194,7 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
       expect(html).toContain('<meta name="robots" content="noindex, follow"/>')
       expect(html).toContain(`${spanishImage}?v=`)
     }
+
     for (const cached of [false, true]) {
       const response = await visitor.get(spanishImage)
       expect(response.status()).toBe(200)
@@ -180,8 +202,10 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
       expect(response.headers()['content-type']).toBe('image/png')
       expect(response.headers()['set-cookie']).toBeUndefined()
     }
+
     const data = await visitor.get(`${path}/data`)
     expect(data.headers()['cache-control']).toContain('no-store')
+
     expect(
       (
         await visitor.patch(mutation, {
@@ -190,6 +214,7 @@ test('publication warms HTML/RSC and social image; revocation expires them immed
         })
       ).status()
     ).toBe(401)
+
     expect((await visitor.get(path)).status()).toBe(200)
     expect((await visitor.get(spanish)).status()).toBe(200)
     await visibility('private')

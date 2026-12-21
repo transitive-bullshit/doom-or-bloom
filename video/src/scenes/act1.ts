@@ -67,6 +67,7 @@ export function drawStakes(ctx: Ctx, s: S) {
   const push = ramp(b, 20, 24, outCubic)
   const sh = shake(b, 22.5, 8, 0.3)
   ctx.save()
+
   applyCamera(ctx, s, {
     x: 960,
     y: 540,
@@ -85,6 +86,7 @@ export function drawStakes(ctx: Ctx, s: S) {
   const st = { size: 170, weight: 800, tracking: -0.045, color: C.ink }
   const line1W = measure(ctx, 'AI will change', st)
   let x = (s.W - line1W) / 2
+
   for (const [at, w] of [
     [20, 'AI'],
     [20.5, 'will'],
@@ -98,6 +100,7 @@ export function drawStakes(ctx: Ctx, s: S) {
     ctx.restore()
     x += measure(ctx, w + ' ', st)
   }
+
   const est = { ...st, size: 200, weight: 900 }
   const everyW = measure(ctx, 'everything', est)
   const ex = (s.W - everyW) / 2
@@ -105,15 +108,18 @@ export function drawStakes(ctx: Ctx, s: S) {
   ctx.translate(s.W / 2, 620)
   ctx.scale(kk, kk)
   ctx.translate(-s.W / 2, -620)
+
   riseWord(ctx, b, 22, 'everything', ex, 690, {
     ...est,
     color: prismGradient(ctx, ex, 0, ex + everyW, 0)
   })
+
   ctx.restore()
 
   // Everything AI will change, blooming outward around the headline.
   const golden = Math.PI * (3 - Math.sqrt(5))
   const n = everything.length
+
   for (let i = 0; i < n; i++) {
     const at = 22.5 + i * 0.012
     const p = ramp(b, at, at + 0.4, outBack(1.4))
@@ -129,6 +135,7 @@ export function drawStakes(ctx: Ctx, s: S) {
     ctx.save()
     ctx.translate(lerp(960, tx, p), lerp(552, ty, p))
     ctx.rotate(randRange(i * 9.1, -0.06, 0.06))
+
     text(ctx, everything[i]!, 0, 0, {
       family: kind === 2 ? 'serif' : 'sans',
       italic: kind === 2,
@@ -143,8 +150,10 @@ export function drawStakes(ctx: Ctx, s: S) {
       baseline: 'middle',
       alpha: clamp(p * 1.5) * (1 - ramp(b, 23.9, 24))
     })
+
     ctx.restore()
   }
+
   ctx.restore()
 
   const fx = s.fx
@@ -167,6 +176,7 @@ export function drawWeeks(ctx: Ctx, s: S) {
   const gw = cols * (cell + gap) - gap
   const gx = (s.W - gw) / 2
   const gy = 200
+
   // Four "years" sweep through the grid, each faster than the last.
   const sweeps: [number, number, string][] = [
     [22, 23, '2023'],
@@ -174,52 +184,65 @@ export function drawWeeks(ctx: Ctx, s: S) {
     [24, 24.6, '2025'],
     [24.75, 25.15, '2026']
   ]
+
   let year = ''
   let level = 0
+
   for (const [a, e, y] of sweeps)
     if (b >= a) {
       year = y
       level = ramp(b, a, e, inOutCubic)
     }
+
   const done = b >= 25.15
+
   for (let c = 0; c < cols; c++) {
     for (let r = 0; r < rows; r++) {
       const i = c * rows + r
       const pos = (c + r * 0.35) / (cols + 2.1)
       // The most recent sweep whose front has passed this cell owns its color.
       let owner = -1
+
       for (let k = 0; k < sweeps.length; k++) {
         const [a, e] = sweeps[k]!
         if (b >= a && pos < ramp(b, a, e, inOutCubic)) owner = k
       }
+
       const x = gx + c * (cell + gap)
       const y = gy + r * (cell + gap)
       let col = '#23231f'
+
       if (owner >= 0) {
         const seed = rand(i * 1.7 + owner * 31)
         const t = clamp(c / cols + (owner - 1.5) * 0.08)
+
         col =
           seed < 0.14
             ? '#34342d'
             : mixHex('#2c2c27', prismAt(t), 0.3 + seed * 0.7)
       }
+
       const cur =
         sweeps.findIndex(([a]) => b >= a) >= 0
           ? sweeps.filter(([a]) => b >= a).length - 1
           : -1
+
       const edge = !done && cur >= 0 && Math.abs(pos - level) < 0.025
       rrect(ctx, x, y, cell, cell, 5, edge ? C.paper : col)
     }
   }
+
   // Year + week counters.
   if (year) {
     const wk = Math.min(52, Math.floor(level * 52) + 1)
+
     text(ctx, year, gx, gy - 34, {
       family: 'mono',
       size: 30,
       weight: 700,
       color: C.lime
     })
+
     text(
       ctx,
       `WEEK ${String(done ? 52 : wk).padStart(2, '0')} / 52`,
@@ -240,16 +263,19 @@ export function drawWeeks(ctx: Ctx, s: S) {
   const st = { size, weight: 800, tracking: -0.045, color: C.paper }
   const line1 = 'Years happen'
   const w1 = measure(ctx, line1 + ' in', st)
+
   const wWeeks = measure(ctx, 'weeks', {
     family: 'serif',
     italic: true,
     size: size * 1.18,
     weight: 400
   })
+
   const total = w1 + 34 + wWeeks
   const x0 = (s.W - total) / 2
   const y = 700
   let x = x0
+
   for (const [at, w] of [
     [22, 'Years'],
     [22.5, 'happen'],
@@ -258,6 +284,7 @@ export function drawWeeks(ctx: Ctx, s: S) {
     riseWord(ctx, b, at, w, x, y, st)
     x += measure(ctx, w + ' ', st)
   }
+
   // "weeks" squeezes in on the accent.
   if (b >= 23.98) {
     const p = ramp(b, 24, 24.35, outExpo)
@@ -266,6 +293,7 @@ export function drawWeeks(ctx: Ctx, s: S) {
     const sq = 1 + 0.18 * hit(b, 24.75, 0.3)
     ctx.translate(x + 4, y)
     ctx.scale(k / sq, k * (1 + (sq - 1) * 0.3))
+
     text(ctx, 'weeks', 0, 0, {
       family: 'serif',
       italic: true,
@@ -274,8 +302,10 @@ export function drawWeeks(ctx: Ctx, s: S) {
       color: C.lime,
       alpha: clamp(p * 2)
     })
+
     ctx.restore()
   }
+
   text(
     ctx,
     'Every week: new models, new breakthroughs, new headlines',
@@ -320,6 +350,7 @@ const panel = (
   ctx.fillStyle = bg
   ctx.fillRect(clip.x, 0, clip.w, s.H)
   const cx = layout.x + layout.w / 2
+
   text(ctx, 'Some see', cx, 330, {
     size: 64,
     weight: 700,
@@ -328,10 +359,12 @@ const panel = (
     align: 'center',
     alpha: ramp(b, at + 0.05, at + 0.3)
   })
+
   const k = lerp(1.35, 1, ramp(b, at, at + 0.3, outExpo))
   ctx.save()
   ctx.translate(cx, 500)
   ctx.scale(k, k)
+
   text(ctx, word, 0, 0, {
     size: 210,
     weight: 900,
@@ -339,11 +372,13 @@ const panel = (
     color: C.ink,
     align: 'center'
   })
+
   ctx.restore()
   // Faces pop on sixteenth notes.
   const d = 150
   const n = slugs.length
   const spread = Math.min(layout.w - 190, 980)
+
   for (let i = 0; i < n; i++) {
     const t0 = at + 0.5 + i * 0.25
     const p = ramp(b, t0, t0 + 0.4, outBack(2.4))
@@ -352,6 +387,7 @@ const panel = (
     const py = 700 + arc * -60 + 70 + Math.sin(b * 2 + i) * 4
     portrait(ctx, face(slugs[i]!), px, py, d, { scale: p, shadow: 26, ring: 5 })
   }
+
   ctx.restore()
 }
 
@@ -365,6 +401,7 @@ export function drawDivide(ctx: Ctx, s: S) {
   const wipeBloom = ramp(b, 30, 30.18, outQuart)
   const split = ramp(b, 31.9, 32.12, inOutQuart)
   const leftW = (W / 2) * split
+
   if (b < 30.2)
     panel(
       ctx,
@@ -377,6 +414,7 @@ export function drawDivide(ctx: Ctx, s: S) {
       'doom',
       doomSide
     )
+
   if (b >= 31.9)
     panel(
       ctx,
@@ -389,8 +427,10 @@ export function drawDivide(ctx: Ctx, s: S) {
       'doom',
       doomSide
     )
+
   if (b >= 30) {
     const mx = split > 0 ? leftW : W * (1 - wipeBloom)
+
     panel(
       ctx,
       s,
@@ -403,16 +443,19 @@ export function drawDivide(ctx: Ctx, s: S) {
       bloomSide
     )
   }
+
   // Seam between the two camps.
   if (b >= 32) {
     ctx.fillStyle = C.ink
     ctx.fillRect(leftW - 3, 0, 6, s.H * ramp(b, 32.05, 32.4, outExpo))
   }
+
   const fx = s.fx
   fx.bg = hexToRgb01(C.ink)
   fx.bloom = 0.04
   fx.vignette = 0.2
   fx.ca = 0.5 + 6 * (hit(b, 28, 0.25) + hit(b, 30, 0.25) + hit(b, 32, 0.25))
+
   fx.samples =
     (b > 27.95 && b < 28.25) ||
     (b > 29.95 && b < 30.25) ||
@@ -434,8 +477,10 @@ const takeCard = (
 ) => {
   const tk = takes[i % takes.length]!
   const handle = handles[i % handles.length]!
+
   const tone =
     tk.tone === 'doom' ? C.coral : tk.tone === 'bloom' ? C.mint : C.lime
+
   // 0 white · 1 ink · 2 tinted by tone
   const bg = variant === 1 ? C.ink2 : variant === 2 ? tone : '#ffffff'
   const fg = variant === 1 ? C.paper : C.ink
@@ -444,10 +489,12 @@ const takeCard = (
   ctx.rotate(rot)
   ctx.scale(scale, scale)
   ctx.globalAlpha *= alpha
+
   const w = Math.max(
     420,
     measure(ctx, tk.text, { size: 38, weight: 700, tracking: -0.02 }) + 80
   )
+
   const h = 150
   ctx.shadowBlur = 40
   ctx.shadowColor = 'rgba(0,0,0,0.22)'
@@ -457,6 +504,7 @@ const takeCard = (
   // Anonymous by design: skeleton bars instead of real-looking @handles.
   circle(ctx, -w / 2 + 50, -h / 2 + 46, 20, variant === 2 ? C.ink : tone)
   const barW = 110 + (handle.length % 5) * 22
+
   rrect(
     ctx,
     -w / 2 + 82,
@@ -466,6 +514,7 @@ const takeCard = (
     8,
     variant === 1 ? 'rgba(251,250,246,0.22)' : 'rgba(14,14,12,0.14)'
   )
+
   rrect(
     ctx,
     -w / 2 + 92 + barW,
@@ -475,12 +524,14 @@ const takeCard = (
     8,
     variant === 1 ? 'rgba(251,250,246,0.12)' : 'rgba(14,14,12,0.08)'
   )
+
   text(ctx, tk.text, -w / 2 + 34, h / 2 - 34, {
     size: 38,
     weight: 700,
     tracking: -0.02,
     color: fg
   })
+
   ctx.restore()
 }
 
@@ -488,6 +539,7 @@ export function drawTakes(ctx: Ctx, s: S) {
   const b = s.b
   const head = { size: 150, weight: 800, tracking: -0.045, color: C.ink }
   const line = 'Everyone has a take'
+
   if (b < 36) {
     fill(ctx, C.paper, s.W, s.H)
     const k = 1 + 0.04 * ramp(b, 34, 36)
@@ -495,6 +547,7 @@ export function drawTakes(ctx: Ctx, s: S) {
     applyCamera(ctx, s, { x: 960, y: 540, zoom: k })
     const w = measure(ctx, line, head)
     let x = (s.W - w) / 2
+
     for (const [at, word] of [
       [34, 'Everyone'],
       [34.5, 'has'],
@@ -504,6 +557,7 @@ export function drawTakes(ctx: Ctx, s: S) {
       riseWord(ctx, b, at, word, x, 585, head)
       x += measure(ctx, word + ' ', head)
     }
+
     // Cards land around the headline on sixteenth notes, piling up fast.
     for (let i = 0; i < 16; i++) {
       const at = 35.1 + i * 0.055
@@ -516,6 +570,7 @@ export function drawTakes(ctx: Ctx, s: S) {
       const rot = randRange(i * 2.2, -0.14, 0.14)
       takeCard(ctx, i, px, py, lerp(1.35, 0.92, p), rot, clamp(p * 2))
     }
+
     ctx.restore()
     const fx = s.fx
     fx.bg = hexToRgb01(C.paper)
@@ -524,6 +579,7 @@ export function drawTakes(ctx: Ctx, s: S) {
     fx.samples = b > 35.05 ? 20 : 12
     return
   }
+
   // The noise in depth: fly through a field of takes, accelerating.
   fill(ctx, '#0c0c0a', s.W, s.H)
   const t = b - 36
@@ -535,6 +591,7 @@ export function drawTakes(ctx: Ctx, s: S) {
   ctx.rotate(roll)
   const items: { z: number; draw: () => void }[] = []
   const N = 150
+
   for (let i = 0; i < N; i++) {
     const z = 300 + i * 115 - camZ
     if (z < 30 || z > 9500) continue
@@ -550,47 +607,57 @@ export function drawTakes(ctx: Ctx, s: S) {
     const rot = randRange(i * 2.2, -0.2, 0.2) + t * randRange(i, -0.06, 0.06)
     const v = rand(i * 7.7)
     const variant = v < 0.62 ? 0 : v < 0.8 ? 1 : 2
+
     items.push({
       z,
       draw: () => takeCard(ctx, i, px, py, sc * 1.05, rot, fog * near, variant)
     })
   }
+
   items.sort((a, b) => b.z - a.z)
   for (const it of items) it.draw()
   ctx.restore()
   // The headline blows past the camera as we dive into the noise.
   const pass = ramp(b, 36, 36.75, inQuad)
+
   if (pass < 1) {
     ctx.save()
     ctx.translate(960, 540)
     ctx.scale(lerp(1, 2.4, pass), lerp(1, 2.4, pass))
+
     text(ctx, line, 0, 45, {
       ...head,
       color: C.paper,
       align: 'center',
       alpha: 1 - pass
     })
+
     ctx.restore()
   }
+
   // Pulses of doom/bloom color flood the field on the horn accents.
   const flare =
     hit(b, 36, 0.4) +
     hit(b, 36.5, 0.3) * 0.6 +
     hit(b, 37, 0.3) * 0.5 +
     hit(b, 37.5, 0.3) * 0.7
+
   if (flare > 0.01) {
     ctx.save()
     ctx.globalCompositeOperation = 'screen'
     const g = ctx.createRadialGradient(960, 540, 50, 960, 540, 1100)
+
     g.addColorStop(
       0,
       rgba(Math.floor(b * 2) % 2 ? C.mint : C.coral, 0.4 * flare)
     )
+
     g.addColorStop(1, 'rgba(0,0,0,0)')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, s.W, s.H)
     ctx.restore()
   }
+
   const fx = s.fx
   fx.bg = [0.047, 0.047, 0.039]
   fx.bloom = 0.22
@@ -605,6 +672,7 @@ export function drawTakes(ctx: Ctx, s: S) {
 export function drawTribal(ctx: Ctx, s: S) {
   const b = s.b
   const size = 250
+
   const st = {
     size,
     weight: 900,
@@ -612,6 +680,7 @@ export function drawTribal(ctx: Ctx, s: S) {
     wordSpacing: 0.16,
     color: C.ink
   }
+
   if (b < 39) {
     // Loud: the letters vibrate like a blown-out speaker.
     fill(ctx, C.coral, s.W, s.H)
@@ -623,12 +692,14 @@ export function drawTribal(ctx: Ctx, s: S) {
     ctx.translate(s.W / 2, 610)
     ctx.scale(k, k)
     ctx.translate(-s.W / 2, -610)
+
     for (const g of L.glyphs) {
       const j = 7 + 10 * hit(b, 38, 0.6)
       const dx = noise1(b * 40 + g.i * 3.1, 1) * j
       const dy = noise1(b * 40 + g.i * 5.7, 2) * j
       text(ctx, g.ch, x0 + g.x + dx, 610 + dy, st)
     }
+
     ctx.restore()
     s.fx.bg = hexToRgb01(C.coral)
   } else if (b < 40) {
@@ -640,6 +711,7 @@ export function drawTribal(ctx: Ctx, s: S) {
     const y = 620
     const split = ramp(b, 39.5, 39.85, inOutQuart) * 110 + 8 * hit(b, 39.5, 0.2)
     const cut = y - size * 0.36
+
     for (const [clipY, clipH, dir, col] of [
       [0, cut, -1, C.ink],
       [cut, s.H, 1, C.ink]
@@ -651,12 +723,14 @@ export function drawTribal(ctx: Ctx, s: S) {
       text(ctx, line, x0 + dir * split, y, { ...st, color: col })
       ctx.restore()
     }
+
     if (split > 1) {
       ctx.fillStyle = rgba(C.coral, 1)
       ctx.fillRect(0, cut - 2, s.W / 2 - split * 0.2, 4)
       ctx.fillStyle = rgba(C.mintDeep, 1)
       ctx.fillRect(s.W / 2 + split * 0.2, cut - 2, s.W / 2, 4)
     }
+
     s.fx.bg = hexToRgb01(C.peach)
   } else {
     // Exhausting: the letters sag, slump and slide off the frame.
@@ -665,6 +739,7 @@ export function drawTribal(ctx: Ctx, s: S) {
     const line = 'It’s exhausting'
     const L = glyphs(ctx, line, { ...st, size: 210 })
     const x0 = (s.W - L.width) / 2
+
     for (const g of L.glyphs) {
       const delay = rand(g.i * 3.7) * 0.6 + g.i * 0.03
       const p = ramp(b, 40.5 + delay, 41.9 + delay, inCubic)
@@ -675,15 +750,19 @@ export function drawTribal(ctx: Ctx, s: S) {
       ctx.translate(s.W / 2 + (x0 + g.x + g.w / 2 - s.W / 2) * k, 610 + sag)
       ctx.rotate(rot)
       ctx.scale(k, k)
+
       text(ctx, g.ch, -g.w / 2, 0, {
         ...st,
         size: 210,
         color: mixHex(C.ink, C.ink, 0)
       })
+
       ctx.restore()
     }
+
     s.fx.bg = hexToRgb01(C.violet)
   }
+
   const fx = s.fx
   fx.bloom = 0.03
   fx.vignette = 0.18
@@ -707,6 +786,7 @@ export function drawTurn(ctx: Ctx, s: S) {
   const l1 = 'So what do'
   const w1 = measure(ctx, l1, small)
   riseWord(ctx, b, 42.5, 'So what do', cx - w1 / 2, 330, small)
+
   // "you" in the serif, big.
   if (b >= 43) {
     const p = ramp(b, 43, 43.35, outExpo)
@@ -714,6 +794,7 @@ export function drawTurn(ctx: Ctx, s: S) {
     ctx.save()
     ctx.translate(cx, 560)
     ctx.scale(k, k)
+
     text(ctx, 'you', 0, 0, {
       family: 'serif',
       italic: true,
@@ -723,8 +804,10 @@ export function drawTurn(ctx: Ctx, s: S) {
       align: 'center',
       alpha: clamp(p * 2)
     })
+
     ctx.restore()
   }
+
   const l3 = 'actually think'
   const w3 = measure(ctx, l3, small)
   const qx = cx - (w3 + 70) / 2
@@ -735,6 +818,7 @@ export function drawTurn(ctx: Ctx, s: S) {
   const qk = 92 / 300
   const qOrigin = { x: qx + w3 + 14, y: 760 }
   const dotHome = { x: qOrigin.x + QDOT.x * qk, y: qOrigin.y + QDOT.y * qk }
+
   if (b >= 44.25 && b < 46.2) {
     const p = ramp(b, 44.25, 44.45, outExpo)
     ctx.save()
@@ -747,7 +831,8 @@ export function drawTurn(ctx: Ctx, s: S) {
   // The dot: sits in the "?", then drops to center stage and weighs doom vs bloom.
   const drop = ramp(b, 45.5, 46.2, inOutQuart)
   let dx = lerp(dotHome.x, cx, drop)
-  let dy = lerp(dotHome.y - out * 120, lineY, drop)
+  const dy = lerp(dotHome.y - out * 120, lineY, drop)
+
   // Swings on the beat, faster and faster: doom … bloom … doom …
   const swings: [number, number][] = [
     [46.5, -1],
@@ -762,16 +847,20 @@ export function drawTurn(ctx: Ctx, s: S) {
     [49.625, 0.5],
     [49.75, 0]
   ]
+
   let pos = 0
   let prev = 0
   let prevAt = 46.2
+
   for (const [at, v] of swings) {
     if (b >= prevAt) pos = lerp(prev, v, ramp(b, prevAt, at, inOutCubic))
+
     if (b >= at) {
       prev = v
       prevAt = at
     }
   }
+
   const reach = 560
   if (b >= 46.2) dx = cx + pos * reach
 
@@ -791,6 +880,7 @@ export function drawTurn(ctx: Ctx, s: S) {
     ctx.save()
     ctx.translate(cx - reach - 60, lineY + 26)
     ctx.scale(dk, dk)
+
     text(ctx, 'DOOM', 0, 0, {
       size: 70,
       weight: 900,
@@ -799,10 +889,12 @@ export function drawTurn(ctx: Ctx, s: S) {
       align: 'right',
       alpha: a
     })
+
     ctx.restore()
     ctx.save()
     ctx.translate(cx + reach + 60, lineY + 26)
     ctx.scale(bk, bk)
+
     text(ctx, 'BLOOM', 0, 0, {
       size: 70,
       weight: 900,
@@ -811,19 +903,24 @@ export function drawTurn(ctx: Ctx, s: S) {
       align: 'left',
       alpha: a
     })
+
     ctx.restore()
     // "And why?" above the axis.
     const wa = measure(ctx, 'And ', small)
+
     const ww = measure(ctx, 'why?', {
       family: 'serif',
       italic: true,
       size: 150,
       weight: 400
     })
+
     const x0 = cx - (wa + ww) / 2
     riseWord(ctx, b, 46.5, 'And', x0, 380, small)
+
     if (b >= 47) {
       const p = ramp(b, 47, 47.3, outExpo)
+
       text(ctx, 'why?', x0 + wa, 380, {
         family: 'serif',
         italic: true,
@@ -834,15 +931,18 @@ export function drawTurn(ctx: Ctx, s: S) {
       })
     }
   }
+
   // The dot, with a heartbeat pulse and an anticipation squash before the drop.
   const beatPulse = b >= 46.2 ? hit(b, Math.floor(b * 2) / 2, 0.25) : 0
   const gather = ramp(b, 49.75, 50, inCubic)
+
   const r =
     QDOT.r *
     qk *
     lerp(1, 3.2, drop) *
     (1 + 0.18 * beatPulse) *
     (1 - gather * 0.7)
+
   if (b >= 44.25) {
     const glow = ctx.createRadialGradient(dx, dy, 0, dx, dy, r * 6)
     glow.addColorStop(0, rgba(C.paper, 0.35 * drop))
@@ -851,9 +951,11 @@ export function drawTurn(ctx: Ctx, s: S) {
     ctx.fillRect(dx - r * 6, dy - r * 6, r * 12, r * 12)
     circle(ctx, dx, dy, r, C.paper)
   }
+
   if (gather > 0) {
     ctx.save()
     ctx.globalAlpha = gather
+
     for (let i = 0; i < 3; i++) {
       const rr = lerp(420 - i * 90, r * 1.2, gather)
       ctx.beginPath()
@@ -862,6 +964,7 @@ export function drawTurn(ctx: Ctx, s: S) {
       ctx.lineWidth = 3
       ctx.stroke()
     }
+
     ctx.restore()
   }
 

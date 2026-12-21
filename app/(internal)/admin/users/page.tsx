@@ -19,6 +19,7 @@ import {
   TableCell
 } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
+
 export default async function Page({
   searchParams
 }: {
@@ -27,6 +28,7 @@ export default async function Page({
   await requireLocalAdmin()
   const filters = adminFilters(await searchParams)
   const result = await listUsers(filters)
+
   return (
     <>
       <AdminHeading

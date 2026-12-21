@@ -46,6 +46,7 @@ export function DataMap({
 }) {
   const chart = mapDataSchema.parse(data)
   const id = useId().replace(/[^a-zA-Z0-9-]/g, '')
+
   return chart.cells ? (
     <CellMap chart={chart} id={id} text={text} />
   ) : (
@@ -65,8 +66,10 @@ function CellMap({
   const cells = chart.cells!
   const heaviest = Math.max(...cells.map((cell) => cell.share ?? 0))
   const strength = (share: number) => 12 + 88 * (share / heaviest)
+
   const span = ([low, high]: [number, number]) =>
     `${percent(low)}–${percent(high)}`
+
   return (
     <ChartFigure
       slot='blog-data-map'
@@ -175,11 +178,14 @@ function CellMap({
           const y = gy(cell.transformation[1])
           const width = gx(cell.outlook[1]) - x
           const height = gy(cell.transformation[0]) - y
+
           const fill =
             cell.share === null
               ? `url(#${id}-hatch)`
               : `color-mix(in oklab, var(--chart-blue) ${strength(cell.share)}%, var(--card))`
+
           const dark = cell.share !== null && strength(cell.share) > 55
+
           return (
             <g key={index}>
               <rect
@@ -272,10 +278,12 @@ function PointMap({
   const heaviest = Math.max(...chart.points.map((point) => point.weight ?? 1))
   const radius = (weight = 1) => 4 + 10 * Math.sqrt(weight / heaviest)
   const weighted = chart.points.some((point) => point.weight !== undefined)
+
   const named = (key: string) => {
     const point = chart.points.find((entry) => entry.key === key)!
     return mention(point.name ?? point.label ?? key)
   }
+
   return (
     <figure
       data-slot='blog-data-map'

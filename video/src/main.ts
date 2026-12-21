@@ -43,11 +43,14 @@ function renderFrame(frame: number, samplesOverride?: number, clean = false) {
   const fx = defaultFx()
   resetCtx()
   drawFrame(ctx, t, fx, clean)
+
   const samples = Math.max(
     1,
     Math.min(64, Math.round(samplesOverride ?? fx.samples))
   )
+
   post.beginFrame()
+
   if (samples === 1) {
     post.addSubframe(layer, fx, 1)
   } else {
@@ -59,6 +62,7 @@ function renderFrame(frame: number, samplesOverride?: number, clean = false) {
       post.addSubframe(layer, sub, 1 / samples)
     }
   }
+
   post.finish(fx, frame)
   return performance.now() - t0
 }
@@ -77,25 +81,32 @@ if (new URLSearchParams(location.search).has('preview')) {
   const track = document.getElementById('track') as HTMLDivElement
   const fillEl = document.getElementById('fill') as HTMLDivElement
   const clock = document.getElementById('clock') as HTMLSpanElement
+
   const toggle = () => {
     if (audio.paused) void audio.play()
     else audio.pause()
   }
+
   play.onclick = toggle
+
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') {
       e.preventDefault()
       toggle()
     }
+
     if (e.code === 'ArrowLeft')
       audio.currentTime = Math.max(0, audio.currentTime - 1)
+
     if (e.code === 'ArrowRight')
       audio.currentTime = Math.min(DURATION, audio.currentTime + 1)
   })
+
   track.onclick = (e) => {
     const r = track.getBoundingClientRect()
     audio.currentTime = ((e.clientX - r.left) / r.width) * DURATION
   }
+
   void host.__ready.then(() => {
     const loop = () => {
       const t = audio.currentTime
@@ -105,6 +116,7 @@ if (new URLSearchParams(location.search).has('preview')) {
       play.textContent = audio.paused ? 'Play' : 'Pause'
       requestAnimationFrame(loop)
     }
+
     loop()
   })
 }

@@ -9,9 +9,11 @@ test('bookmarks fade overflowing text without overflowing the mobile viewport', 
   await page.setViewportSize({ width: 390, height: 844 })
   const text = list.locator('.fade-truncated-text')
   await expect(list.locator('[data-truncated="true"]').first()).toBeVisible()
+
   const measurements = await text.evaluateAll((elements) =>
     elements.map((element) => {
       const style = getComputedStyle(element)
+
       return {
         lines: Number(style.getPropertyValue('--fade-lines')),
         height: element.getBoundingClientRect().height,
@@ -22,11 +24,13 @@ test('bookmarks fade overflowing text without overflowing the mobile viewport', 
       }
     })
   )
+
   for (const item of measurements) {
     expect(item.height).toBeLessThanOrEqual(item.lines * item.lineHeight + 1)
     expect(item.ellipsis).not.toBe('ellipsis')
     expect(item.mask === 'none').toBe(!item.truncated)
   }
+
   const box = await list.boundingBox()
   expect(box!.width).toBeLessThan(390)
 })
@@ -36,16 +40,21 @@ test('simulated-user source bookmarks render local images, icons and authored de
 }) => {
   await page.goto('/users/robertskmiles')
   const sources = page.locator('#sources [data-resource-layout="list"]')
+
   const video = sources.locator(
     'a[href="https://www.youtube.com/watch?v=pYXy-A4siMw"]'
   )
+
   await video.scrollIntoViewIfNeeded()
+
   await expect(video.locator('.bookmark-image img')).toHaveAttribute(
     'src',
     /^\/resource-previews\/.+\.webp$/
   )
+
   await expect(video.locator('p')).not.toBeEmpty()
   await expect(video.locator('img')).toHaveCount(2)
+
   await expect
     .poll(() =>
       video
@@ -59,7 +68,9 @@ test('simulated-user source bookmarks render local images, icons and authored de
         )
     )
     .toBe(true)
+
   await page.goto('/users/thdxr')
+
   await expect(
     page.locator('#sources a[href*="independent.prose.md"]')
   ).toHaveCount(0)

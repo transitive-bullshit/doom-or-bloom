@@ -33,11 +33,13 @@ export function ResultFeedback({
   const [selected, setSelected] = useState<AgreementAspect[]>([])
   const [comment, setComment] = useState('')
   const [sending, setSending] = useState(false)
+
   const send = async (agreement: Agreement) => {
     setSending(true)
     if (await onSubmit(agreement)) setEditing(false)
     setSending(false)
   }
+
   if (saved && !editing)
     return (
       <section
@@ -59,6 +61,7 @@ export function ResultFeedback({
         </Button>
       </section>
     )
+
   return (
     <section
       aria-label={t('label')}
@@ -94,10 +97,12 @@ export function ResultFeedback({
           className='flex flex-col gap-3'
           onSubmit={(event) => {
             event.preventDefault()
+
             const agreement: Agreement = {
               rating: 'not_quite',
               aspects: selected
             }
+
             if (comment.trim()) agreement.comment = comment.trim()
             void send(agreement)
           }}

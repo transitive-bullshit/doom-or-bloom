@@ -10,9 +10,11 @@ export function PersonaSources({
 }) {
   const t = useTranslations('Persona')
   if (!sources.length) return null
+
   const uniqueSources = [
     ...new Map(sources.map((source) => [source.url, source])).values()
   ]
+
   return (
     <section
       id='sources'

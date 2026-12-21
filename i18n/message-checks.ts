@@ -9,11 +9,14 @@ export function flattenMessages(
   prefix = ''
 ): Map<string, string> {
   const entries = new Map<string, string>()
+
   for (const [key, value] of Object.entries(catalog)) {
     const path = prefix ? `${prefix}.${key}` : key
+
     if (typeof value === 'string') entries.set(path, value)
     else for (const entry of flattenMessages(value, path)) entries.set(...entry)
   }
+
   return entries
 }
 
@@ -28,14 +31,17 @@ export function messageSignature(message: string) {
   const missingOther: string[] = []
   let i = 0
   const rest = () => message.slice(i)
+
   const skipSpace = () => {
     while (/\s/u.test(message[i] ?? '')) i++
   }
+
   function parseMessage() {
     while (i < message.length && message[i] !== '}') {
       if (message[i] === '{') parseArgument()
       else if (message[i] === '<') {
         const tag = /^<\/?([a-z][\w-]*)\s*\/?>/iu.exec(rest())
+
         if (tag) {
           tags.add(tag[1]!)
           i += tag[0].length
@@ -43,6 +49,7 @@ export function messageSignature(message: string) {
       } else i++
     }
   }
+
   function parseArgument() {
     i++
     const header = /^\s*(\w+)\s*(?:,\s*(\w+)\s*)?/u.exec(rest())
@@ -50,9 +57,11 @@ export function messageSignature(message: string) {
     const [matched, name, type] = header
     i += matched.length
     args.add(type ? `${name}:${type}` : name!)
+
     if (type === 'select' || type === 'plural' || type === 'selectordinal') {
       i++ // the comma before the branches
       const keys: string[] = []
+
       for (;;) {
         const branch = /^\s*(?:offset:\d+\s*)?(=?[\w-]+)\s*\{/u.exec(rest())
         if (!branch) break
@@ -61,14 +70,18 @@ export function messageSignature(message: string) {
         parseMessage()
         i++
       }
+
       if (!keys.includes('other')) missingOther.push(name!)
     } else while (i < message.length && message[i] !== '}') i++
+
     skipSpace()
     if (message[i] !== '}') throw new Error(`Unclosed argument in “${message}”`)
     i++
   }
+
   parseMessage()
   if (i < message.length) throw new Error(`Unbalanced braces in “${message}”`)
+
   return {
     empty: !message.trim(),
     arguments: [...args].toSorted(),
@@ -86,17 +99,21 @@ export function messageProblems(english: Catalog, translated: Catalog) {
   const source = flattenMessages(english)
   const target = flattenMessages(translated)
   const problems: string[] = []
+
   for (const [key, message] of source) {
     const text = target.get(key)
+
     if (text === undefined) {
       problems.push(`missing ${key}`)
       continue
     }
+
     try {
       const expected = messageSignature(message)
       const actual = messageSignature(text)
       if (actual.empty) problems.push(`empty ${key}`)
       if (actual.missingOther.length) problems.push(`no other branch in ${key}`)
+
       if (
         actual.arguments.join() !== expected.arguments.join() ||
         actual.tags.join() !== expected.tags.join()
@@ -106,7 +123,9 @@ export function messageProblems(english: Catalog, translated: Catalog) {
       problems.push(`${key}: ${(err as Error).message}`)
     }
   }
+
   for (const key of target.keys())
     if (!source.has(key)) problems.push(`extra ${key}`)
+
   return problems
 }

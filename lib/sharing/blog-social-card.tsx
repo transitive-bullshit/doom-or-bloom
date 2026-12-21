@@ -47,6 +47,7 @@ export function blogCardPath(
     )
     .digest('hex')
     .slice(0, 10)
+
   return `${localizedPath(`/blog/${post.slug}`, locale)}/opengraph-image?v=${version}`
 }
 
@@ -54,6 +55,7 @@ const width = 1200
 const height = 630
 // The light theme's page tokens (app/globals.css) and the Prism field's.
 const colors = { page: '#fafaf9', text: '#181611', muted: '#605d57' }
+
 const prism = {
   coral: '#ff786a',
   peach: '#ffb88b',
@@ -65,6 +67,7 @@ const prism = {
   grid: '#25392b30',
   border: 'transparent'
 }
+
 const inset = 40
 const padding = { top: 48, right: 60, bottom: 52, left: 60 }
 const titleWidth = width - 2 * inset - padding.left - padding.right
@@ -89,6 +92,7 @@ function titleStyle(
   { fontSize, maxLines }: TitleFit
 ): CSSProperties {
   const { lineHeight, tracking } = titleType(locale)
+
   return {
     width: titleWidth,
     fontSize,
@@ -116,12 +120,14 @@ export async function fitTitle(
   locale: Locale
 ): Promise<TitleFit> {
   const options = await interTightRenderOptions(locale)
+
   for (const fontSize of titleSizes) {
     const { node } = await fromJsx(
       <div style={{ display: 'flex', alignItems: 'flex-start' }}>
         <div style={titleStyle(locale, { fontSize })}>{title}</div>
       </div>
     )
+
     const [box] = (
       await options.renderer.measure(node, {
         width,
@@ -130,13 +136,16 @@ export async function fitTitle(
         fontFamilies: options.fontFamilies
       })
     ).children
+
     if (
       box!.height <= titleHeight &&
       box!.runs.every((run) => run.x + run.width <= titleWidth + 0.5)
     )
       return { fontSize }
   }
+
   const fontSize = titleSizes.at(-1)!
+
   return {
     fontSize,
     maxLines: Math.floor(
@@ -265,6 +274,7 @@ async function renderBlogSocialImage({
   locale?: Locale
 }) {
   const text = wrappable(title, locale)
+
   return render(
     BlogSocialCard({
       title: text,
@@ -290,10 +300,13 @@ async function renderBlogSocialImage({
 export async function blogSocialImageResponse(slug: string, locale: Locale) {
   const post = blogPost(slug)
   const translation = postTranslation(slug, locale)
+
   if (!post || (locale !== defaultLocale && !translation))
     return new Response(null, { status: 404 })
+
   const { title, minutes } = translation ?? post
   const t = await translatorFor(locale)
+
   const image = await renderBlogSocialImage({
     title,
     meta: [
@@ -304,6 +317,7 @@ export async function blogSocialImageResponse(slug: string, locale: Locale) {
     label: t('Blog.title'),
     locale
   })
+
   return new Response(new Uint8Array(image), {
     headers: { 'Content-Type': 'image/png', ...publicImageCacheHeaders }
   })

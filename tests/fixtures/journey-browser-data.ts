@@ -13,22 +13,28 @@ import type { Participant } from '../../lib/journeys/participant'
 globalThis.fetch = async () => {
   throw new Error('Journey browser fixtures must not access the network')
 }
+
 const bundle = loadBundle()
 const fixture = createFixtureProvider()
+
 // Exercise the answer-snapshot path, using only the in-process mocked evaluator.
 const evaluator = {
   kind: 'live' as const,
   async evaluate(...args: Parameters<typeof fixture.evaluate>) {
     const result = await fixture.evaluate(...args)
+
     for (const [id, question] of Object.entries(args[1])) {
       if (id === 'facet:outlook_orientation')
         result.answers[id] = fixtureAnswer(question, '2')
+
       if (id === 'facet:overall_outlook')
         result.answers[id] = fixtureAnswer(question, 'explicitly_unknown')
     }
+
     return { ...result, model: versions.model }
   }
 }
+
 const participant: Participant = {
   model: 'browser-fixture',
   async generate({ prompt }) {
@@ -52,6 +58,7 @@ const participant: Participant = {
     }
   }
 }
+
 const ids = [
   'control-alarmist',
   'worried-novice',
@@ -59,17 +66,22 @@ const ids = [
   'open-uncertainty',
   'playful-recovery'
 ]
+
 const journeys = []
+
 for (const id of ids) {
   const persona = personas.find((item) => item.id === id)!
   assert.ok(persona, `Missing browser persona ${id}`)
   journeys.push(await runPersona(persona, bundle, 2, evaluator, participant))
 }
+
 journeys.push(await runPersona(fixedUserPersona, bundle, 4, evaluator))
+
 for (const journey of journeys) {
   assert.equal(journey.error, null, journey.personaId)
   assert.ok(journey.result, journey.personaId)
 }
+
 process.stdout.write(
   JSON.stringify(
     suiteSchema.parse({

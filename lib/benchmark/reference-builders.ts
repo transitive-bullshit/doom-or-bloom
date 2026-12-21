@@ -43,6 +43,7 @@ Return JSON only.`
 
 const referenceModel = 'gpt-5.6-sol'
 const percent = z.number().min(0).max(100)
+
 const judgeOutput = z.strictObject({
   outlook: percent,
   transformation: percent,
@@ -50,12 +51,14 @@ const judgeOutput = z.strictObject({
   evidence: z.number().min(0).max(1),
   note: z.string()
 })
+
 const selfOutput = z.strictObject({
   outlook: percent,
   transformation: percent,
   pdoom: percent,
   pdoomWouldAnswer: z.boolean()
 })
+
 // The harness's structured-output schemas; ranges are checked on parsing.
 const jsonFormat = (name: string, fields: Record<string, string>) =>
   ({
@@ -73,6 +76,7 @@ const jsonFormat = (name: string, fields: Record<string, string>) =>
       strict: true
     }
   }) as const
+
 const scales = { outlook: 'number', transformation: 'number', pdoom: 'number' }
 
 const methods: Record<
@@ -137,6 +141,7 @@ function selfPlacementRequest(persona: Persona): OpenAIRequest {
       recoveryGuidance: null
     }).input
   )
+
   return {
     model: referenceModel,
     store: false,
@@ -159,6 +164,7 @@ async function engineReading(
   id: string
 ): Promise<Point> {
   const provider = benchmarkJev(meter, `refs:${persona.id}:r1`)
+
   const run = async (
     assessment: Assessment,
     operation: { type: 'answer'; text: string } | { type: 'project' }
@@ -179,18 +185,22 @@ async function engineReading(
         'runtime'
       )
     ).assessment
+
   const start = createAssessment(id, versions.model)
   start.versions.content = bundle.manifest.contentVersion
   start.versions.rubric = bundle.manifest.rubricVersion
+
   const answered = await run(start, {
     type: 'answer',
     text: [persona.background, ...persona.beliefs].join('\n\n')
   })
+
   const result =
     answered.result ??
     (evidenceReadiness(answered).ready
       ? (await run(answered, { type: 'project' })).result
       : null)
+
   if (!result) return { x: null, y: null, pdoom: null }
   const { x, y, pdoom } = shownResult(result)
   return { x, y, pdoom }
@@ -224,8 +234,10 @@ export async function buildReferences({
   onPersona?: (id: string, error?: unknown) => void
 }) {
   const date = new Date().toISOString().slice(0, 10)
+
   const provenance = (kind: ReferenceKind) => {
     const key = `${kind}:${date}`
+
     store.provenance[key] =
       kind === 'r4'
         ? {
@@ -236,18 +248,24 @@ export async function buildReferences({
             versions: { source: 'lib/journeys/public-pdoom-statements.ts' }
           }
         : { reference: kind, createdAt: date, ...methods[kind] }
+
     return key
   }
+
   const keys = Object.fromEntries(kinds.map((kind) => [kind, provenance(kind)]))
+
   const repeat = <T>(count: number, sample: (i: number) => Promise<T>) =>
     Promise.all(Array.from({ length: count }, (_, i) => sample(i)))
+
   const failed: string[] = []
   let stopped = false
+
   const rebuild = async (id: string) => {
     const persona = findPersona(id)
     const entry = (store.personas[id] ??= { name: displayName(persona) })
     entry.name = displayName(persona)
     const hash = briefHash(persona)
+
     if (kinds.includes('r1'))
       entry.r1 = {
         provenance: keys.r1!,
@@ -262,6 +280,7 @@ export async function buildReferences({
           pdoom: round(pdoom)
         }))
       }
+
     if (kinds.includes('r2'))
       entry.r2 = {
         provenance: keys.r2!,
@@ -272,6 +291,7 @@ export async function buildReferences({
               await openaiText(judgeRequest(persona), meter, `refs:${id}:r2`)
             )
           )
+
           return {
             x: judged.outlook / 100,
             y: judged.transformation / 100,
@@ -280,6 +300,7 @@ export async function buildReferences({
           }
         })
       }
+
     if (kinds.includes('r3'))
       entry.r3 = {
         provenance: keys.r3!,
@@ -294,6 +315,7 @@ export async function buildReferences({
               )
             )
           )
+
           return {
             x: placed.outlook / 100,
             y: placed.transformation / 100,
@@ -302,8 +324,10 @@ export async function buildReferences({
           }
         })
       }
+
     if (kinds.includes('r4')) {
       const statement = persona.statedPdoom
+
       entry.r4 = statement && {
         provenance: keys.r4!,
         token: statement.token,
@@ -315,6 +339,7 @@ export async function buildReferences({
       }
     }
   }
+
   await pMap(
     ids,
     async (id) => {
@@ -330,6 +355,7 @@ export async function buildReferences({
     },
     { concurrency }
   )
+
   const used = new Set(
     Object.values(store.personas).flatMap((entry) =>
       [entry.r1, entry.r2, entry.r3, entry.r4].flatMap((reference) =>
@@ -337,7 +363,9 @@ export async function buildReferences({
       )
     )
   )
+
   for (const key of Object.keys(store.provenance))
     if (!used.has(key)) delete store.provenance[key]
+
   return { store, failed }
 }

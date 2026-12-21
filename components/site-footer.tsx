@@ -62,6 +62,7 @@ function FooterColumn({
 /** Site-wide footer: what to explore, featured posts and the project pages. */
 export function SiteFooter({ languageSelect }: { languageSelect: boolean }) {
   const t = useTranslations('Footer')
+
   return (
     <footer
       style={{ viewTransitionName: 'site-footer' }}

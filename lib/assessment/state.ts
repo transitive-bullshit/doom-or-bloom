@@ -48,23 +48,29 @@ export function createAssessment(
     eventMarkers: []
   }
 }
+
 export function currentPrompt(state: Assessment) {
   return state.prompts[state.prompts.length - 1]!
 }
+
 export function eligible(state: Assessment) {
   return evidenceReadiness(state).ready
 }
+
 export function promptLimit(state: Pick<Assessment, 'promptCeiling'>) {
   return state.promptCeiling ?? limits.prompts
 }
+
 export function atCap(state: Assessment) {
   return state.prompts.length >= promptLimit(state)
 }
+
 export function forkAssessment(source: Assessment, id: string): Assessment {
   if (source.prompts.length >= limits.maxPrompts)
     throw new Error(
       'This conversation has reached 30 questions. Start a new assessment.'
     )
+
   return {
     ...structuredClone(source),
     id,
@@ -79,11 +85,13 @@ export function forkAssessment(source: Assessment, id: string): Assessment {
     recovery: { ...source.recovery, paperclipActive: false }
   }
 }
+
 export function hasAnswered(state: Assessment) {
   return state.answers.some(
     (a) => a.promptInstanceId === currentPrompt(state).id
   )
 }
+
 export function canSubmit(state: Assessment) {
   return (
     !hasAnswered(state) &&
@@ -91,12 +99,14 @@ export function canSubmit(state: Assessment) {
     state.recovery.evaluated < limits.recovery
   )
 }
+
 export function issuePrompt(
   state: Assessment,
   prompt: Omit<PromptInstance, 'id' | 'ordinal'>
 ): Assessment {
   if (atCap(state)) throw new Error('The assessment has reached its prompt cap')
   const ordinal = state.prompts.length + 1
+
   return {
     ...state,
     status: 'answering',
@@ -113,6 +123,7 @@ export function issuePrompt(
     }
   }
 }
+
 export function recordDisposition(
   state: Assessment,
   disposition: Disposition,
@@ -123,26 +134,32 @@ export function recordDisposition(
 ): Assessment {
   const prompt = currentPrompt(state)
   if (state.attempts.some((a) => a.id === requestId)) return state
+
   if (disposition === 'non_answer' && confidence < nonAnswerThreshold)
     disposition = 'needs_clarification'
+
   const clearMisses =
     disposition === 'non_answer'
       ? state.recovery.clearMisses + 1
       : disposition === 'navigation'
         ? state.recovery.clearMisses
         : 0
+
   const paperclip =
     (paperclipRequested || clearMisses >= 2) &&
     !state.recovery.paperclipShown &&
     disposition === 'non_answer'
+
   const countsAsEvaluation = disposition !== 'navigation' && !paperclip
   const evaluated = state.recovery.evaluated + Number(countsAsEvaluation)
+
   const status =
     disposition === 'usable'
       ? 'answering'
       : evaluated >= limits.recovery || disposition === 'navigation'
         ? 'recovery'
         : 'recovery'
+
   return {
     ...state,
     status,
@@ -172,9 +189,11 @@ export function recordDisposition(
     }
   }
 }
+
 export function acceptAnswer(state: Assessment, answer: Answer): Assessment {
   if (hasAnswered(state))
     throw new Error('This prompt already has an accepted answer')
+
   return {
     ...state,
     answers: [...state.answers, answer],
@@ -189,6 +208,7 @@ export function acceptAnswer(state: Assessment, answer: Answer): Assessment {
     }
   }
 }
+
 export function matchesResponse(
   state: Assessment,
   response: { assessmentId: string; baseRevision: number; requestId: string },

@@ -8,6 +8,7 @@ const model = process.env.TYPESAFE_MODEL || 'jev-1.13.0'
 const run = budgetedProvider(createLiveProvider(model), maximum)
 const provider = run.provider
 const started = performance.now()
+
 try {
   const result = await provider.evaluate(
     {
@@ -40,6 +41,7 @@ try {
       }
     }
   )
+
   const report = {
     date: new Date().toISOString(),
     requestedModel: model,
@@ -50,11 +52,14 @@ try {
     requestBudget: run.report(),
     answers: result.answers
   }
+
   await mkdir('eval/runs', { recursive: true })
+
   await writeFile(
     `eval/runs/smoke-${Date.now()}.json`,
     JSON.stringify(report, null, 2) + '\n'
   )
+
   console.log(JSON.stringify(report, null, 2))
 } catch {
   console.error('Live Jev smoke failed. No request body or credentials logged.')

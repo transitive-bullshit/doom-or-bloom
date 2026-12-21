@@ -13,8 +13,10 @@ function fakeStore(state: () => Promise<JevBudgetState>) {
       async () => true
     )
   }
+
   return store as typeof store & JevBudgetStore
 }
+
 const open =
   (blocked: JevBudgetState['blocked'] = null) =>
   async () => ({
@@ -47,24 +49,29 @@ test('an unreadable budget fails open with a diagnostic', async () => {
     severity: 'error',
     application: { effect: 'budget_check_skipped' }
   })
+
   const guard = jevBudgetGuard(
     fakeStore(async () => {
       throw new Error('relation "jev_spend" does not exist')
     })
   )
+
   await expect(guard.check()).resolves.toBeUndefined()
 })
 
 test('only an out-of-credits failure starts a provider hold', async () => {
   const store = fakeStore(open())
   const guard = jevBudgetGuard(store)
+
   await guard.failed(
     new EvaluationFailure(
       APIError.fromResponse(429, { message: 'Busy' }, new Headers()),
       2
     )
   )
+
   expect(store.markProviderOutOfCredits).not.toHaveBeenCalled()
+
   await guard.failed(
     new EvaluationFailure(
       APIError.fromResponse(
@@ -75,6 +82,7 @@ test('only an out-of-credits failure starts a provider hold', async () => {
       1
     )
   )
+
   expect(store.markProviderOutOfCredits).toHaveBeenCalledTimes(1)
 })
 
@@ -88,6 +96,7 @@ test('successful calls are recorded once per operation, even when it fails later
   await guard.flush()
   await guard.flush()
   expect(store.record).toHaveBeenCalledTimes(1)
+
   expect(store.record).toHaveBeenCalledWith({
     input_tokens: 9_000,
     output_tokens: 300,
@@ -103,6 +112,7 @@ test('a failed spend write is reported without failing the operation', async () 
     requests: 1,
     inputTokens: 10
   })
+
   const store = fakeStore(open())
   store.record.mockRejectedValueOnce(new Error('connection reset'))
   const guard = jevBudgetGuard(store)

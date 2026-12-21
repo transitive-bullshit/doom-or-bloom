@@ -24,20 +24,24 @@ export function MoreSources({
   useEffect(() => {
     const reveal = (hash: string) => {
       const id = decodeURIComponent(hash.replace(/^#/, ''))
+
       if (id && content.current?.querySelector(`[id="${CSS.escape(id)}"]`)) {
         setOpen(true)
         setPending(id)
       }
     }
+
     // A repeated click on the same marker fires no hashchange, so watch clicks too.
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest?.('a[href^="#"]')
       if (link) reveal(link.getAttribute('href') ?? '')
     }
+
     const onHash = () => reveal(window.location.hash)
     reveal(window.location.hash)
     document.addEventListener('click', onClick)
     window.addEventListener('hashchange', onHash)
+
     return () => {
       document.removeEventListener('click', onClick)
       window.removeEventListener('hashchange', onHash)
@@ -46,10 +50,12 @@ export function MoreSources({
 
   useEffect(() => {
     if (!open || !pending) return
+
     const frame = requestAnimationFrame(() => {
       document.getElementById(pending)?.scrollIntoView({ block: 'start' })
       setPending(null)
     })
+
     return () => cancelAnimationFrame(frame)
   }, [open, pending])
 

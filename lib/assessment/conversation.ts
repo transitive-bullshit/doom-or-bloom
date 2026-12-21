@@ -3,6 +3,7 @@ import type { Assessment } from './schema'
 export function conversationTurns(state: Assessment) {
   return state.prompts.map((prompt) => {
     const answer = state.answers.find((a) => a.promptInstanceId === prompt.id)
+
     return {
       prompt,
       question: answer?.promptText ?? prompt.text,
@@ -21,4 +22,5 @@ export function conversationTurns(state: Assessment) {
     }
   })
 }
+
 export type ConversationTurn = ReturnType<typeof conversationTurns>[number]

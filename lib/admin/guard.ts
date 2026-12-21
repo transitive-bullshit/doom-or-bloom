@@ -11,7 +11,9 @@ export async function requireLocalAdmin() {
     !adminEnvironmentAllowed(process.env)
   )
     notFound()
+
   const request = await headers()
+
   if (
     !localAdminHost(request.get('host')) ||
     (request.has('x-forwarded-host') &&

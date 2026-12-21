@@ -7,6 +7,7 @@ export default async function Page({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
+
   permanentRedirect({
     href: `/users/${encodeURIComponent(id)}`,
     locale: await getLocale()

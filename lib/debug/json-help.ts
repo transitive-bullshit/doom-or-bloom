@@ -1,11 +1,14 @@
 import type { Question } from '@/lib/assessment/schema'
 
 export type DimensionDefinition = { id: string; label: string; meaning: string }
+
 export type JsonHelpContext = {
   questions?: Record<string, Question | undefined>
   dimensions?: DimensionDefinition[]
 }
+
 type Explanations = Readonly<Record<string, string>>
+
 const glossary = {
   coverage:
     'Which dimensions have supported evidence, unresolved meaning, or no evidence yet. Coverage measures what we can interpret, not how good the participant’s reasoning is.',
@@ -61,6 +64,7 @@ const glossary = {
   interpretation:
     'A typed reading of participant evidence. It can remain uncertain or be superseded by a later explicit correction.'
 } satisfies Explanations
+
 const classifications = {
   stated:
     'The participant explicitly expresses relevant evidence, including a clearly stated uncertainty. This does not necessarily establish a directional outlook.',
@@ -99,27 +103,33 @@ const classifications = {
   project:
     'Interpret the final dimensions using the complete accepted transcript. Code calculates map coordinates and interpretation ranges.'
 } satisfies Explanations
+
 function lookup(explanations: Explanations, key: string) {
   return explanations[key]
 }
+
 function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined
 }
+
 export function recordedQuestion(value: unknown): Question | undefined {
   const question = record(value)
+
   return typeof question?.instructions === 'string' &&
     ['choice', 'score', 'noul'].includes(String(question.type))
     ? (question as Question)
     : undefined
 }
+
 export function questionBrief(question: Question) {
   return question.instructions
     .split(/(?<=[.!?])\s+/)
     .slice(0, 2)
     .join(' ')
 }
+
 export function jsonHelp({
   property,
   value,
@@ -136,14 +146,17 @@ export function jsonHelp({
   question?: Question
 }): string | undefined {
   const own = record(value)
+
   const stored =
     recordedQuestion(own?.question) ??
     recordedQuestion(record(parent)?.question)
+
   const authored =
     stored ??
     (property && /\.(answers|questions)\./.test(path)
       ? context.questions?.[property]
       : undefined)
+
   if (
     authored &&
     (own?.question ||
@@ -152,24 +165,33 @@ export function jsonHelp({
       context.questions?.[property!])
   )
     return questionBrief(authored)
+
   if (question && property && /\.(probabilities|criteria)\./.test(path)) {
     const criteria = question.criteria
+
     const explanation =
       criteria &&
       (Array.isArray(criteria)
         ? criteria[Number(property)]
         : (criteria as Record<string, string | null>)[property])
+
     if (explanation) return explanation
   }
+
   const vector = property === 'vector' ? value : own?.vector
+
   if (vector === 'outlook')
     return 'The horizontal Doom–Bloom projection of expressed outlook from concern to hope. Mixed or undecided views can be placed without inventing a net-impact forecast. This is not P(doom) or a policy preference.'
+
   if (vector === 'influence')
     return 'Experimental belief about how much human choices can alter AI outcomes. This is separate from institutional competence, technical control and personal efficacy.'
+
   if (vector === 'transformation')
     return 'Experimental expectation of how radically AI will transform society, independently of whether the change is beneficial and when it arrives.'
+
   if (vector === 'epistemic')
     return 'The retained historical composite of seven equally weighted demonstrated-reasoning dimensions; it is no longer a displayed map axis. Missing evidence widens the range rather than lowering observed reasoning.'
+
   const dimension = context.dimensions?.find(
     (entry) =>
       entry.id === property ||
@@ -179,11 +201,14 @@ export function jsonHelp({
       ) &&
         entry.id === value)
   )
+
   if (dimension) {
     const classification =
       typeof value === 'string' ? lookup(classifications, value) : undefined
+
     return `${dimension.label}: ${classification ? `${dimension.meaning.split(/(?<=[.!?])\s+/)[0]} ${classification.split(/(?<=[.!?])\s+/)[0]}` : dimension.meaning}`
   }
+
   if (
     typeof value === 'string' &&
     ['status', 'choice', 'disposition', 'stage', 'kind', 'level'].includes(
@@ -192,15 +217,20 @@ export function jsonHelp({
     lookup(classifications, value)
   )
     return lookup(classifications, value)
+
   if (path.includes('.evidenceReadiness.')) {
     if (property === 'value')
       return 'The unrounded evidence-readiness percentage on a 0–100 scale. Eligibility uses this value, rather than the rounded number displayed in the meter.'
+
     if (property === 'confidence')
       return 'The highest combined probability of stated or strongly implied evidence attached to active whole-answer support for this dimension. Missing or ambiguous coverage contributes zero; repeated evidence is not added together.'
+
     if (property === 'ready')
       return 'Whether supported coverage crosses the draft threshold with both outlook and reasoning evidence. This permits a provisional result; it does not guarantee every final coordinate can be placed.'
+
     if (property === 'covered')
       return 'The number of dimensions with eligible presence support. This is coverage, not a count of high-quality scores.'
   }
+
   return property ? lookup(glossary, property) : undefined
 }

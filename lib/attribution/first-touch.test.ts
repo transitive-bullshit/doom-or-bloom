@@ -11,6 +11,7 @@ import {
 } from './first-touch'
 
 const now = new Date('2026-10-01T12:00:00.000Z')
+
 const capture = (href: string, referrer = '') =>
   captureFirstTouch({ url: new URL(href), referrer, now })
 
@@ -35,10 +36,12 @@ describe('captureFirstTouch', () => {
   it('records the landing locale separately from the page kind', () => {
     const touch = capture('https://www.doom-or-bloom.com/es/users/simonw')
     expect(touch).toMatchObject({ landing: 'user', locale: 'es' })
+
     expect(firstTouchProperties(touch)).toMatchObject({
       first_touch_landing: 'user',
       first_touch_locale: 'es'
     })
+
     expect(capture('https://www.doom-or-bloom.com/es')).toMatchObject({
       landing: 'home',
       locale: 'es'
@@ -49,6 +52,7 @@ describe('captureFirstTouch', () => {
     expect(capture('https://www.doom-or-bloom.com/p-doom').landing).toBe(
       'pdoom'
     )
+
     expect(
       capture('https://www.doom-or-bloom.com/es/blog/why-p-doom-estimates-vary')
     ).toMatchObject({ landing: 'blog', locale: 'es' })
@@ -64,6 +68,7 @@ describe('captureFirstTouch', () => {
       'https://www.doom-or-bloom.com/',
       'https://doom-or-bloom.com/about'
     )
+
     expect(touch.referrer).toBeUndefined()
     expect(firstTouchProperties(touch).first_touch_channel).toBe('direct')
   })
@@ -72,6 +77,7 @@ describe('captureFirstTouch', () => {
     const touch = capture(
       'https://www.doom-or-bloom.com/assessments/0b8f1f0e-0000-4000-8000-000000000000'
     )
+
     expect(touch.landing).toBe('assessment')
     expect(JSON.stringify(touch)).not.toContain('0b8f1f0e')
   })
@@ -80,11 +86,13 @@ describe('captureFirstTouch', () => {
     const touch = capture(
       'https://www.doom-or-bloom.com/es/s/AbCdEfGh_jKl-123?ref=share-x'
     )
+
     expect(touch).toMatchObject({
       landing: 'share_link',
       ref: 'share-x',
       locale: 'es'
     })
+
     expect(JSON.stringify(touch)).not.toContain('AbCdEfGh')
   })
 })
@@ -103,6 +111,7 @@ describe('cookie round trip', () => {
     const cookie = firstTouchCookieString(touch, true).split(';')[0]
     expect(readFirstTouch(`other=1; ${cookie}`)).toEqual(touch)
     expect(readFirstTouch(`${firstTouchCookie}=%7Bbroken`)).toBeNull()
+
     expect(
       readFirstTouch(
         `${firstTouchCookie}=${encodeURIComponent(JSON.stringify({ ...touch, ref: 'Not A Slug' }))}`
@@ -128,6 +137,7 @@ describe('attributionUrl', () => {
         'https://www.doom-or-bloom.com/users/gwern?ref=LW&token=secret#frag'
       )
     ).toBe('https://www.doom-or-bloom.com/users/gwern?utm_source=lw')
+
     expect(
       attributionUrl(
         'https://www.doom-or-bloom.com/?utm_source=newsletter&ref=x&utm_campaign=Oct%20Launch'
@@ -135,6 +145,7 @@ describe('attributionUrl', () => {
     ).toBe(
       'https://www.doom-or-bloom.com/?utm_source=newsletter&utm_campaign=oct-launch'
     )
+
     expect(attributionUrl('https://www.doom-or-bloom.com/about?q=1')).toBe(
       'https://www.doom-or-bloom.com/about'
     )

@@ -7,6 +7,7 @@ export const dynamic = 'force-static'
 
 export function GET() {
   const t = englishTranslator('Pages')
+
   return new Response(
     blogFeed({
       title: 'Doom or Bloom blog',

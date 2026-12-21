@@ -2,6 +2,7 @@ import type { Assessment, Question } from './schema'
 import { evidenceExcerpts } from './reasoning-evidence'
 
 export type QuotedClaim = { answerId: string; text: string }
+
 export function tensionText(claims: QuotedClaim[]) {
   return `About AI, you said “${claims[0]!.text}” and “${claims[1]!.text}” — how do these fit together?`
 }
@@ -15,7 +16,9 @@ export function tensionCandidates(state: Assessment) {
         .map((t) => ({ answerId, text: t.trim() }))
     )
     .slice(0, 20)
+
   const pairs: Record<string, QuotedClaim[]> = {}
+
   const signature = (items: QuotedClaim[]) =>
     items
       .map((item) =>
@@ -26,15 +29,18 @@ export function tensionCandidates(state: Assessment) {
       )
       .sort()
       .join('\n')
+
   const asked = new Set(
     state.prompts
       .filter((prompt) => prompt.variant === 'tension' && prompt.quotedClaims)
       .map((prompt) => signature(prompt.quotedClaims!))
   )
+
   for (let first = 0; first < claims.length; first++)
     for (let second = first + 1; second < claims.length; second++)
       if (!asked.has(signature([claims[first]!, claims[second]!])))
         pairs[`pair_${first}_${second}`] = [claims[first]!, claims[second]!]
+
   const question: Question = {
     type: 'choice',
     instructions:
@@ -49,14 +55,17 @@ export function tensionCandidates(state: Assessment) {
       )
     }
   }
+
   const indexedClaims = Object.fromEntries(
     claims.map((claim, i) => [`claim_${i}`, claim])
   )
+
   const indexedPairs = Object.fromEntries(
     Object.keys(pairs).map((id) => {
       const [, first, second] = id.split('_')
       return [id, [`claim_${first}`, `claim_${second}`]]
     })
   )
+
   return { pairs, question, indexedClaims, indexedPairs }
 }

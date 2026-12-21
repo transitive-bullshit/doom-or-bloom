@@ -21,9 +21,11 @@ import type { AnswerStyle, Job, PersonaSets } from './personas'
 import { benchmarkJev, createMeter } from './providers'
 
 export const runsDirectory = 'eval/runs/benchmark'
+
 export function runDirectory(id: string) {
   if (!/^[a-z0-9][a-z0-9._-]{0,80}$/i.test(id))
     throw new Error('Run IDs use letters, digits, dot, dash and underscore')
+
   return path.join(runsDirectory, id)
 }
 
@@ -75,6 +77,7 @@ const participantPrompt = (persona: string) =>
  */
 export function runHashes(personas: string[]) {
   const turn = participantPrompt(personas[0]!)
+
   return {
     ...journeyHashes(loadBundle(), personas.map(findPersona)),
     participantHash: createHash('sha256')
@@ -91,6 +94,7 @@ export function planRun(
 ): RunPlan {
   const jobs = expandJobs(sets, options.set, options)
   const status = git(['status', '--porcelain'])
+
   return {
     ...options,
     id,
@@ -116,6 +120,7 @@ export function readPlan(id: string): RunPlan {
 export function readJobRecords(id: string): JobRecord[] {
   const directory = path.join(runDirectory(id), 'jobs')
   if (!existsSync(directory)) return []
+
   return readdirSync(directory)
     .filter((file) => file.endsWith('.json'))
     .sort()
@@ -139,18 +144,23 @@ export async function executeRun(
   const jobsDirectory = path.join(directory, 'jobs')
   mkdirSync(jobsDirectory, { recursive: true })
   const planFile = path.join(directory, 'plan.json')
+
   if (!existsSync(planFile))
     writeFileSync(planFile, `${JSON.stringify(plan, null, 2)}\n`)
+
   const meter = createMeter(path.join(directory, 'ledger.jsonl'), maxCost)
   const bundle = loadBundle()
+
   const done = new Set(
     readJobRecords(plan.id)
       .filter((record) => record.status === 'complete')
       .map((record) => record.job.key)
   )
+
   const pending = plan.jobs.filter((job) => !done.has(job.key))
   let stopped = false
   const outcome = { complete: done.size, failed: 0, notRun: 0 }
+
   await pMap(
     pending,
     async (job) => {
@@ -158,9 +168,11 @@ export async function executeRun(
         outcome.notRun++
         return
       }
+
       const startedAt = new Date().toISOString()
       const steps: Step[] = []
       let record: JobRecord
+
       try {
         const interview = await runInterview({
           id: randomUUID(),
@@ -174,6 +186,7 @@ export async function executeRun(
           inspect: plan.inspect,
           onStep: (step) => steps.push(step)
         })
+
         record = {
           job,
           status: 'complete',
@@ -181,9 +194,11 @@ export async function executeRun(
           finishedAt: new Date().toISOString(),
           interview
         }
+
         outcome.complete++
       } catch (err) {
         if (isBudgetExhausted(err)) stopped = true
+
         record = {
           job,
           status: 'failed',
@@ -197,19 +212,24 @@ export async function executeRun(
             stopReason: 'operation failed'
           }
         }
+
         outcome.failed++
       }
+
       writeFileSync(
         path.join(jobsDirectory, `${job.key}.json`),
         `${JSON.stringify(record, null, 2)}\n`
       )
+
       const shown = record.interview.steps.findLast((step) => step.shown)?.shown
+
       log(
         `${job.key}: ${record.status}${record.error ? ` (${record.error})` : ''}; ${record.interview.steps.length} questions, ready at ${record.interview.firstReadyAt ?? '-'}, result at ${record.interview.autoStopAt ?? '-'}; x=${shown?.x?.toFixed(2) ?? '-'} y=${shown?.y?.toFixed(2) ?? '-'} P(doom)=${shown?.pdoomToken ?? '-'}; spent ≈$${meter.spent().toFixed(2)}`
       )
     },
     { concurrency }
   )
+
   return {
     ...outcome,
     budgetReached: stopped,

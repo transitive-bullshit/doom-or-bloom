@@ -9,6 +9,7 @@ export default async function Page({
 }) {
   const profile = await loadPersona((await params).id)
   if (!profile) notFound()
+
   return (
     <div className='mx-auto w-full max-w-6xl px-6 py-10'>
       <PersonaPageContent

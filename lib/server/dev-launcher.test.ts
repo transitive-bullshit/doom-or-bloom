@@ -9,6 +9,7 @@ const launcher = fileURLToPath(new URL('../../scripts/dev.ts', import.meta.url))
 
 test('development launcher overrides inherited credentials before validation and spawning', () => {
   const directory = mkdtempSync(join(tmpdir(), 'doom-dev-env-'))
+
   try {
     writeFileSync(
       join(directory, '.env.development.local'),
@@ -21,6 +22,7 @@ test('development launcher overrides inherited credentials before validation and
         'X_CLIENT_SECRET="development-secret$literal"'
       ].join('\n')
     )
+
     // Capture the real launcher's child environment without starting a server
     // or contacting X. All credentials in this process are synthetic.
     writeFileSync(
@@ -28,6 +30,7 @@ test('development launcher overrides inherited credentials before validation and
       `#!${process.execPath}\nrequire('node:fs').writeFileSync('captured.json', JSON.stringify({ args: process.argv.slice(2), client: process.env.X_CLIENT_ID, secret: process.env.X_CLIENT_SECRET, origin: process.env.BETTER_AUTH_URL, port: process.env.PORTLESS_PORT, mode: process.env.NODE_ENV }))`,
       { mode: 0o755 }
     )
+
     const result = spawnSync(
       process.execPath,
       ['--import', import.meta.resolve('tsx'), launcher, '--tailscale'],
@@ -45,10 +48,12 @@ test('development launcher overrides inherited credentials before validation and
         }
       }
     )
+
     expect({ status: result.status, stderr: result.stderr }).toEqual({
       status: 0,
       stderr: ''
     })
+
     expect(
       JSON.parse(readFileSync(join(directory, 'captured.json'), 'utf8'))
     ).toEqual({

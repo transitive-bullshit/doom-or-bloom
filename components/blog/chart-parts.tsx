@@ -34,6 +34,7 @@ export const englishChartText = () =>
   chartText(englishTranslator('BlogCharts'), englishTranslator('Map'), 'en')
 
 export type Tone = (typeof tones)[number]
+
 export const toneBackground: Record<Tone, string> = {
   blue: 'bg-chart-blue',
   coral: 'bg-chart-coral',
@@ -145,10 +146,13 @@ export function ChartFigure({
 /** Consecutive rows that share a group, in order. */
 export function groupRows<Row extends { group?: string }>(rows: Row[]) {
   const groups: { group?: string; rows: Row[] }[] = []
+
   for (const row of rows) {
     const last = groups.at(-1)
+
     if (last && last.group === row.group) last.rows.push(row)
     else groups.push({ group: row.group, rows: [row] })
   }
+
   return groups
 }

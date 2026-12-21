@@ -27,12 +27,14 @@ export function getPool() {
     ) {
       setDefaultAutoSelectFamilyAttemptTimeout(connectionAttemptTimeoutMs)
     }
+
     const pool = new Pool({
       connectionString: databaseUrl(),
       max: 5,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000
     })
+
     pool.on('error', (err) => {
       reportServerError('database_pool_error', err, {
         boundary: 'database',
@@ -45,8 +47,10 @@ export function getPool() {
         waitingRequests: pool.waitingCount
       })
     })
+
     globalDatabase.assessmentPool = pool
   }
+
   return globalDatabase.assessmentPool
 }
 

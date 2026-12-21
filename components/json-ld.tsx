@@ -29,6 +29,7 @@ export async function BreadcrumbJsonLd({
     getLocale(),
     getTranslations('Breadcrumbs')
   ])
+
   const trail = breadcrumbTrail(path, t, title)
   return trail && <JsonLd data={breadcrumbJsonLd(trail, path, locale)} />
 }

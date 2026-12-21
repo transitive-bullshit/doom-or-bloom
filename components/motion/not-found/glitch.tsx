@@ -31,6 +31,7 @@ function Scramble({ text }: { text: string }) {
         last = now
         const progress = Math.min((now - start) / SCRAMBLE_MS, 1)
         const settled = Math.floor(progress * chars.length)
+
         setDisplay(
           chars
             .map((ch, i) =>
@@ -41,12 +42,14 @@ function Scramble({ text }: { text: string }) {
             .join('')
         )
       }
+
       if (now - start < SCRAMBLE_MS) {
         raf = requestAnimationFrame(loop)
       } else {
         setDisplay(text)
       }
     }
+
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
   }, [text, reduce])
@@ -63,6 +66,7 @@ export function NotFoundGlitch({
   const t = useTranslations('NotFound')
   title ??= t('title')
   description ??= t('description')
+
   return (
     <NotFoundStage className={className}>
       <div

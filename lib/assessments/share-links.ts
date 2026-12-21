@@ -21,14 +21,17 @@ import {
 import { AssessmentError } from './contracts'
 
 type Row = typeof shareSnapshots.$inferSelect
+
 const missing = () =>
   new AssessmentError('not_found', 404, 'Assessment not found.')
+
 const owned = (row: Row): OwnerShareLink => ({
   id: row.id,
   name: row.sharerName,
   evidenceRevision: row.evidenceRevision,
   createdAt: row.createdAt.toISOString()
 })
+
 const newId = () => randomBytes(12).toString('base64url')
 
 /**
@@ -38,7 +41,9 @@ const newId = () => randomBytes(12).toString('base64url')
  */
 export function shareLinkRepository(pool: Pool) {
   const db = drizzle(pool)
+
   type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
   async function currentResult(
     tx: typeof db | Transaction,
     ownerId: string,
@@ -54,9 +59,11 @@ export function shareLinkRepository(pool: Pool) {
       .where(
         and(eq(assessments.id, assessmentId), eq(assessments.ownerId, ownerId))
       )
+
     // Deletion waits for a short write here and then cascades to it.
     const [row] = await (lock ? query.for('key share') : query)
     if (!row || row.origin !== 'participant') throw missing()
+
     const [snapshot] = await tx
       .select({
         format: assessmentSnapshots.format,
@@ -71,10 +78,13 @@ export function shareLinkRepository(pool: Pool) {
           eq(assessmentSnapshots.assessmentId, assessmentId)
         )
       )
+
     if (!snapshot || snapshot.format !== 'assessment_v1') throw missing()
+
     const result = snapshot.hasResult
       ? resultSchema.parse(snapshot.result)
       : null
+
     // Like publication, only a result for the current evidence can be shared.
     return {
       snapshotId: row.snapshotId,
@@ -84,6 +94,7 @@ export function shareLinkRepository(pool: Pool) {
           : null
     }
   }
+
   async function active(tx: typeof db | Transaction, assessmentId: string) {
     return tx
       .select()
@@ -96,6 +107,7 @@ export function shareLinkRepository(pool: Pool) {
       )
       .orderBy(asc(shareSnapshots.createdAt))
   }
+
   return {
     /** The active link for the current result, and how many are active. */
     async current(ownerId: string, assessmentId: string) {
@@ -107,12 +119,15 @@ export function shareLinkRepository(pool: Pool) {
             assessmentId,
             false
           )
+
           const links = await active(tx, assessmentId)
+
           const link = result
             ? links.find(
                 (row) => row.evidenceRevision === result.evidenceRevision
               )
             : undefined
+
           return { link: link ? owned(link) : null, active: links.length }
         },
         { isolationLevel: 'repeatable read', accessMode: 'read only' }
@@ -135,6 +150,7 @@ export function shareLinkRepository(pool: Pool) {
           assessmentId,
           true
         )
+
         // The page showed a result the server no longer has as current.
         if (!result)
           throw new AssessmentError(
@@ -142,17 +158,21 @@ export function shareLinkRepository(pool: Pool) {
             409,
             'This result has changed. Refresh to share the current result.'
           )
+
         const existing = async () =>
           (await active(tx, assessmentId)).find(
             (row) => row.evidenceRevision === result.evidenceRevision
           )
+
         const reused = await existing()
         if (reused) return { link: owned(reused), created: false }
         const presented = presentResult(result)
+
         const pdoom =
           presented.experiment?.evidenceRevision === presented.evidenceRevision
             ? presented.experiment.pdoom
             : null
+
         const [inserted] = await tx
           .insert(shareSnapshots)
           .values({
@@ -174,6 +194,7 @@ export function shareLinkRepository(pool: Pool) {
           // A concurrent request may have created it first; reuse that one.
           .onConflictDoNothing()
           .returning()
+
         if (inserted) return { link: owned(inserted), created: true }
         const raced = await existing()
         if (!raced) throw new Error('Share link was neither created nor found')
@@ -193,7 +214,9 @@ export function shareLinkRepository(pool: Pool) {
             )
           )
           .for('key share')
+
         if (!row) throw missing()
+
         const revoked = await tx
           .update(shareSnapshots)
           .set({ revokedAt: new Date() })
@@ -204,6 +227,7 @@ export function shareLinkRepository(pool: Pool) {
             )
           )
           .returning({ id: shareSnapshots.id })
+
         return revoked.map(({ id }) => id)
       })
     },
@@ -213,6 +237,7 @@ export function shareLinkRepository(pool: Pool) {
         .select()
         .from(shareSnapshots)
         .where(and(eq(shareSnapshots.id, id), isNull(shareSnapshots.revokedAt)))
+
       return row
         ? publicShareLinkSchema.parse({
             id: row.id,

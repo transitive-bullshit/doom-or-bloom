@@ -15,6 +15,7 @@ import { AssessmentError } from './contracts'
 const errors = (code: AssessmentErrorCode) => english.Errors[code]
 
 export const privateHeaders = { 'Cache-Control': 'private, no-store' }
+
 export async function privateRequest(
   request: Request,
   action: (ownerId: string) => Promise<Response>
@@ -27,6 +28,7 @@ export async function privateRequest(
     },
     async () => {
       let phase = 'session'
+
       try {
         if (request.method !== 'GET' && !hasTrustedOrigin(request))
           throw new AssessmentError(
@@ -34,13 +36,16 @@ export async function privateRequest(
             403,
             'Use the assessment page to make changes.'
           )
+
         const session = await authorizedSession(request.headers)
+
         if (!session)
           throw new AssessmentError(
             'unauthorized',
             401,
             'Your browser session is missing or expired. Start a new assessment or sign in.'
           )
+
         phase = 'assessment_operation'
         return await action(session.user.id)
       } catch (err) {
@@ -52,6 +57,7 @@ export async function privateRequest(
             },
             { status: err.status, headers: privateHeaders }
           )
+
         if (err instanceof ZodError || err instanceof SyntaxError)
           return Response.json(
             {
@@ -60,16 +66,19 @@ export async function privateRequest(
             },
             { status: 400, headers: privateHeaders }
           )
+
         if (err instanceof LimitError)
           return Response.json(
             { code: 'limited', error: errors('limited') },
             { status: 429, headers: privateHeaders }
           )
+
         reportServerError('assessment_request_failed', err, {
           boundary: 'api',
           phase,
           application: { effect: 'request_failed', responseStatus: 503 }
         })
+
         return Response.json(
           {
             code: 'unavailable',

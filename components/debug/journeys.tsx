@@ -79,6 +79,7 @@ function Disclosure({
 
 function Answer({ text }: { text: string }) {
   const [expanded, setExpanded] = useState(false)
+
   return (
     <Message align='end'>
       <MessageContent>
@@ -125,10 +126,12 @@ function Step({
   const label = (id: string) => dimensions.find((d) => d.id === id)?.label ?? id
   const winner = step.rankings[0]
   const selected = step.nextPrompt
+
   // Core map questions are asked once before ordinary ranking.
   const core = step.trace?.decisions.some(
     (decision) => decision.action === 'core map question'
   )
+
   return (
     <li className='min-w-0' data-slot='journey-step'>
       <Card>
@@ -391,11 +394,13 @@ export function JourneysInspector({
 }) {
   const [personaId, setPersonaId] = useState(personas[0]!.id)
   const runId = initialRuns.find((run) => run.mode === 'live')?.id ?? 'baseline'
+
   const [loaded, setLoaded] = useState<{
     key: string
     current: { run: RunIndex; journey: Journey | null } | null
     error: string
   } | null>(null)
+
   const persona = personas.find((p) => p.id === personaId)!
   const resultSubject = people.find((person) => person.id === personaId)
   const viewKey = JSON.stringify([runId, personaId])
@@ -403,22 +408,27 @@ export function JourneysInspector({
   const current = view?.current ?? null
   const loading = view === null
   const recordedPersona = current?.journey?.personaSnapshot ?? persona
+
   useEffect(() => {
     const abort = new AbortController()
+
     async function read(id: string) {
       const response = await fetch(
         `/api/user-journeys?run=${encodeURIComponent(id)}&persona=${encodeURIComponent(personaId)}`,
         { signal: abort.signal }
       )
+
       if (!response.ok)
         throw new Error(
           'That saved run could not be read. Check its project artifact.'
         )
+
       return response.json() as Promise<{
         run: RunIndex
         journey: Journey | null
       }>
     }
+
     void read(runId)
       .then((next) => {
         if (!abort.signal.aborted) {
@@ -434,9 +444,12 @@ export function JourneysInspector({
               'The selected run could not be loaded. Regenerate the current journey suite.'
           })
       })
+
     return () => abort.abort()
   }, [runId, personaId, viewKey])
+
   const journey = current?.journey
+
   return (
     <article className='mx-auto flex w-full min-w-0 max-w-7xl flex-col gap-8 px-4 py-10 sm:px-8'>
       <ReviewHeader

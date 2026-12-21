@@ -31,7 +31,9 @@ export async function runMechanicalCase(
     background: testCase.opening,
     beliefs: Object.values(testCase.claims)
   }
+
   const scripted = scriptedProvider(testCase, bundle)
+
   return runPersona(
     persona,
     bundle,
@@ -63,13 +65,17 @@ export async function runMechanicalSuite({
   turns?: number
 }) {
   const bundle = loadBundle()
+
   const selected = personaId
     ? mechanicalCases.filter((c) => c.id === personaId)
     : mechanicalCases
+
   if (!selected.length) throw new Error('Unknown mechanical case')
   const journeys = []
+
   for (const testCase of selected)
     journeys.push(await runMechanicalCase(testCase, bundle, turns))
+
   return suiteSchema.parse({
     schemaVersion: 1,
     id,

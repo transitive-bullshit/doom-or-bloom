@@ -14,6 +14,7 @@ type Usage = { input_tokens: number; output_tokens: number }
 /** Estimated spend already recorded in a run's cost ledger. */
 function ledgerSpend(file: string) {
   if (!existsSync(file)) return 0
+
   return readFileSync(file, 'utf8')
     .split('\n')
     .filter(Boolean)
@@ -27,12 +28,15 @@ function ledgerSpend(file: string) {
  */
 export function createMeter(ledgerFile: string, maximumUsd: number) {
   const spentBefore = ledgerSpend(ledgerFile)
+
   if (spentBefore >= maximumUsd)
     throw new JourneyFailure(
       `This run already spent about $${spentBefore.toFixed(2)} of its $${maximumUsd} cap. Raise --max-cost to continue.`
     )
+
   const budget = liveJourneyBudget(maximumUsd - spentBefore)
   const { rates } = budget.report()
+
   return {
     budget,
     record(kind: keyof typeof rates, tag: string, usage: Usage, requests = 1) {
@@ -40,6 +44,7 @@ export function createMeter(ledgerFile: string, maximumUsd: number) {
         (usage.input_tokens * rates[kind].input +
           usage.output_tokens * rates[kind].output) /
         1_000_000
+
       appendFileSync(
         ledgerFile,
         `${JSON.stringify({
@@ -57,11 +62,13 @@ export function createMeter(ledgerFile: string, maximumUsd: number) {
     maximumUsd
   }
 }
+
 export type Meter = ReturnType<typeof createMeter>
 
 /** Live Jev through the normal provider, metered and recorded per call. */
 export function benchmarkJev(meter: Meter, tag: string): Provider {
   const metered = meterJev(createLiveProvider(versions.model), meter.budget)
+
   return {
     kind: 'live',
     async evaluate(...args) {
@@ -117,12 +124,14 @@ export async function openaiText(
 ) {
   if (!apiKey?.trim()) throw new JourneyFailure('Missing OPENAI_API_KEY')
   const body = JSON.stringify(request)
+
   for (let attempt = 1; ; attempt++) {
     const settle = meter.budget.reserve(
       'openai',
       Buffer.byteLength(body) + 4096,
       request.max_output_tokens
     )
+
     const response = await upstreamFetch(
       'https://api.openai.com/v1/responses',
       {
@@ -143,21 +152,26 @@ export async function openaiText(
       if (attempt < 3) return null
       throw providerFailure('OpenAI', err)
     })
+
     if (!response || response.status === 429 || response.status >= 500) {
       if (attempt >= 3)
         throw new JourneyFailure(
           `OpenAI request failed (HTTP ${response?.status ?? 'transport'})`
         )
+
       await sleep(3000 * attempt)
       continue
     }
+
     if (!response.ok)
       throw new JourneyFailure(
         `OpenAI request failed (HTTP ${response.status})`
       )
+
     const output = responseSchema.parse(await response.json())
     settle(output.usage.input_tokens, output.usage.output_tokens, 1)
     meter.record('openai', tag, output.usage)
+
     const text = output.output
       .flatMap((item) =>
         item.type === 'message'
@@ -168,8 +182,10 @@ export async function openaiText(
       )
       .join('\n')
       .trim()
+
     if (output.status !== 'completed' || !text)
       throw new JourneyFailure('OpenAI response was incomplete or empty')
+
     return text
   }
 }

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 const duration = 13_000
+
 const bursts = [
   { x: 20, y: 40, delay: 0 },
   { x: 75, y: 32, delay: 0.65 },
@@ -23,6 +24,7 @@ const bursts = [
   { x: 78, y: 38, delay: 9 },
   { x: 50, y: 23, delay: 9.2 }
 ]
+
 type ParticleStyle = CSSProperties & Record<`--${string}`, string>
 
 // Fixed trajectories keep the scene reproducible and let CSS animate it without
@@ -37,6 +39,7 @@ const fireworks = bursts.map((burst, index) => ({
     const y = Math.sin(angle) * distance
     const rotation = i * 37 + index * 23
     const spin = i % 2 ? 640 : -540
+
     const style: ParticleStyle = {
       '--clip-x': `${x.toFixed(2)}vmin`,
       '--clip-y': `${y.toFixed(2)}vmin`,
@@ -48,6 +51,7 @@ const fireworks = bursts.map((burst, index) => ({
       height: `${18 + ((i * 3) % 19)}px`,
       fontSize: `${18 + ((i * 3) % 19)}px`
     }
+
     return style
   })
 }))
@@ -56,25 +60,33 @@ export function Paperclips({ dismiss }: { dismiss: () => void }) {
   const t = useTranslations('Interview.paperclips')
   const [visible, setVisible] = useState(true)
   const finished = useRef(false)
+
   function finish() {
     if (finished.current) return
     finished.current = true
     setVisible(false)
     dismiss()
   }
+
   const finishFromEffect = useEffectEvent(finish)
+
   useEffect(() => {
     const timeout = window.setTimeout(() => finishFromEffect(), duration)
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented) finishFromEffect()
     }
+
     window.addEventListener('keydown', onKeyDown)
+
     return () => {
       window.clearTimeout(timeout)
       window.removeEventListener('keydown', onKeyDown)
     }
   }, [])
+
   if (!visible) return null
+
   return (
     <div
       className='paperclip-interlude pointer-events-none fixed inset-0 overflow-hidden'

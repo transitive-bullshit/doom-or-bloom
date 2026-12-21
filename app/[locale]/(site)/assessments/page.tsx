@@ -7,14 +7,18 @@ import { repository } from '@/lib/assessments/server'
 import { AssessmentLibrary } from '@/components/assessment/library'
 import { SurfaceMessages } from '@/components/surface-messages'
 import { compareParam, parseCompareTarget } from '@/lib/sharing/compare'
+
 export const dynamic = 'force-dynamic'
+
 export async function generateMetadata() {
   const t = await getTranslations('AssessmentPages')
+
   return {
     title: t('libraryTitle'),
     robots: { index: false, follow: false }
   }
 }
+
 export default async function Page({
   searchParams
 }: {
@@ -28,6 +32,7 @@ export default async function Page({
   const { authError: error, start, compare: target } = await searchParams
   const compare = parseCompareTarget(target)
   const items = session ? await repository().list(session.user.id) : []
+
   // Returning visitors land on their library, keeping who they came to
   // compare with so they can use an existing result.
   if (start === '1' && items.length > 0)
@@ -40,6 +45,7 @@ export default async function Page({
         : '/assessments',
       locale: await getLocale()
     })
+
   return (
     <SurfaceMessages surface='library'>
       <AssessmentLibrary

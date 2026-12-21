@@ -37,14 +37,17 @@ export function ComparisonCard({
 }) {
   const root = useTranslations()
   const t = useTranslations('Compare')
+
   const differences = [
     comparison.outlook && t(`outlook.${comparison.outlook}`, { name }),
     comparison.change && t(`change.${comparison.change}`, { name }),
     comparison.sharedClosest &&
       t('sharedClosest', { closest: comparison.sharedClosest.name })
   ].filter((line): line is string => Boolean(line))
+
   const token = (value?: string) =>
     value ? pdoomTokenLabel(root, value) : t('pdoomMissing')
+
   return (
     <Card role='region' aria-labelledby='comparison-title' className='gap-5'>
       <CardHeader>

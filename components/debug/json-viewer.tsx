@@ -39,6 +39,7 @@ function Help({
   children: ReactElement
 }) {
   if (!explanation) return children
+
   return (
     <Tooltip open={open} onOpenChange={onOpenChange}>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
@@ -80,10 +81,12 @@ function JsonNode({
     value && typeof value === 'object' && 'question' in value
       ? recordedQuestion(value.question)
       : undefined
+
   const question =
     ownQuestion ??
     (property ? context.questions?.[property] : undefined) ??
     inheritedQuestion
+
   const explanation = jsonHelp({
     property,
     value,
@@ -92,10 +95,12 @@ function JsonNode({
     context,
     question
   })
+
   const [open, setOpen] = useState(depth < initialExpandedDepth)
   const [helpOpen, setHelpOpen] = useState(false)
   const array = Array.isArray(value)
   const object = value !== null && typeof value === 'object'
+
   const entries = useMemo(
     () =>
       property === 'answers' && isJevAnswerRecord(value)
@@ -107,7 +112,9 @@ function JsonNode({
           : [],
     [value, property, answerOrder, object, array]
   )
+
   const longString = typeof value === 'string' && value.length > 200
+
   const key = (
     <span
       data-json-token='key'
@@ -120,6 +127,7 @@ function JsonNode({
       {JSON.stringify(property)}
     </span>
   )
+
   const prefix =
     property !== undefined ? (
       <>
@@ -137,9 +145,12 @@ function JsonNode({
         :{' '}
       </>
     ) : null
+
   const punctuation = comma ? ',' : ''
+
   if ((!object || entries.length === 0) && !longString) {
     const token = value === null || value === undefined ? 'null' : typeof value
+
     return (
       <div className='min-w-0 py-0.5 pl-5' data-json-depth={depth}>
         {explanation && property !== undefined ? (
@@ -161,8 +172,10 @@ function JsonNode({
       </div>
     )
   }
+
   const opening = array ? '[' : '{'
   const closing = array ? ']' : '}'
+
   return (
     <Collapsible open={open} onOpenChange={setOpen} data-json-depth={depth}>
       <CollapsibleTrigger asChild>
@@ -254,11 +267,13 @@ export const JsonViewer = memo(function JsonViewer({
     () => ({ questions, dimensions }),
     [questions, dimensions]
   )
+
   const [generation, setGeneration] = useState(0)
   const [copyStatus, setCopyStatus] = useState('')
   const [answerOrder, setAnswerOrder] = useState<AnswerOrder>('default')
   const hasAnswers = useMemo(() => containsJevAnswers(value), [value])
   const orderId = useId()
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(JSON.stringify(value, null, 2))
@@ -267,6 +282,7 @@ export const JsonViewer = memo(function JsonViewer({
       setCopyStatus('Copy unavailable in this browser')
     }
   }
+
   return (
     <TooltipProvider delayDuration={250}>
       <div

@@ -8,6 +8,7 @@ const day = z.preprocess(
   (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value),
   z.iso.date()
 )
+
 // Headlines and labels never end with a period (docs/PRODUCT.md copy rules).
 const headline = z
   .string()
@@ -40,6 +41,7 @@ export const postFrontmatterSchema = z.strictObject({
     .record(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u), sourceSchema)
     .optional()
 })
+
 export type PostFrontmatter = z.infer<typeof postFrontmatterSchema>
 
 export const postSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u
@@ -60,10 +62,12 @@ export function countWords(body: string, tag?: string) {
     .replace(/<[^>]*>/gu, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/gu, '$1')
     .replace(/[#>*_`|~-]/gu, ' ')
+
   if (tag)
     return [
       ...new Intl.Segmenter(tag, { granularity: 'word' }).segment(text)
     ].filter((segment) => segment.isWordLike).length
+
   return text.match(/[\p{L}\p{N}][\p{L}\p{N}'’().%]*/gu)?.length ?? 0
 }
 
@@ -90,11 +94,15 @@ const provenances = [
   'published-research',
   'published-writing'
 ] as const
+
 const provenance = z.enum(provenances)
+
 export type Provenance = z.infer<typeof provenance>
+
 export const minimumGroupSize = 10
 const probability = z.number().min(0).max(1)
 const people = z.int().nonnegative()
+
 /** A portrait from public/personas. */
 const personaPortrait = z
   .string()
@@ -111,6 +119,7 @@ const dataBase = {
   /** One provenance, or every provenance a chart mixes (series name theirs). */
   provenance: z.union([provenance, z.array(provenance).min(2)])
 }
+
 const provenanceList = (value: Provenance | Provenance[]) =>
   Array.isArray(value) ? value : [value]
 
@@ -129,6 +138,7 @@ const seriesSchema = z.strictObject({
   /** Required when the file lists several provenances. */
   provenance: provenance.optional()
 })
+
 const seriesList = z.array(seriesSchema).min(1).max(2)
 
 /**
@@ -143,8 +153,10 @@ function groupProblems(
     return value.people === undefined
       ? []
       : [`${where}: a group under the minimum shows no count`]
+
   if (value.people === undefined)
     return [`${where}: participant numbers need their group size`]
+
   return value.people < minimumGroupSize
     ? [`${where}: ${value.people} people is under ${minimumGroupSize}`]
     : []
@@ -169,14 +181,17 @@ function checkSeries<Value>(
 ) {
   const listed = provenanceList(chart.provenance)
   const keys = new Set(chart.series.map((series) => series.key))
+
   for (const series of chart.series) {
     const source = seriesProvenance(chart, series)
+
     if (!source || !listed.includes(source))
       ctx.addIssue({
         code: 'custom',
         message: `Series ${series.key} needs a provenance the file lists`
       })
   }
+
   for (const row of chart.rows)
     for (const [key, value] of Object.entries(row.values)) {
       if (!keys.has(key)) {
@@ -184,10 +199,13 @@ function checkSeries<Value>(
           code: 'custom',
           message: `${row.label}: unknown series ${key}`
         })
+
         continue
       }
+
       const series = chart.series.find((entry) => entry.key === key)!
       if (seriesProvenance(chart, series) !== 'participants') continue
+
       for (const message of groupProblems(
         group(value),
         `${row.label} (${series.label})`
@@ -306,30 +324,38 @@ export const mapDataSchema = z
   .superRefine((chart, ctx) => {
     if (!chart.points.length && !chart.cells?.length)
       ctx.addIssue({ code: 'custom', message: 'A map needs points or cells' })
+
     if (chart.pairs) {
       const keys = chart.points.flatMap((point) =>
         point.key ? [point.key] : []
       )
+
       checkKeys(
         keys.map((entry) => ({ key: entry })),
         'point',
         ctx
       )
+
       checkKeys(chart.pairs, 'pair', ctx)
+
       if (chart.cells)
         ctx.addIssue({
           code: 'custom',
           message: 'Pairs compare points, not cells'
         })
+
       if (!chart.hint)
         ctx.addIssue({ code: 'custom', message: 'Pairs need a hint' })
+
       for (const pair of chart.pairs) {
         const [first, second] = pair.points
+
         if (first === second)
           ctx.addIssue({
             code: 'custom',
             message: `${pair.label}: a pair needs two points`
           })
+
         for (const point of pair.points)
           if (!keys.includes(point))
             ctx.addIssue({
@@ -338,6 +364,7 @@ export const mapDataSchema = z
             })
       }
     }
+
     // Points are individual people, so they come from another provenance:
     // participants only ever show as cells over groups of 10 or more.
     if (
@@ -350,12 +377,15 @@ export const mapDataSchema = z
         code: 'custom',
         message: 'Map points are individuals; participant numbers show as cells'
       })
+
     if (!chart.cells) return
+
     if (!provenanceList(chart.provenance).includes('participants'))
       ctx.addIssue({
         code: 'custom',
         message: 'Cells are participant aggregates'
       })
+
     chart.cells.forEach((cell, index) => {
       for (const message of groupProblems(
         { shown: cell.share !== null, people: cell.count },
@@ -441,8 +471,10 @@ export const intervalsDataSchema = z
   })
   .superRefine((chart, ctx) => {
     const { min, max, log } = chart.scale
+
     if (min >= max || (log && min <= 0))
       ctx.addIssue({ code: 'custom', message: 'Scale needs 0 < min < max' })
+
     checkSeries(chart, ctx, (value: z.infer<typeof point>) => ({
       shown: value.value !== null,
       people: value.n
@@ -454,6 +486,7 @@ const unit = z.number().min(0).max(1)
 /** Keys a list repeats, so lookups by key stay unambiguous. */
 function duplicateKeys(items: { key: string }[]) {
   const seen = new Set<string>()
+
   return items.flatMap(({ key }) => {
     if (seen.has(key)) return [key]
     seen.add(key)
@@ -480,9 +513,11 @@ function checkProvenance(
   ctx: z.RefinementCtx
 ) {
   const listed = provenanceList(chart.provenance)
+
   for (const item of items) {
     const source =
       item.provenance ?? (listed.length === 1 ? listed[0] : undefined)
+
     if (!source || !listed.includes(source))
       ctx.addIssue({
         code: 'custom',
@@ -546,9 +581,11 @@ export const landscapeDataSchema = z
     checkKeys(chart.points, 'point', ctx)
     checkProvenance(chart, chart.points, ctx)
     const listed = provenanceList(chart.provenance)
+
     for (const point of chart.points) {
       const source =
         point.provenance ?? (listed.length === 1 ? listed[0] : undefined)
+
       // A participant count in prose still has to meet the minimum group.
       if (
         source === 'participants' &&
@@ -559,6 +596,7 @@ export const landscapeDataSchema = z
           message: `${point.label} needs a group size n of at least ${minimumGroupSize}`
         })
     }
+
     if (chart.points.filter((point) => point.highlight).length > 1)
       ctx.addIssue({ code: 'custom', message: 'Highlight one point at most' })
   })
@@ -610,17 +648,22 @@ export const scorecardDataSchema = z
     checkKeys(chart.columns, 'column', ctx)
     checkKeys(chart.rows, 'row', ctx)
     const levels = new Set(chart.levels.map((entry) => entry.key))
+
     if (levels.size !== scorecardLevels.length)
       ctx.addIssue({ code: 'custom', message: 'Label every level once' })
+
     const columns = chart.columns.map((column) => column.key)
+
     for (const row of chart.rows) {
       const cells = Object.keys(row.cells)
+
       for (const column of columns)
         if (!cells.includes(column))
           ctx.addIssue({
             code: 'custom',
             message: `${row.label}: no cell for ${column}`
           })
+
       for (const cell of cells)
         if (!columns.includes(cell))
           ctx.addIssue({
@@ -640,6 +683,7 @@ export function scorecardLevelsUsed(
   const used = new Set(
     chart.rows.flatMap((row) => Object.values(row.cells).map((c) => c.level))
   )
+
   return chart.levels.filter((entry) => used.has(entry.key))
 }
 
@@ -705,33 +749,42 @@ export const trendDataSchema = z
         code: 'custom',
         message: 'Trends carry no group size; chart participants another way'
       })
+
     if (chart.from >= chart.to)
       ctx.addIssue({ code: 'custom', message: 'A trend runs from before to' })
+
     checkKeys(chart.panels, 'panel', ctx)
+
     for (const event of chart.events)
       if (event.date < chart.from || event.date > chart.to)
         ctx.addIssue({
           code: 'custom',
           message: `${event.label}: outside the date axis`
         })
+
     for (const panel of chart.panels) {
       checkKeys(panel.series, panel.title, ctx)
       const { min, max } = panel.scale
+
       if (min >= max)
         ctx.addIssue({ code: 'custom', message: `${panel.title}: min < max` })
+
       for (const series of panel.series)
         series.points.forEach((point, index) => {
           const where = `${panel.title}, ${series.label}, ${point.date}`
+
           if (point.date < chart.from || point.date > chart.to)
             ctx.addIssue({
               code: 'custom',
               message: `${where}: outside the date axis`
             })
+
           if (point.value < min || point.value > max)
             ctx.addIssue({
               code: 'custom',
               message: `${where}: outside the scale`
             })
+
           if (index && point.date <= series.points[index - 1]!.date)
             ctx.addIssue({
               code: 'custom',
@@ -805,22 +858,28 @@ export const estimatesDataSchema = z
   })
   .superRefine((chart, ctx) => {
     const { min, max } = chart.scale
+
     if (min >= max)
       ctx.addIssue({ code: 'custom', message: 'Scale needs min < max' })
+
     checkProvenance(chart, chart.rows, ctx)
     const listed = provenanceList(chart.provenance)
+
     for (const row of chart.rows) {
       const ranged = row.low !== undefined || row.high !== undefined
+
       if (ranged && (row.low === undefined || row.high === undefined))
         ctx.addIssue({
           code: 'custom',
           message: `${row.label}: a range needs low and high`
         })
+
       if (row.value === undefined && !ranged)
         ctx.addIssue({
           code: 'custom',
           message: `${row.label}: needs a value or a range`
         })
+
       if (
         row.low !== undefined &&
         row.high !== undefined &&
@@ -832,7 +891,9 @@ export const estimatesDataSchema = z
           code: 'custom',
           message: `${row.label}: low <= value <= high`
         })
+
       const source = row.provenance ?? (listed.length === 1 ? listed[0] : null)
+
       if (source === 'participants')
         for (const message of groupProblems(
           { shown: true, people: row.n },
@@ -867,6 +928,7 @@ const quoteSchema = z.strictObject({
    */
   checked: day.optional()
 })
+
 export type BlogQuote = z.infer<typeof quoteSchema>
 
 /**
@@ -899,10 +961,13 @@ export const quotesDataSchema = z
         code: 'custom',
         message: 'Quotes are public statements'
       })
+
     checkKeys(chart.people, 'person', ctx)
     const keys = chart.people.map((person) => person.key)
+
     for (const row of chart.rows) {
       const quoted = Object.keys(row.quotes)
+
       if (
         quoted.length !== keys.length ||
         !keys.every((entry) => quoted.includes(entry))
@@ -925,6 +990,7 @@ export const blogDataSchema = z.discriminatedUnion('kind', [
   estimatesDataSchema,
   quotesDataSchema
 ])
+
 export type BlogData = z.infer<typeof blogDataSchema>
 
 /** Every provenance a data file draws on. */

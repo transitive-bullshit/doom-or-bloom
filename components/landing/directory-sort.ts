@@ -6,11 +6,14 @@ export function directoryPdoom(result: Result) {
   const risk = result.experiment?.pdoom
   if (risk?.estimate != null) return risk.estimate
   if (risk?.bounds) return (risk.bounds[0] + risk.bounds[1]) / 2
+
   if (risk?.source !== 'stated' && risk?.source !== 'public-statement')
     return null
+
   const match = risk.token?.match(
     /^(?:(?:about|around|roughly|approximately|~|≈)\s*)?(\d+(?:\.\d+)?)\s*(?:%|percent)$/iu
   )
+
   if (!match) return null
   const percentage = Number(match[1])
   return percentage <= 100 ? percentage / 100 : null
@@ -28,7 +31,9 @@ export const directorySorts = [
   'harm',
   'influence'
 ] as const
+
 export type DirectorySort = (typeof directorySorts)[number]
+
 export function compareUsers(
   a: MapExample,
   b: MapExample,
@@ -44,6 +49,7 @@ export function compareUsers(
   if (right === null) return -1
   return (direction === 'asc' ? left - right : right - left) || byName
 }
+
 /** The directory lists this many people at first and per “Show more”. */
 export const directoryPageSize = 48
 
@@ -55,7 +61,9 @@ export const directoryFilters = [
   'bloom',
   'stated'
 ] as const
+
 export type DirectoryFilter = (typeof directoryFilters)[number]
+
 /**
  * The side of the map an outlook falls on, by its nearest outlook level:
  * concern-leaning or below, mixed, or benefit-leaning or above.
@@ -64,6 +72,7 @@ export function outlookSide(outlook: number | null) {
   if (outlook === null) return null
   return outlook < 0.375 ? 'doom' : outlook < 0.625 ? 'mixed' : 'bloom'
 }
+
 export function matchesFilter(person: MapExample, filter: DirectoryFilter) {
   if (filter === 'all') return true
   if (filter === 'stated') return person.pdoomStated === true
@@ -76,11 +85,13 @@ export function followersCapturedLabel(people: MapExample[]) {
     .filter((person) => person.followers != null && person.followersCapturedAt)
     .map((person) => person.followersCapturedAt!.slice(0, 10))
     .sort()
+
   if (!dates.length) return ''
   const first = dates[0]!
   const last = dates.at(-1)!
   return first === last ? first : `${first}–${last}`
 }
+
 /**
  * A follower count the way X shows one: exact below 10,000, then compact with
  * one decimal where it adds detail (12.3K, 344.4K, 2.2M, 241.7M).
@@ -93,10 +104,12 @@ export function followerCount(count: number, locale = 'en-US') {
       : { notation: 'compact', maximumFractionDigits: 1 }
   ).format(count)
 }
+
 const englishText = {
   unavailable: 'Not available',
   followers: (count: number) => `${followerCount(count)} followers`
 }
+
 export function directoryValue(
   person: MapExample,
   key: DirectorySort,
@@ -107,7 +120,9 @@ export function directoryValue(
   const value = person[key]
   if (value == null) return text.unavailable
   if (key === 'followers') return text.followers(value)
+
   if (key === 'pdoom')
     return person.pdoomLabel ?? `${(value * 100).toFixed(1)}%`
+
   return `${Math.round(value * 100)} / 100`
 }

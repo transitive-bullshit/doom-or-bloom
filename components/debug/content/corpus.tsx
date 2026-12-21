@@ -28,16 +28,20 @@ export function CorpusInspector({
       (reference) => reference.id === 'event.openai-hugging-face-2026'
     )?.id ?? references[0]!.id
   )
+
   const [search, setSearch] = useState('')
   const [kind, setKind] = useState('all')
   const selected = references.find((reference) => reference.id === selectedId)!
+
   const edges = useMemo(
     () => corpusRelationships(references, selectedId),
     [references, selectedId]
   )
+
   const neighborIds = new Set(
     edges.flatMap((edge) => [edge.source, edge.target])
   )
+
   const nodes = [
     selected,
     ...references.filter(
@@ -45,11 +49,13 @@ export function CorpusInspector({
         reference.id !== selectedId && neighborIds.has(reference.id)
     )
   ].slice(0, 25)
+
   const filtered = references.filter(
     (reference) =>
       (kind === 'all' || reference.kind === kind) &&
       JSON.stringify(reference).toLowerCase().includes(search.toLowerCase())
   )
+
   return (
     <article className='mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-6 py-10'>
       <ReviewHeader
@@ -207,6 +213,7 @@ export function CorpusInspector({
         <div className='flex flex-wrap gap-2'>
           {edges.map((edge) => {
             const other = edge.source === selectedId ? edge.target : edge.source
+
             return (
               <Button
                 key={`${edge.source}:${edge.target}:${edge.label}`}

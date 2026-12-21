@@ -15,6 +15,7 @@ const VISUAL_LEAD = 0.012
 
 export const beatAtTime = (t: number) =>
   (t + VISUAL_LEAD + AUDIO_START - GRID_REF) / BEAT
+
 export const timeAtBeat = (b: number) =>
   b * BEAT + GRID_REF - AUDIO_START - VISUAL_LEAD
 

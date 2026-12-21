@@ -138,16 +138,19 @@ export function facetComponents(
     const answer = answers[`facet:${facet.id}`]
     const empty = emptyComponent(facet.id, facet.label)
     if (answer?.type !== 'choice') return empty
+
     const distribution = Object.fromEntries(
       facet.levels.map((_, index) => [
         String(index),
         answer.probabilities[String(index)] ?? 0
       ])
     )
+
     const mass = Object.values(distribution).reduce(
       (sum, value) => sum + value,
       0
     )
+
     const evidenceIds = state.evidence
       .filter(
         (entry) =>
@@ -156,7 +159,9 @@ export function facetComponents(
           entry.status !== 'disputed'
       )
       .map((entry) => entry.id)
+
     const top = facet.levels[Number(answer.choice)]
+
     if (mass < 0.7 || !evidenceIds.length)
       return {
         ...empty,
@@ -165,18 +170,22 @@ export function facetComponents(
         claim:
           answer.choice === 'explicitly_unknown' ? facetUnsettledClaim : null
       }
+
     const conditional = Object.fromEntries(
       Object.entries(distribution).map(([key, value]) => [key, value / mass])
     )
+
     const maximum = facet.levels.length - 1
     // Quantiles describe interpretation of the expressed view. Missing mass
     // adds a continuous ignorance margin, not an all-or-nothing full-width box.
     const missingMass = Math.max(0, 1 - mass)
+
     const level = Object.entries(conditional).reduce(
       (sum, [level, probability]) =>
         sum + (Number(level) / maximum) * probability,
       0
     )
+
     return {
       ...empty,
       evidenceIds,

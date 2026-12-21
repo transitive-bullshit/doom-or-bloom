@@ -13,6 +13,7 @@ import {
 
 export function PublishConfirmation({ onConfirm }: { onConfirm: () => void }) {
   const t = useTranslations('Publish')
+
   return (
     <DialogContent>
       <DialogHeader>

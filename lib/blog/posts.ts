@@ -31,15 +31,21 @@ export const blogDirectory = path.join(process.cwd(), 'content/blog')
 
 function readPost(file: string): BlogPost {
   const slug = file.slice(0, -'.mdx'.length)
+
   if (!postSlugPattern.test(slug))
     throw new Error(`Blog post file names are lowercase slugs: ${file}`)
+
   const { data, content } = matter(
     readFileSync(path.join(blogDirectory, file), 'utf8')
   )
+
   const parsed = postFrontmatterSchema.safeParse(data)
+
   if (!parsed.success)
     throw new Error(`Invalid frontmatter in ${file}: ${parsed.error.message}`)
+
   const words = countWords(content)
+
   return {
     ...parsed.data,
     slug,
@@ -57,6 +63,7 @@ const readPosts = () =>
     .toSorted(
       (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug)
     )
+
 let posts: BlogPost[] | undefined
 
 /**
@@ -87,13 +94,16 @@ function readTranslation(slug: string, locale: string): PostTranslation | null {
     blogL10nDirectory(locale),
     `${slug}.mdx`
   )
+
   if (!existsSync(file)) return null
   const { data, content } = matter(readFileSync(file, 'utf8'))
   const parsed = translatedFrontmatterSchema.safeParse(data)
+
   if (!parsed.success)
     throw new Error(
       `Invalid frontmatter in ${locale}/${slug}.mdx: ${parsed.error.message}`
     )
+
   const words = countWords(content, languageTag(locale as Locale))
   return { ...parsed.data, words, minutes: readingMinutes(words) }
 }
@@ -106,11 +116,15 @@ export function postTranslation(
   locale: string
 ): PostTranslation | null {
   if (locale === defaultLocale) return null
+
   if (process.env.NODE_ENV !== 'production')
     return readTranslation(slug, locale)
+
   const key = `${locale}/${slug}`
+
   if (!translations.has(key))
     translations.set(key, readTranslation(slug, locale))
+
   return translations.get(key)!
 }
 
@@ -127,11 +141,13 @@ const postBody = (file: string) => matter(readFileSync(file, 'utf8')).content
  */
 export function postHeadingIds(slug: string, locale: string) {
   const english = postBody(path.join(blogDirectory, `${slug}.mdx`))
+
   const translation = path.join(
     process.cwd(),
     blogL10nDirectory(locale),
     `${slug}.mdx`
   )
+
   return locale !== defaultLocale && existsSync(translation)
     ? headingIds(postBody(translation), english)
     : headingIds(english)
@@ -147,6 +163,7 @@ export function postSources(
 ) {
   const post = blogPost(slug)
   if (!post) throw new Error(`No post ${slug}`)
+
   return postCitations(
     postBody(path.join(blogDirectory, `${slug}.mdx`)),
     post.sources,

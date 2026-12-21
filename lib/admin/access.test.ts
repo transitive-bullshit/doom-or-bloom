@@ -7,9 +7,12 @@ const enabled = {
   NODE_ENV: 'development',
   ADMIN_ENABLED: 'true'
 } as NodeJS.ProcessEnv
+
 afterEach(() => vi.unstubAllEnvs())
+
 test('admin requires explicit development opt-in and refuses hosted environments and tunnels', () => {
   expect(adminEnvironmentAllowed(enabled)).toBe(true)
+
   for (const patch of [
     { NODE_ENV: 'production' },
     { NODE_ENV: 'test' },
@@ -29,6 +32,7 @@ test('admin requires explicit development opt-in and refuses hosted environments
   ])
     expect(adminEnvironmentAllowed({ ...enabled, ...patch })).toBe(false)
 })
+
 test('host validation allows loopback and Portless names only', () => {
   for (const host of [
     'localhost:3000',
@@ -38,6 +42,7 @@ test('host validation allows loopback and Portless names only', () => {
     'branch.doom-or-bloom.localhost'
   ])
     expect(localAdminHost(host)).toBe(true)
+
   for (const host of [
     null,
     '',
@@ -50,6 +55,7 @@ test('host validation allows loopback and Portless names only', () => {
   ])
     expect(localAdminHost(host)).toBe(false)
 })
+
 test('filters default to participants, use rolling creation cohorts, and bound inputs', () => {
   expect(adminFilters({})).toMatchObject({
     range: 'all',
@@ -57,36 +63,45 @@ test('filters default to participants, use rolling creation cohorts, and bound i
     since: null,
     page: 1
   })
+
   const filters = adminFilters(
     { range: '24h', page: '-3', state: 'completed', q: ' x ' },
     new Date('2026-09-26T12:00:00Z')
   )
+
   expect(filters).toMatchObject({
     since: '2026-09-25T12:00:00.000Z',
     query: 'x',
     page: 1,
     state: 'completed'
   })
+
   expect(
     adminFilters({ range: ['7d'], origin: 'invalid', page: '99999999' })
   ).toMatchObject({ range: 'all', origin: 'participant', page: 100000 })
+
   expect(adminHref('/admin/assessments', filters, { page: 2 })).toContain(
     'page=2'
   )
 })
+
 test('processing failures remain visible even when an earlier result exists', () => {
   const row = {
     has_result: true,
     engine_status: 'results',
     operation_status: null
   }
+
   expect(assessmentStatus(row)).toBe('Completed')
+
   expect(assessmentStatus({ ...row, operation_status: 'failed' })).toBe(
     'Needs attention'
   )
+
   expect(assessmentStatus({ ...row, operation_status: 'running' })).toBe(
     'Processing'
   )
+
   expect(
     assessmentStatus({ ...row, has_result: false, engine_status: 'recovery' })
   ).toBe('Answer recovery')

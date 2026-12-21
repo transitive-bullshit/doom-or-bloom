@@ -60,6 +60,7 @@ export function PersonaPageContent({
   answersOpen?: boolean
 }) {
   const t = useTranslations('Persona')
+
   return (
     <AnswerNavigationProvider
       answerIds={assessment.answers.map((answer) => answer.id)}
@@ -117,6 +118,7 @@ function PersonaAnswers({
   const t = useTranslations('Persona')
   const authored = useAuthoredText()
   const [open, setOpen] = useAnswerDisclosure(defaultOpen)
+
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
       <DisclosureTrigger>

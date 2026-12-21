@@ -41,6 +41,7 @@ export function errorSummary(
   const diffs = pairs.flatMap(([estimate, reference]) =>
     estimate === null || reference === null ? [] : [estimate - reference]
   )
+
   return {
     n: diffs.length,
     mae: mean(diffs.map(Math.abs)),
@@ -54,9 +55,11 @@ export function pdoomDifference(
   reference: number | null
 ) {
   if (shown === null || reference === null) return null
+
   const closest = Array.isArray(shown)
     ? Math.min(shown[1], Math.max(shown[0], reference))
     : shown
+
   return logit(closest) - logit(reference)
 }
 
@@ -72,6 +75,7 @@ export function pdoomError(
 /** Deterministic PRNG (mulberry32) so bootstrap intervals are reproducible. */
 export function seededRandom(seed: number) {
   let state = seed >>> 0
+
   return () => {
     state = (state + 0x6d2b79f5) >>> 0
     let t = state
@@ -88,11 +92,13 @@ export function bootstrapCi(
 ): [number, number] | null {
   if (!diffs.length) return null
   const random = seededRandom(seed)
+
   const resample = () =>
     diffs.reduce(
       (sum) => sum + diffs[Math.floor(random() * diffs.length)]!,
       0
     ) / diffs.length
+
   const means = Array.from({ length: reps }, resample).sort((a, b) => a - b)
   return [means[Math.floor(0.025 * reps)]!, means[Math.floor(0.975 * reps)]!]
 }
@@ -107,12 +113,14 @@ export function retest(groups: number[][]) {
   const size = mean(repeated.map((values) => values.length))!
   const grand = mean(repeated.flat())!
   const groupMean = (values: number[]) => mean(values)!
+
   const between =
     repeated.reduce(
       (sum, values) => sum + values.length * (groupMean(values) - grand) ** 2,
       0
     ) /
     (repeated.length - 1)
+
   const within =
     repeated.reduce(
       (sum, values) =>
@@ -120,7 +128,9 @@ export function retest(groups: number[][]) {
         values.reduce((inner, v) => inner + (v - groupMean(values)) ** 2, 0),
       0
     ) / repeated.reduce((sum, values) => sum + values.length - 1, 0)
+
   const denominator = between + (size - 1) * within
+
   return {
     personas: repeated.length,
     withinSd: Math.sqrt(within),

@@ -27,6 +27,7 @@ export function serializeReport(
   if (!state.result) throw new Error('A result is required')
   const result = state.result
   const evidence = state.evidence
+
   const data = {
     reportVersion: 2,
     assessmentId: state.id,
@@ -55,12 +56,14 @@ export function serializeReport(
       note: 'Trace capture is local. Missing revisions can mean an older run, storage failure or whole-operation eviction. Failed operations are included when recorded; a disconnected request may lack server diagnostics. No hidden reasoning, credentials or unsubmitted drafts are included.',
       operations: operations.map((entry) => {
         const saved = { ...entry }
+
         if (entry.assessment)
           saved.assessment = {
             ...entry.assessment,
             draft: '',
             interactionHistory: []
           }
+
         return saved
       })
     },
@@ -74,16 +77,20 @@ export function serializeReport(
     familiarity: state.familiarity,
     judgments: state.judgments
   }
+
   // The JSON keeps the saved snapshot; the readable summary shows what the
   // participant sees, including render-time presentation upgrades, in the
   // active locale. Answers, authored text and identifiers stay as saved.
   const shown = presentResult(result)
+
   const position = (value: number | null) =>
     value === null
       ? t('Report.unplaced')
       : t('Report.position', { value: Math.round(value * 100) })
+
   const range = (bounds: [number, number]) =>
     bounds.map((v) => Math.round(v * 100)).join('–')
+
   const interview = [
     `# ${t('Report.interviewTitle')}`,
     '',
@@ -91,6 +98,7 @@ export function serializeReport(
       const prompt = state.prompts.find(
         (item) => item.id === answer.promptInstanceId
       )
+
       return [
         `## ${t('Report.question', {
           number: index + 1,
@@ -104,12 +112,15 @@ export function serializeReport(
       ]
     })
   ].join('\n')
+
   const pdoom = shown.experiment?.pdoom
+
   const status = shown.insufficient
     ? 'insufficient'
     : shown.provisional
       ? 'provisional'
       : 'supported'
+
   const markdown = [
     `# ${t('Report.title')}`,
     '',
@@ -288,6 +299,7 @@ export function serializeReport(
     t('Report.methodology'),
     ''
   ].join('\n')
+
   return { markdown, interview, json: JSON.stringify(data, null, 2) }
 }
 

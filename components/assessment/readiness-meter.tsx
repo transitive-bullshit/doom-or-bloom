@@ -25,6 +25,7 @@ export function ReadinessMeter({
   const t = useTranslations('Interview.readiness')
   const readiness = evidenceReadiness(state)
   const { map } = readiness
+
   // Saved assessments without map judgments show what the earlier rule knew.
   const items = [
     {
@@ -34,6 +35,7 @@ export function ReadinessMeter({
     { label: t('scale'), done: map.scale },
     { label: t('risk'), done: map.risk }
   ]
+
   return (
     <section className='rounded-xl border bg-card p-4' aria-label={t('title')}>
       <div className='flex flex-wrap items-center justify-between gap-2'>

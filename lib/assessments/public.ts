@@ -22,6 +22,7 @@ const publicAssessmentSchema = currentAssessmentSchema.pick({
   recovery: true,
   result: true
 })
+
 export function publicAssessment(state: Assessment) {
   return publicAssessmentSchema.parse({
     schemaVersion: state.schemaVersion,

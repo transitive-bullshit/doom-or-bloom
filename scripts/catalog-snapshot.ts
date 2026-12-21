@@ -14,14 +14,18 @@ import { personaRepository } from '../lib/personas/repository'
 // Load env files with Next's own loader, as `next build` does next, so the
 // snapshot reads the database the build renders from. Shell values win.
 const require = createRequire(import.meta.url)
+
 const nextEnv = createRequire(require.resolve('next/package.json'))(
   '@next/env'
 ) as { loadEnvConfig: (dir: string) => unknown }
+
 nextEnv.loadEnvConfig(process.cwd())
 
 const pool = getPool()
+
 try {
   const repository = personaRepository(pool)
+
   const [summaries, featured, featuredComparisons, allComparisons, profiles] =
     await Promise.all([
       repository.selectedSummaries(false),
@@ -30,7 +34,9 @@ try {
       repository.selectedComparisons(false),
       repository.selectedProfiles()
     ])
+
   for (const profile of profiles) parsePublicProfile(profile)
+
   const written = writeCatalogSnapshot(
     process.cwd(),
     {
@@ -41,7 +47,9 @@ try {
     },
     snapshotDatabaseKey()
   )
+
   const mb = (bytes: number) => (bytes / 1024 / 1024).toFixed(1)
+
   console.log(
     `Catalog snapshot: ${written.profiles} profiles, ${summaries.length} summaries, ${mb(written.json)} MB JSON (${mb(written.gzip)} MB gzipped)`
   )

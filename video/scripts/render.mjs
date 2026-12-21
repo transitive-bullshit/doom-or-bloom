@@ -13,7 +13,9 @@ const opt = {
   out: 'out/doom-or-bloom-launch.mp4',
   crf: 16
 }
+
 const argv = process.argv.slice(2)
+
 for (let i = 0; i < argv.length; i += 2)
   opt[argv[i].replace(/^--/, '')] = isNaN(Number(argv[i + 1]))
     ? argv[i + 1]
@@ -22,6 +24,7 @@ for (let i = 0; i < argv.length; i += 2)
 const run = (cmd, args, stdio = 'inherit') =>
   new Promise((res, rej) => {
     const p = spawn(cmd, args, { stdio })
+
     p.on('exit', (c) =>
       c === 0 ? res() : rej(new Error(`${cmd} exited ${c}`))
     )
@@ -41,14 +44,18 @@ const n = to - from
 const per = Math.ceil(n / opt.workers)
 const started = Date.now()
 let done = 0
+
 const log = () => {
   const el = (Date.now() - started) / 1000
   const fps = done / el
+
   process.stdout.write(
     `\r${done}/${n} frames  ${fps.toFixed(1)} fps  ETA ${((n - done) / Math.max(fps, 0.01)).toFixed(0)}s   `
   )
 }
+
 const segs = []
+
 await Promise.all(
   Array.from({ length: opt.workers }, async (_, w) => {
     const a = from + w * per
@@ -56,6 +63,7 @@ await Promise.all(
     if (a >= b) return
     const seg = `out/segments/seg-${String(w).padStart(2, '0')}.mkv`
     segs[w] = seg
+
     const ff = spawn(
       'ffmpeg',
       [
@@ -83,50 +91,65 @@ await Promise.all(
       ],
       { stdio: ['pipe', 'inherit', 'inherit'] }
     )
+
     const ffDone = new Promise((res, rej) =>
       ff.on('exit', (c) => (c === 0 ? res() : rej(new Error('ffmpeg failed'))))
     )
+
     const browser = await chromium.launch({ headless: true, args: chromeArgs })
+
     const page = await browser.newPage({
       viewport: { width: 1920, height: 1080 },
       deviceScaleFactor: 1
     })
+
     page.on('pageerror', (e) => console.log('\n[pageerror]', e.message))
     // Generous timeouts: seven GPU workers start at once.
     page.setDefaultTimeout(180_000)
     await page.goto(url)
     await page.evaluate(() => window.__ready)
+
     for (let f = a; f < b; f++) {
       await page.evaluate(
         ([f, s]) => window.renderFrame(f, s),
         [f, opt.samples]
       )
+
       const buf = await page.screenshot({
         type: 'png',
         clip: { x: 0, y: 0, width: 1920, height: 1080 }
       })
+
       if (!ff.stdin.write(buf))
         await new Promise((r) => ff.stdin.once('drain', r))
+
       done++
       if (done % 10 === 0) log()
     }
+
     ff.stdin.end()
     await ffDone
     await browser.close()
   })
 )
+
 log()
+
 console.log(
   `\nRendered ${n} frames in ${((Date.now() - started) / 1000).toFixed(0)}s`
 )
+
 close()
+
 const list = segs
   .filter(Boolean)
   .map((s) => `file '${s.replace('out/', '')}'`)
   .join('\n')
+
 await writeFile('out/segments.txt', list)
 const startSec = (from / 60).toFixed(4)
 const durSec = (n / 60).toFixed(4)
+
 await run('ffmpeg', [
   '-hide_banner',
   '-loglevel',
@@ -171,4 +194,5 @@ await run('ffmpeg', [
   '-shortest',
   opt.out
 ])
+
 console.log(`Wrote ${opt.out}`)

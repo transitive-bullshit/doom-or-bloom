@@ -11,12 +11,14 @@ import '@/components/landing/landing.css'
 // changes only with a deployment, so the page is cached until the next one.
 export const dynamic = 'error'
 export const revalidate = false
+
 export function generateMetadata() {
   return publicPageMetadata('home')
 }
 
 export default async function Page() {
   const [locale, t] = await Promise.all([getLocale(), getTranslations()])
+
   const examples = (await loadExamples()).map(
     ({ result, id, slug, name, shortName, avatar }) => ({
       id,
@@ -28,6 +30,7 @@ export default async function Page() {
       transformation: result.experiment?.transformation.value ?? null
     })
   )
+
   return (
     <>
       <JsonLd

@@ -8,6 +8,7 @@ export function evidenceExcerpts(state: Assessment, maximum = 96) {
     1,
     Math.floor(maximum / Math.max(1, state.answers.length))
   )
+
   const all = state.answers.flatMap((answer) => {
     const spans: Array<{
       answerId: string
@@ -15,11 +16,15 @@ export function evidenceExcerpts(state: Assessment, maximum = 96) {
       start: number
       end: number
     }> = []
+
     const matches = answer.text.matchAll(/[^.!?;]+[.!?;]*\s*/g)
+
     for (const match of matches) {
       const start = match.index
+
       for (let offset = 0; offset < match[0].length; offset += 350) {
         const text = match[0].slice(offset, offset + 350)
+
         if (text.trim().length >= 12)
           spans.push({
             answerId: answer.id,
@@ -29,7 +34,9 @@ export function evidenceExcerpts(state: Assessment, maximum = 96) {
           })
       }
     }
+
     if (spans.length <= perAnswer) return spans
+
     return Array.from(
       { length: perAnswer },
       (_, i) =>
@@ -38,6 +45,7 @@ export function evidenceExcerpts(state: Assessment, maximum = 96) {
         ]!
     )
   })
+
   return Object.fromEntries(
     all.map((span, index) => [`excerpt_${index}`, span])
   )
@@ -53,10 +61,13 @@ export function reasoningEvidenceQuestions(
       const score = answers[`${vector}:score`]
       if (score?.type !== 'score' || score.score / 3 >= 0.85) return []
       const dimension = rubric.dimensions.find((d) => d.id === vector)!
+
       const level = Number(
         Object.entries(score.probabilities).sort((a, b) => b[1] - a[1])[0]![0]
       )
+
       const reading = dimension.levels[level]!
+
       return [
         [
           `${vector}:excerpt`,

@@ -3,6 +3,7 @@ import type {
   ModelAnswer,
   Question
 } from '@/lib/assessment/schema'
+
 export type Evaluation = {
   model: string
   answers: Record<string, ModelAnswer>
@@ -10,12 +11,14 @@ export type Evaluation = {
   attempts: number
   requests?: DebugRequest[]
 }
+
 export class EvaluationRequestBudgetExhausted extends Error {
   constructor() {
     super('Evaluation request budget exhausted')
     this.name = 'EvaluationRequestBudgetExhausted'
   }
 }
+
 // Carries only typed diagnostics; the original error remains transient and is never serialized.
 export class EvaluationFailure extends Error {
   readonly status?: number
@@ -25,6 +28,7 @@ export class EvaluationFailure extends Error {
     readonly requests?: DebugRequest[]
   ) {
     super('Evaluation failed', { cause })
+
     if (
       cause instanceof Error &&
       'status' in cause &&
@@ -56,8 +60,10 @@ export function fixtureAnswer(
   level = 2
 ): ModelAnswer {
   if (question.type === 'noul') return { type: 'noul', noul: 0.8 }
+
   if (question.type === 'choice') {
     const keys = Object.keys(question.criteria)
+
     const choice =
       option && keys.includes(option)
         ? option
@@ -68,6 +74,7 @@ export function fixtureAnswer(
             : keys.includes('none')
               ? 'none'
               : keys[0]!
+
     return {
       type: 'choice',
       choice,
@@ -77,7 +84,9 @@ export function fixtureAnswer(
       )
     }
   }
+
   level = Math.min(level, question.criteria.length - 1)
+
   return {
     type: 'score',
     score: level,
@@ -90,6 +99,7 @@ export function fixtureAnswer(
     )
   }
 }
+
 export function createFixtureProvider(): Provider {
   return {
     kind: 'fixture',

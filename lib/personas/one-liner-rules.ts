@@ -15,25 +15,35 @@ const outcomes =
 export function oneLinerProblems(text: string, quote?: VerifiedQuote) {
   const problems: string[] = []
   const { min, max } = oneLinerLength
+
   if (text.length < min || text.length > max)
     problems.push(`is ${text.length} characters, outside ${min}–${max}`)
+
   if (text !== text.trim() || /\s{2}|\n/.test(text))
     problems.push('has stray whitespace')
+
   if (!/^[A-Z0-9“]/.test(text)) problems.push('does not start with a capital')
   if (!text.endsWith('.')) problems.push('does not end with a period')
+
   if (text.split(/[.?!]”?\s+(?=[A-Z“])/).length > 2)
     problems.push('has more than two sentences')
+
   if (/[;—]/.test(text)) problems.push('uses a semicolon or dash')
+
   if (quote && !text.includes(`“${quote.quote}`))
     problems.push('does not quote its verified words exactly')
+
   // Everything outside the verified quote is our paraphrase.
   const paraphrase = text.replace(/“[^”]*”/g, (span) =>
     quote && span.startsWith(`“${quote.quote}`) ? '' : span
   )
+
   if (/[“”"]/.test(paraphrase))
     problems.push('quotes words that are not a verified quote')
+
   if (/%|p\(doom\)/i.test(paraphrase))
     problems.push('states a P(doom) or percentage')
+
   const outcome = paraphrase.match(outcomes)?.[0]
   if (outcome) problems.push(`names an outcome (“${outcome}”) outside a quote`)
   return problems

@@ -17,6 +17,7 @@ type Pdoom = NonNullable<NonNullable<Result['experiment']>['pdoom']>
 
 function widen(component: Component): Component {
   if (component.value === null) return component
+
   const range: [number, number] = [
     Math.max(
       0,
@@ -27,6 +28,7 @@ function widen(component: Component): Component {
       Math.max(component.range[1], component.value + minimumHalfWidth)
     )
   ]
+
   return range[0] === component.range[0] && range[1] === component.range[1]
     ? component
     : { ...component, range }
@@ -41,6 +43,7 @@ export function pdoomRangeLabel(t: Translator, [low, high]: [number, number]) {
   if (low > 0.99) return t('Results.pdoomRange.above')
   if (low < 0.01) return t('Results.pdoomRange.under', { value: percent(high) })
   if (high > 0.99) return t('Results.pdoomRange.over', { value: percent(low) })
+
   return percent(low) === percent(high)
     ? t('Results.pdoomRange.about', { value: percent(low) })
     : t('Results.pdoomRange.between', {
@@ -65,6 +68,7 @@ const unclearWidth = 4
 export const unclearToken = 'Unclear'
 const logit = (p: number) =>
   Math.log(Math.max(p, 0.0001) / Math.max(1 - p, 0.0001))
+
 const unclear = ([low, high]: [number, number]) =>
   logit(high) - logit(low) > unclearWidth && low < 0.1 && high > 0.3
 
@@ -78,17 +82,22 @@ const unclear = ([low, high]: [number, number]) =>
 export function presentPdoom(pdoom: Pdoom | null | undefined) {
   if (!pdoom || pdoom.source === 'public-statement') return pdoom ?? null
   const source = pdoom.source ?? (pdoom.adjustment ? 'inferred' : 'stated')
+
   if (source === 'stated') {
     const bounds = pdoom.token ? statedBounds(pdoom.token) : undefined
+
     return bounds
       ? { ...pdoom, bounds, estimate: (bounds[0] + bounds[1]) / 2 }
       : pdoom
   }
+
   let next: Pdoom = pdoom
+
   const inferred =
     pdoom.adjustment && pdoom.adjustment.method !== 'logodds-v1'
       ? inferPdoom(pdoom.adjustment.bandProbabilities)
       : null
+
   if (inferred && pdoom.adjustment)
     next = {
       ...pdoom,
@@ -101,7 +110,9 @@ export function presentPdoom(pdoom: Pdoom | null | undefined) {
         rawBounds: inferred.bounds
       }
     }
+
   if (next.estimate === undefined || !next.bounds) return next
+
   return {
     ...next,
     token: unclear(next.bounds) ? unclearToken : pdoomToken(next.estimate)
@@ -114,11 +125,13 @@ export function presentResult(result: Result): Result {
     ...result,
     horizontal: widen(result.horizontal)
   }
+
   if (result.experiment)
     presented.experiment = {
       ...result.experiment,
       transformation: widen(result.experiment.transformation),
       pdoom: presentPdoom(result.experiment.pdoom)
     }
+
   return { ...presented, reason: resultReason(presented) }
 }

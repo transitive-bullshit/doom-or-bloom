@@ -19,11 +19,14 @@ const next = {
   variant: 'original',
   sourceEvidenceIds: []
 }
+
 describe('bounded assessment', () => {
   test('root is persisted once and reply count cannot establish readiness', () => {
     let state = createAssessment('a')
+
     for (let i = 0; i < 3; i++) {
       const text = "I don't know what will happen."
+
       state = acceptAnswer(state, {
         id: `a${i}`,
         promptInstanceId: currentPrompt(state).id,
@@ -33,12 +36,15 @@ describe('bounded assessment', () => {
         hasConviction: false,
         substantive: true
       })
+
       if (i < 2) state = issuePrompt(state, next)
     }
+
     expect(eligible(state)).toBe(false)
     expect(() => acceptAnswer(state, state.answers[0]!)).toThrow()
     expect(assessmentSchema.safeParse(state).success).toBe(true)
   })
+
   test('two misses trigger once, retries cannot reset recovery bounds', () => {
     let state = recordDisposition(
       createAssessment('a'),
@@ -46,6 +52,7 @@ describe('bounded assessment', () => {
       0.99,
       '1'
     )
+
     expect(state.status).toBe('recovery')
     state = recordDisposition(state, 'non_answer', 0.99, '2')
     expect(state.recovery.paperclipActive).toBe(true)
@@ -53,11 +60,13 @@ describe('bounded assessment', () => {
     expect(state.recovery.reason).toBe('paperclips')
     expect(canSubmit(state)).toBe(true)
     expect(recordDisposition(state, 'non_answer', 0.99, '2')).toEqual(state)
+
     state = {
       ...state,
       status: 'recovery',
       recovery: { ...state.recovery, paperclipActive: false }
     }
+
     state = recordDisposition(state, 'non_answer', 0.99, '3')
     expect(canSubmit(state)).toBe(true)
     state = recordDisposition(state, 'non_answer', 0.99, '4')
@@ -66,6 +75,7 @@ describe('bounded assessment', () => {
     expect(state.answers).toHaveLength(0)
     expect(eligible(state)).toBe(false)
   })
+
   test('ambiguous misses and navigation do not trigger paperclips', () => {
     let state = recordDisposition(createAssessment('a'), 'non_answer', 0.5, '1')
     expect(state.recovery.clearMisses).toBe(0)
@@ -73,6 +83,7 @@ describe('bounded assessment', () => {
     expect(state.recovery.evaluated).toBe(1)
     expect(state.recovery.paperclipShown).toBe(false)
   })
+
   test('skip preserves misses, usable or ambiguous answers reset them', () => {
     let state = recordDisposition(createAssessment('a'), 'non_answer', 1, '1')
     state = issuePrompt(state, next)
@@ -80,6 +91,7 @@ describe('bounded assessment', () => {
     state = recordDisposition(state, 'usable', 1, '2')
     expect(state.recovery.clearMisses).toBe(0)
   })
+
   test('twelfth prompt accepts an answer but thirteenth is forbidden', () => {
     let state = createAssessment('a')
     for (let i = 1; i < 12; i++) state = issuePrompt(state, next)
@@ -87,8 +99,10 @@ describe('bounded assessment', () => {
     expect(canSubmit(state)).toBe(true)
     expect(() => issuePrompt(state, next)).toThrow()
   })
+
   test('stale responses after restart or revision changes are ignored', () => {
     const state = createAssessment('a')
+
     expect(
       matchesResponse(
         state,
@@ -96,6 +110,7 @@ describe('bounded assessment', () => {
         'x'
       )
     ).toBe(true)
+
     expect(
       matchesResponse(
         createAssessment('b'),
@@ -103,6 +118,7 @@ describe('bounded assessment', () => {
         'x'
       )
     ).toBe(false)
+
     expect(
       matchesResponse(
         { ...state, revision: 1 },
@@ -130,6 +146,7 @@ test('forks append budgets without rewriting inherited prompts or attempts', asy
   expect(() => issuePrompt(full, next)).toThrow()
   expect(() => forkAssessment(full, 'too-many')).toThrow(/30/)
   expect(source).toEqual(inherited)
+
   expect(
     promptLimit(forkAssessment(createAssessment('early'), 'early-fork'))
   ).toBe(13)

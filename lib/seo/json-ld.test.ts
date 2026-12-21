@@ -20,6 +20,7 @@ import {
 const site = 'https://www.doom-or-bloom.com'
 const absolute = z.url().startsWith(`${site}/`)
 const ref = z.strictObject({ '@id': absolute })
+
 const graph = (document: JsonLdDocument) =>
   z
     .object({
@@ -29,8 +30,10 @@ const graph = (document: JsonLdDocument) =>
       )
     })
     .parse(document)['@graph']
+
 const node = (document: JsonLdDocument, type: string) =>
   graph(document).find((entry) => entry['@type'] === type)
+
 const nodes = (document: JsonLdDocument, type: string) =>
   graph(document).filter((entry) => entry['@type'] === type)
 
@@ -39,16 +42,20 @@ function references(value: unknown): string[] {
   if (Array.isArray(value)) return value.flatMap(references)
   if (!value || typeof value !== 'object') return []
   const keys = Object.keys(value)
+
   if (keys.length === 1 && keys[0] === '@id')
     return [(value as { '@id': string })['@id']]
+
   return Object.values(value).flatMap(references)
 }
+
 /**
  * References a page's graph must define itself. The site (`/#website`) is
  * defined on the home page, and each page's BreadcrumbList is its own script.
  */
 const unresolved = (document: JsonLdDocument) => {
   const ids = new Set(graph(document).map((entry) => entry['@id']))
+
   return references(graph(document)).filter(
     (id) =>
       !ids.has(id) && id !== `${site}/#website` && !id.endsWith('#breadcrumb')
@@ -65,19 +72,23 @@ const creator = z.object({
     .refine((links) => links.includes('https://x.com/transitive_bs'))
     .refine((links) => links.includes('https://github.com/transitive-bullshit'))
 })
+
 const topicIds = [
   `${site}/#topic-ai-safety`,
   `${site}/#topic-ai-existential-risk`,
   `${site}/#topic-p-doom`
 ]
+
 const wikipedia = z.url().regex(/^https:\/\/en\.wikipedia\.org\/wiki\/\S+$/u)
 const wikidata = z.url().regex(/^https:\/\/www\.wikidata\.org\/wiki\/Q\d+$/u)
+
 const topic = z.object({
   '@type': z.enum(['Thing', 'DefinedTerm']),
   '@id': z.enum(topicIds),
   name: z.string().min(1),
   sameAs: z.tuple([wikipedia, wikidata])
 })
+
 const creativeWork = z.strictObject({
   '@type': z.literal('CreativeWork'),
   name: z.string().min(1),
@@ -87,6 +98,7 @@ const creativeWork = z.strictObject({
     .regex(/^\d{4}(?:-\d{2}){0,2}$/u)
     .optional()
 })
+
 const profileListItem = z.strictObject({
   '@type': z.literal('ListItem'),
   position: z.number().int().positive(),
@@ -124,8 +136,10 @@ const hinton = {
     }
   ]
 }
+
 const profile = (person: Parameters<typeof profileJsonLd>[0]['person']) => {
   const t = englishTranslator('Profiles')
+
   return profileJsonLd({
     person,
     locale: 'en',
@@ -147,6 +161,7 @@ describe('structured data', () => {
       '@type': 'Thing',
       name: '</script><script>alert(1)</script>'
     })
+
     expect(text).not.toContain('<')
     expect(JSON.parse(text).name).toBe('</script><script>alert(1)</script>')
   })
@@ -157,6 +172,7 @@ describe('structured data', () => {
       siteDescription: 'Site',
       appDescription: 'App'
     })
+
     const website = z
       .strictObject({
         '@type': z.literal('WebSite'),
@@ -169,8 +185,10 @@ describe('structured data', () => {
         publisher: ref
       })
       .parse(node(document, 'WebSite'))
+
     // There is no URL-addressable site search, so no SearchAction.
     expect(website).not.toHaveProperty('potentialAction')
+
     z.object({
       '@type': z.literal('WebApplication'),
       name: z.literal('Doom or Bloom'),
@@ -186,6 +204,7 @@ describe('structured data', () => {
       }),
       creator: ref
     }).parse(node(document, 'WebApplication'))
+
     creator.parse(node(document, 'Person'))
     expect(unresolved(document)).toEqual([])
   })
@@ -193,11 +212,13 @@ describe('structured data', () => {
   it('lists visible breadcrumbs with absolute URLs in the page locale', () => {
     const t = englishTranslator('Breadcrumbs')
     const path = '/blog/why-p-doom-estimates-vary'
+
     const document = breadcrumbJsonLd(
       breadcrumbTrail(path, t, 'Why P(doom) estimates vary so much')!,
       path,
       'es'
     )
+
     const list = z
       .strictObject({
         '@context': z.literal('https://schema.org'),
@@ -215,6 +236,7 @@ describe('structured data', () => {
         )
       })
       .parse(document)
+
     expect(list.itemListElement).toEqual([
       { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/es` },
       {
@@ -255,6 +277,7 @@ describe('structured data', () => {
           description: 'How it works.'
         })
       )
+
     expect(page.about).toEqual(page.isPartOf)
     expect(page.about['@id']).toBe(`${site}/#website`)
   })
@@ -262,6 +285,7 @@ describe('structured data', () => {
   it('describes a profile as a page about a real person, disclosing the simulation', () => {
     const document = profile(hinton)
     expect(nodes(document, 'ProfilePage')).toEqual([])
+
     const page = z
       .strictObject({
         '@type': z.literal('WebPage'),
@@ -278,6 +302,7 @@ describe('structured data', () => {
         citation: z.array(creativeWork)
       })
       .parse(node(document, 'WebPage'))
+
     // Snippets lead with the page description; the disclosure follows it.
     expect(page.description).toMatch(/^What does Geoffrey Hinton think/)
     expect(page.description).toMatch(/simulation .* public writing/)
@@ -297,11 +322,14 @@ describe('structured data', () => {
         ])
       })
       .parse(node(document, 'Person'))
+
     expect(page.mainEntity['@id']).toBe(person['@id'])
+
     expect(page.about.map(({ '@id': id }) => id)).toEqual([
       person['@id'],
       ...topicIds
     ])
+
     // The person is described factually, never by the simulation's result.
     expect(person.description).not.toMatch(/simulat|P\(doom\)|%/iu)
 
@@ -310,6 +338,7 @@ describe('structured data', () => {
       ...nodes(document, 'DefinedTerm')
     ])
       topic.parse(entry)
+
     z.object({
       name: z.literal('P(doom)'),
       url: z.literal(`${site}/p-doom`),
@@ -336,6 +365,7 @@ describe('structured data', () => {
         url: 'https://example.com/essay'
       }
     ])
+
     expect(unresolved(document)).toEqual([])
   })
 
@@ -347,6 +377,7 @@ describe('structured data', () => {
       avatar: '/personas/gwern.jpg',
       xUrl: 'https://x.com/gwern'
     })
+
     expect(node(document, 'Person')?.sameAs).toEqual(['https://x.com/gwern'])
     expect(node(document, 'WebPage')).not.toHaveProperty('citation')
 
@@ -359,6 +390,7 @@ describe('structured data', () => {
       xUrl: null,
       profileUrl: 'https://en.wikipedia.org/wiki/Liang_Wenfeng'
     })
+
     expect(node(liang, 'Person')?.sameAs).toEqual([
       'https://en.wikipedia.org/wiki/Liang_Wenfeng',
       'https://www.wikidata.org/wiki/Q131847088'
@@ -373,11 +405,13 @@ describe('structured data', () => {
       description: 'Description.',
       disclosure: 'Disclosure.'
     })
+
     expect(node(document, 'WebPage')).toMatchObject({
       '@id': `${site}/es/users/geoffreyhinton#webpage`,
       inLanguage: 'es',
       mainEntity: { '@id': `${site}/users/geoffreyhinton#person` }
     })
+
     expect(node(document, 'Person')?.['@id']).toBe(
       `${site}/users/geoffreyhinton#person`
     )
@@ -393,6 +427,7 @@ describe('structured data', () => {
         { slug: 'simonw', name: 'Simon Willison' }
       ]
     })
+
     z.strictObject({
       '@type': z.literal('CollectionPage'),
       '@id': z.literal(`${site}/de/users#webpage`),
@@ -407,6 +442,7 @@ describe('structured data', () => {
         '@id': z.literal(`${site}/de/users#people`)
       })
     }).parse(node(document, 'CollectionPage'))
+
     const list = z
       .strictObject({
         '@type': z.literal('ItemList'),
@@ -417,6 +453,7 @@ describe('structured data', () => {
         itemListElement: z.array(profileListItem)
       })
       .parse(node(document, 'ItemList'))
+
     // Items link the English profile and name the person its page is about.
     expect(list.itemListElement[0]).toEqual({
       '@type': 'ListItem',
@@ -428,6 +465,7 @@ describe('structured data', () => {
         name: 'Geoffrey Hinton'
       }
     })
+
     expect(unresolved(document)).toEqual([])
   })
 
@@ -441,7 +479,9 @@ describe('structured data', () => {
       minutes: 4,
       image: '/blog/why-p-doom-estimates-vary/opengraph-image?v=1'
     }
+
     const url = `${site}/blog/why-p-doom-estimates-vary`
+
     z.strictObject({
       '@context': z.literal('https://schema.org'),
       '@type': z.literal('BlogPosting'),
@@ -468,6 +508,7 @@ describe('structured data', () => {
         name: z.string()
       })
     }).parse(articleJsonLd(post))
+
     expect(articleJsonLd({ ...post, updated: '2026-10-02' })).toMatchObject({
       datePublished: '2026-10-01',
       dateModified: '2026-10-02'
@@ -501,6 +542,7 @@ describe('structured data', () => {
         )
       })
       .parse(blogJsonLd({ name: 'Blog', description: 'Posts', posts: [post] }))
+
     expect(blog.blogPost[0]?.['@id']).toBe(`${url}#article`)
   })
 
@@ -523,6 +565,7 @@ describe('structured data', () => {
         { title: 'Post', url: 'https://example.com/b', year: 2023 }
       ]
     })
+
     z.object({
       '@type': z.literal('WebPage'),
       url: z.literal(`${site}/p-doom`),
@@ -533,6 +576,7 @@ describe('structured data', () => {
       ]),
       mainEntity: z.strictObject({ '@id': z.literal(`${site}/p-doom#dataset`) })
     }).parse(node(document, 'WebPage'))
+
     z.object({
       '@type': z.literal('Dataset'),
       '@id': z.literal(`${site}/p-doom#dataset`),
@@ -556,8 +600,10 @@ describe('structured data', () => {
       }),
       isBasedOn: z.tuple([creativeWork, creativeWork])
     }).parse(node(document, 'Dataset'))
+
     // No license is stated for the table, so none is claimed.
     expect(node(document, 'Dataset')).not.toHaveProperty('license')
+
     const list = z
       .object({
         '@type': z.literal('ItemList'),
@@ -565,6 +611,7 @@ describe('structured data', () => {
         itemListElement: z.array(profileListItem)
       })
       .parse(node(document, 'ItemList'))
+
     expect(list.itemListElement[1]).toEqual({
       '@type': 'ListItem',
       position: 2,
@@ -575,6 +622,7 @@ describe('structured data', () => {
         name: 'Simon Willison'
       }
     })
+
     topic.parse(node(document, 'DefinedTerm'))
     expect(unresolved(document)).toEqual([])
   })

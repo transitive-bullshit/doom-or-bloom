@@ -18,6 +18,7 @@ import { EvaluationFailure } from './provider'
 
 const response = (status: number, body: unknown) =>
   APIError.fromResponse(status, body, new Headers())
+
 // The body third parties observed when a TypeSafe organization ran out of credits.
 const billing = () =>
   response(402, {
@@ -26,6 +27,7 @@ const billing = () =>
       message: 'Your organization has no available TypeSafe API credits.'
     }
   })
+
 const trace = {
   assessmentId: 'a',
   requestId: 'r',
@@ -41,12 +43,14 @@ test('budget limits default to $150 a month and $50 a day and accept explicit ov
     day: usdToNano(50),
     invalid: []
   })
+
   expect(
     jevBudgetLimits({
       JEV_MONTHLY_BUDGET_USD: '300',
       JEV_DAILY_BUDGET_USD: '0'
     })
   ).toEqual({ month: usdToNano(300), day: 0, invalid: [] })
+
   expect(jevBudgetLimits({ JEV_DAILY_BUDGET_USD: ' 12.5 ' }).day).toBe(
     usdToNano(12.5)
   )
@@ -66,6 +70,7 @@ test('spend is priced from reported input tokens at $42 per billion', () => {
   expect(jevCostNanoUsd({ input_tokens: 7_155, output_tokens: 900 })).toBe(
     300_510
   )
+
   expect(
     jevCostNanoUsd({ input_tokens: 1_000_000, output_tokens: 1_000_000 })
   ).toBe(usdToNano(0.042))
@@ -76,6 +81,7 @@ test('budget periods are UTC days and months regardless of the server zone', () 
     day: '2026-10-31',
     month: '2026-10-01'
   })
+
   expect(budgetPeriods(new Date('2026-11-01T00:00:00.000Z'))).toEqual({
     day: '2026-11-01',
     month: '2026-11-01'
@@ -85,8 +91,10 @@ test('budget periods are UTC days and months regardless of the server zone', () 
 test('either budget, or an active TypeSafe credit hold, blocks new Jev calls', () => {
   const limits = { month: 100, day: 10 }
   const now = new Date('2026-10-02T12:00:00Z')
+
   const state = (month: number, day: number, outOfCreditsAt: Date | null) =>
     budgetState({ spent: { month, day }, outOfCreditsAt }, limits, now).blocked
+
   expect(state(99, 9, null)).toBeNull()
   expect(state(100, 0, null)).toBe('budget_exhausted')
   expect(state(0, 10, null)).toBe('budget_exhausted')
@@ -96,6 +104,7 @@ test('either budget, or an active TypeSafe credit hold, blocks new Jev calls', (
   expect(state(0, 0, expired)).toBeNull()
   // Our own budget is the longer-lived reason when both apply.
   expect(state(100, 0, recent)).toBe('budget_exhausted')
+
   expect(
     budgetState(
       {
@@ -132,6 +141,7 @@ test('TypeSafe out-of-credit responses are recognized through every wrapper', ()
   expect(budgetFailureCategory(wrapped)).toBe('provider_out_of_credits')
   // A bare 402 counts even without a body.
   expect(isProviderOutOfCredits(response(402, undefined))).toBe(true)
+
   // A structured billing code under another status counts too.
   for (const body of [
     { detail: { error_type: 'billing_error' } },
@@ -153,6 +163,7 @@ test('other provider failures and free text are never read as a budget block', (
     expect(isProviderOutOfCredits(error)).toBe(false)
     expect(budgetFailureCategory(error)).toBeNull()
   }
+
   expect(isProviderOutOfCredits('402')).toBe(false)
 })
 
@@ -167,13 +178,16 @@ test('our own budget block keeps its reason through the engine wrapper', () => {
 
 test('diagnostics name budget blocks and the provider code without its message', () => {
   const details = errorDetails(new EvaluationFailure(billing(), 1))
+
   expect(details.cause).toMatchObject({
     type: 'TypeSafeAPIError',
     code: 'provider_http_402',
     status: 402,
     providerErrorType: 'billing_error'
   })
+
   expect(JSON.stringify(details)).not.toContain('organization')
+
   expect(
     errorDetails(new JevBudgetExhausted('budget_exhausted'))
   ).toMatchObject({ code: 'budget_exhausted' })

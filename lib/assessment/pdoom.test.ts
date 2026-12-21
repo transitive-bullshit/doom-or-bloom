@@ -7,6 +7,7 @@ import {
 
 const question =
   'What’s your gut-feel chance that AI causes human extinction or a similarly permanent catastrophe?'
+
 const candidates = (...answers: string[]) =>
   Object.values(
     experimentCandidates({
@@ -30,8 +31,10 @@ describe('stated P(doom) in English', () => {
     bounds(token: string): [number, number] | undefined {
       if (/±|\+\/-/u.test(token)) return undefined
       const values = token.match(/\d+(?:\.\d+)?/gu)?.map(Number) ?? []
+
       if (!values.length || values.some((value) => value > 100))
         return undefined
+
       const low = Math.min(...values) / 100
       const high = Math.max(...values) / 100
       if (/^(?:less than|under|below|at most|<)/iu.test(token)) return [0, high]
@@ -50,6 +53,7 @@ describe('stated P(doom) in English', () => {
       )
     }
   }
+
   const english = [
     '30%',
     '25-30%',
@@ -79,6 +83,7 @@ describe('stated P(doom) in English', () => {
     '100% doom',
     '50/50, so 50%.'
   ]
+
   it('reads every token and bound exactly as before', () => {
     for (const answer of english)
       expect({ answer, found: candidates(answer) }).toEqual({
@@ -149,6 +154,7 @@ describe('stated P(doom) in every enabled language', () => {
     ['hi', 'कम से कम 10%', 'कम से कम 10%', [0.1, 1]],
     ['hi', '10 से 20 प्रतिशत', '10 से 20 प्रतिशत', [0.1, 0.2]]
   ]
+
   it.each(cases)('%s: %s', (_locale, answer, token, bounds) => {
     expect(candidates(answer)).toEqual([bounds ? { token, bounds } : { token }])
   })
@@ -164,6 +170,7 @@ describe('stated P(doom) in every enabled language', () => {
     expect(
       candidates('仕事は40%減る。でも絶滅は1%未満！').map(({ token }) => token)
     ).toEqual(['40%', '1%未満'])
+
     const passages = Object.values(
       experimentCandidates({
         completeParticipantEvidence: [
@@ -177,6 +184,7 @@ describe('stated P(doom) in every enabled language', () => {
         activeSupport: []
       }).passages
     ).map(({ text }) => text)
+
     expect(passages).toEqual([
       'नौकरियों पर असर बहुत बड़ा होगा।',
       'विलुप्ति का जोखिम ५% से कम है।'
@@ -187,6 +195,7 @@ describe('stated P(doom) in every enabled language', () => {
     expect(normalizeNumerals('３０％ ४५ ๑๒ 百分之三十五')).toBe(
       '30% 45 12 百分之35'
     )
+
     expect(percentValues('0,5 %')).toEqual([0.5])
     expect(percentValues('百分之一百')).toEqual([100])
     expect(statedBounds('10 % ± 5 %')).toBeUndefined()

@@ -15,26 +15,31 @@ export const revalidate = 172800
 export function generateStaticParams() {
   return []
 }
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ locale: string; id: string }> }
 ) {
   const { locale, id } = await params
+
   // English has the unprefixed URL; /en/… redirects there before routing.
   if (!isLocale(locale) || locale === defaultLocale)
     return new Response(null, { status: 404 })
+
   const saved = await findPublished(id)
   // As in the English route, return rather than throw notFound() so a later
   // publication can replace the cached response.
   if (!saved) return new Response(null, { status: 404 })
   const t = await translatorFor(locale)
   const card = await publicShareCard(saved, t)
+
   const bytes = await renderShareCard(t, card.data, {
     devicePixelRatio: 1,
     locale,
     title: card.title,
     simulated: card.simulated
   })
+
   return new Response(new Uint8Array(bytes), {
     headers: { 'Content-Type': 'image/png' }
   })

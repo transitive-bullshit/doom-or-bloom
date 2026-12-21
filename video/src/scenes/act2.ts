@@ -93,6 +93,7 @@ export function drawDrop(ctx: Ctx, s: S) {
   const wout = ramp(b, 52.95, 53.45, inOutCubic)
   const sh = shake(b, 50, 22, 0.4)
   ctx.save()
+
   applyCamera(ctx, s, {
     x: 960,
     y: 540,
@@ -122,6 +123,7 @@ export function drawDrop(ctx: Ctx, s: S) {
     ctx.stroke()
     ctx.restore()
   }
+
   // Confetti burst of Prism dots.
   for (let i = 0; i < 46; i++) {
     const p = ramp(b, 50, 51.4, outQuart)
@@ -130,6 +132,7 @@ export function drawDrop(ctx: Ctx, s: S) {
     const dist = randRange(i * 4.1, 220, 900) * p
     const x = LOGO.x + Math.cos(ang) * dist * 1.4
     const y = LOGO.y + Math.sin(ang) * dist + p * p * 120
+
     circle(
       ctx,
       x,
@@ -141,22 +144,28 @@ export function drawDrop(ctx: Ctx, s: S) {
 
   // The Eclipse assembles: coral disc, mint half opens like a door, lens opens like an eye.
   const pop = ramp(b, 50, 50.35, outBack(2.2))
+
   const pulse =
     1 + 0.045 * (hit(b, 52, 0.4) + hit(b, 53, 0.35) + hit(b, 53.25, 0.3) * 0.6)
+
   const r = LOGO.r * pop * pulse
   const lx = lerp(LOGO.x, MAP.x + MAP.w / 2, m)
   const ly = lerp(LOGO.y, MAP.y + MAP.h / 2, m)
+
   if (m < 1) {
     // Morph: the circle stretches into the map's rounded rectangle.
     const w = lerp(r * 2, MAP.w, m)
     const h = lerp(r * 2, MAP.h, m)
     const rad = lerp(r, 14, m)
+
     if (m > 0) {
       prismField(ctx, lx - w / 2, ly - h / 2, w, h, rad, {
         alpha: ramp(m, 0, 0.35)
       })
     }
+
     const lr = r * lerp(1, 0.9, m)
+
     eclipse(ctx, lx, ly, lr, {
       mint: ramp(b, 50.12, 50.45, outExpo),
       lens: ramp(b, 50.35, 50.8, outBack(2.4)),
@@ -171,16 +180,19 @@ export function drawDrop(ctx: Ctx, s: S) {
   ctx.save()
   ctx.globalAlpha = 1 - wout
   ctx.translate(0, wout * 140)
+
   wordmark(ctx, 960, 710, 150, C.ink, {
     align: 'center',
     reveal: ramp(b, 50.45, 51.3)
   })
+
   const tag: TextStyle = {
     size: 58,
     weight: 500,
     tracking: -0.02,
     color: C.muted
   }
+
   const tw = measure(ctx, 'Map your AI worldview', tag)
   rise(ctx, b, 52, 'Map your AI worldview', 960 - tw / 2, 818, tag, 0.4)
   ctx.restore()
@@ -202,40 +214,52 @@ const tourCam = (b: number) => {
   const at = (slug: string) => pos.find((p) => p.slug === slug)!
   const stops = tour.map((slug, i) => ({ ...at(slug), k: 58 + i }))
   const wide = { x: 960, y: 540, zoom: 1 }
+
   if (b < 57.5)
     return { cam: wide, cur: null as null | { x: number; y: number }, stop: -1 }
+
   let cam = { ...wide }
   let cur = { x: 1500, y: 980 }
   let stop = -1
+
   for (let i = 0; i < stops.length; i++) {
     const st = stops[i]!
+
     const prevCam =
       i === 0 ? wide : { x: stops[i - 1]!.x, y: stops[i - 1]!.y, zoom: 1.85 }
+
     const prevCur =
       i === 0
         ? { x: 1500, y: 980 }
         : { x: stops[i - 1]!.x + 16, y: stops[i - 1]!.y + 20 }
+
     const pc = ramp(b, st.k - 0.5, st.k + 0.08, inOutCubic)
     const pu = ramp(b, st.k - 0.45, st.k - 0.06, inOutQuad)
+
     if (b >= st.k - 0.5) {
       cam = {
         x: lerp(prevCam.x, st.x, pc),
         y: lerp(prevCam.y, st.y + 30, pc),
         zoom: lerp(prevCam.zoom, 1.85, pc)
       }
+
       cur = {
         x: lerp(prevCur.x, st.x + 16, pu),
         y: lerp(prevCur.y, st.y + 20, pu)
       }
+
       if (b >= st.k) stop = i
     }
   }
+
   const out = ramp(b, 61.45, 62, inOutCubic)
+
   cam = {
     x: lerp(cam.x, 960, out),
     y: lerp(cam.y, 540, out),
     zoom: lerp(cam.zoom, 1, out)
   }
+
   return { cam, cur: out < 0.5 ? cur : null, stop: out > 0.3 ? -1 : stop }
 }
 
@@ -246,6 +270,7 @@ export function drawMapScene(ctx: Ctx, s: S) {
   const camera: Camera = { ...cam }
   ctx.save()
   applyCamera(ctx, s, camera)
+
   // Heading, like the landing page.
   const head: TextStyle = {
     size: 64,
@@ -253,9 +278,11 @@ export function drawMapScene(ctx: Ctx, s: S) {
     tracking: -0.035,
     color: C.ink
   }
+
   const hw = measure(ctx, 'How will AI change our future?', head)
   ctx.save()
   ctx.globalAlpha = 1 - ramp(b, 57.4, 57.8) + ramp(b, 61.6, 62)
+
   rise(
     ctx,
     b,
@@ -266,10 +293,12 @@ export function drawMapScene(ctx: Ctx, s: S) {
     head,
     0.4
   )
+
   ctx.restore()
 
   // The field breathes with the bass line.
   const kick = kickAt(s.t)
+
   softGlow(
     ctx,
     MAP.x + MAP.w * 0.3,
@@ -278,6 +307,7 @@ export function drawMapScene(ctx: Ctx, s: S) {
     C.peach,
     0.1 + 0.18 * kick
   )
+
   softGlow(
     ctx,
     MAP.x + MAP.w * 0.75,
@@ -286,15 +316,18 @@ export function drawMapScene(ctx: Ctx, s: S) {
     C.mint,
     0.1 + 0.18 * kick
   )
+
   drawMap(ctx, { b, arrive: () => 0, labels: ramp(b, 54, 54.6) })
   // Faces fly in on curved paths, doom to bloom, and land with a spring.
   const pos = mapPositions()
   const cx = MAP.x + MAP.w / 2
   const cy = MAP.y + MAP.h / 2
   const hiSlug = stop >= 0 ? tour[stop]! : null
+
   const order = [...pos].sort(
     (a, b2) => Number(a.slug === hiSlug) - Number(b2.slug === hiSlug)
   )
+
   for (const p of order) {
     const at = 54 + p.i * 0.042
     const t = ramp(b, at, at + 0.62)
@@ -310,13 +343,16 @@ export function drawMapScene(ctx: Ctx, s: S) {
     const ctrlY = (sy + p.y) / 2 + (dx / len) * 260
     const x = bezier(e, sx, ctrlX, ctrlX, p.x)
     const y = bezier(e, sy, ctrlY, ctrlY, p.y)
+
     const land =
       t >= 1
         ? 1 +
           0.18 * Math.exp(-(b - at - 0.62) * 8) * Math.cos((b - at - 0.62) * 30)
         : lerp(2.2, 1, e)
+
     const isHi = p.slug === hiSlug
     const dimA = hiSlug ? (isHi ? 1 : 0.28) : 1
+
     const hs = isHi
       ? 1 +
         0.3 *
@@ -327,7 +363,9 @@ export function drawMapScene(ctx: Ctx, s: S) {
             outBack(2)
           )
       : 1
+
     const bob = t >= 1 ? -4 * kick * (0.5 + 0.5 * Math.sin(p.i * 1.7)) : 0
+
     portrait(ctx, face(p.slug), x, y + bob, MAP.d, {
       scale: land * hs,
       shadow: 16,
@@ -335,10 +373,12 @@ export function drawMapScene(ctx: Ctx, s: S) {
       alpha: dimA
     })
   }
+
   // Name pill for the hovered face.
   if (stop >= 0) {
     const p = pos.find((q) => q.slug === tour[stop])!
     const name = personas.find((q) => q.slug === p.slug)!.name
+
     namePill(
       ctx,
       name,
@@ -347,6 +387,7 @@ export function drawMapScene(ctx: Ctx, s: S) {
       ramp(b, 58 + stop, 58 + stop + 0.25)
     )
   }
+
   if (cur)
     cursor(
       ctx,
@@ -355,6 +396,7 @@ export function drawMapScene(ctx: Ctx, s: S) {
       (1 / camera.zoom) * 1.25,
       hit(b, stop >= 0 ? 58 + stop : -9, 0.2)
     )
+
   ctx.restore()
 
   // Honest footnote.
@@ -400,34 +442,42 @@ const drawCard = (c: Ctx, b: number) => {
   c.shadowColor = 'transparent'
   rrect(c, 0, 0, CARD_W, CARD_H, 36, undefined, 'rgba(37,57,43,0.12)', 2)
   const X = 60
+
   text(c, 'Map your AI worldview', X, 110, {
     size: 46,
     weight: 800,
     tracking: -0.035,
     color: C.ink
   })
+
   const phase2 = b >= 70
+
   if (!phase2) {
     // Root question types in.
     const q = rootQuestion
     const n = Math.floor(q.length * ramp(b, 62.5, 63.9))
+
     const qst: TextStyle = {
       size: 44,
       weight: 700,
       tracking: -0.025,
       color: C.ink
     }
+
     const lines = wrap(c, q, CARD_W - 2 * X, qst)
     let shown = n
+
     lines.forEach((ln, i) => {
       const part = ln.slice(0, Math.max(0, shown))
       shown -= ln.length + 1
       text(c, part, X, 215 + i * 56, qst)
     })
+
     // Textarea.
     const ty = 350
     const th = 330
     const focus = ramp(b, 64, 64.3)
+
     rrect(
       c,
       X,
@@ -439,13 +489,16 @@ const drawCard = (c: Ctx, b: number) => {
       focus > 0.5 ? 'rgba(14,14,12,0.55)' : '#e4e0d5',
       2.5
     )
+
     const ast: TextStyle = {
       size: 31,
       weight: 450 as number,
       tracking: -0.01,
       color: C.ink
     }
+
     const typed = Math.floor(sampleAnswer.length * ramp(b, 66.15, 69.2))
+
     if (typed === 0) {
       text(
         c,
@@ -459,10 +512,12 @@ const drawCard = (c: Ctx, b: number) => {
         }
       )
     }
+
     const alines = wrap(c, sampleAnswer, CARD_W - 2 * X - 60, ast)
     let rem = typed
     let lastX = X + 30
     let lastY = ty + 56
+
     alines.forEach((ln, i) => {
       if (rem <= 0) return
       const part = ln.slice(0, rem)
@@ -472,26 +527,32 @@ const drawCard = (c: Ctx, b: number) => {
       lastX = X + 30 + measure(c, part, ast)
       lastY = y
     })
+
     if (b >= 64 && Math.floor(b * 2) % 2 === 0)
       c.fillRect(lastX + 3, lastY - 30, 3, 38)
+
     // Buttons.
     text(c, 'View my results', X + 24, 780, {
       size: 30,
       weight: 500,
       color: '#a09d93'
     })
+
     const press = hit(b, 69.8, 0.25)
     c.save()
     c.translate(CARD_W - X - 105, 768)
     c.scale(1 - press * 0.08, 1 - press * 0.08)
     rrect(c, -105, -38, 210, 76, 20, C.ink)
+
     text(c, 'Continue', 0, 11, {
       size: 30,
       weight: 600,
       color: C.paper,
       align: 'center'
     })
+
     c.restore()
+
     text(
       c,
       'Your answers stay private unless you choose to publish them.',
@@ -506,28 +567,34 @@ const drawCard = (c: Ctx, b: number) => {
   } else {
     // Follow-ups slide through; evidence readiness climbs.
     const qi = b < 71 ? 0 : b < 72 ? 1 : 2
+
     const labels = [
       '1 substantive answer · question 2',
       '2 substantive answers · question 3',
       '3 substantive answers · question 4'
     ]
+
     text(c, labels[qi]!, X, 190, { size: 25, weight: 500, color: '#8f8c82' })
+
     const qst: TextStyle = {
       size: 46,
       weight: 750 as number,
       tracking: -0.03,
       color: C.ink
     }
+
     c.save()
     c.beginPath()
     c.rect(X - 10, 215, CARD_W - 2 * X + 20, 250)
     c.clip()
+
     for (let i = 0; i < followUps.length; i++) {
       const at = 70 + i
       const pin = ramp(b, at, at + 0.38, outQuart)
       const pout = ramp(b, at + 1, at + 1.3, inOutCubic)
       if (pin <= 0 || pout >= 1) continue
       const off = (1 - pin) * 240 - pout * 240
+
       wrap(c, followUps[i]!, CARD_W - 2 * X, qst).forEach((ln, j) =>
         text(c, ln, X, 270 + j * 58 + off, {
           ...qst,
@@ -535,29 +602,36 @@ const drawCard = (c: Ctx, b: number) => {
         })
       )
     }
+
     c.restore()
     rrect(c, X, 480, CARD_W - 2 * X, 150, 22, '#ffffff', '#e4e0d5', 2.5)
+
     if (Math.floor(b * 2) % 2 === 0) {
       c.fillStyle = C.ink
       c.fillRect(X + 30, 510, 3, 38)
     }
+
     // Readiness panel.
     const pr =
       lerp(0, 0.38, ramp(b, 70.1, 70.6, outCubic)) +
       0.19 * ramp(b, 71.1, 71.6, outCubic) +
       0.2 * ramp(b, 72.1, 72.6, outCubic)
+
     rrect(c, X, 668, CARD_W - 2 * X, 178, 26, '#ffffff', '#e4e0d5', 2.5)
+
     text(c, 'Evidence readiness', X + 34, 730, {
       size: 31,
       weight: 600,
       color: C.ink
     })
+
     text(c, `${Math.round(pr * 100)}%`, X + 340, 730, {
       family: 'mono',
       size: 30,
       weight: 500,
       color: '#6f6c63'
     })
+
     const bx = X + 34
     const bw = CARD_W - 2 * X - 68
     rrect(c, bx, 770, bw, 22, 11, '#ecebe6')
@@ -565,19 +639,23 @@ const drawCard = (c: Ctx, b: number) => {
     c.fillStyle = C.ink
     c.fillRect(bx + bw * 0.55, 760, 4, 42)
     const avail = ramp(b, 72.45, 72.7, outBack(2))
+
     if (avail > 0) {
       c.save()
       c.translate(CARD_W - X - 190, 722)
       c.scale(avail, avail)
       rrect(c, -170, -28, 340, 56, 28, '#efeee8')
+
       text(c, 'Your results are available', 0, 9, {
         size: 23,
         weight: 500,
         color: C.ink,
         align: 'center'
       })
+
       c.restore()
     }
+
     text(
       c,
       'View your results now, or keep answering to refine them.',
@@ -586,6 +664,7 @@ const drawCard = (c: Ctx, b: number) => {
       { size: 22, weight: 450 as number, color: '#8f8c82' }
     )
   }
+
   c.restore()
 }
 
@@ -613,6 +692,7 @@ export function drawInterview(ctx: Ctx, s: S) {
   // Subtle Prism wash behind the card.
   softGlow(ctx, 1320, 560, 760, C.peach, 0.28)
   softGlow(ctx, 1500, 380, 520, C.mint, 0.25)
+
   // Caption column.
   for (const [at, lines, sub] of captions) {
     const out = ramp(b, at + 3.75, at + 4, inOutCubic)
@@ -620,6 +700,7 @@ export function drawInterview(ctx: Ctx, s: S) {
     ctx.save()
     ctx.globalAlpha = 1 - out
     ctx.translate(-out * 60, 0)
+
     // Fit the column beside the card, capped at the caption size.
     const base: TextStyle = {
       size: 112,
@@ -627,31 +708,38 @@ export function drawInterview(ctx: Ctx, s: S) {
       tracking: -0.045,
       color: C.ink
     }
+
     const widest = Math.max(...lines.map((l) => measure(ctx, l, base)))
     const st: TextStyle = { ...base, size: 112 * Math.min(1, 590 / widest) }
     const lh = st.size * 1.07
     const y0 = 470 - ((lines.length - 2) * lh) / 2
+
     lines.forEach((l, i) =>
       rise(ctx, b, at + i * 0.25, l, 130, y0 + i * lh, st)
     )
+
     rise(ctx, b, at + 0.6, sub, 134, y0 + (lines.length - 1) * lh + 85, {
       size: 34,
       weight: 500,
       tracking: -0.01,
       color: C.muted
     })
+
     ctx.restore()
   }
+
   // The card, rendered offscreen and composited as a perspective plane.
   if (!cardCanvas) {
     cardCanvas = document.createElement('canvas')
     cardCanvas.width = CARD_W + PAD * 2
     cardCanvas.height = CARD_H + PAD * 2
   }
+
   drawCard(cardCanvas.getContext('2d')!, b)
   cardVersion++
   const enter = ramp(b, 62, 62.7, outQuart)
   const exit = ramp(b, 73.4, 74, inCubic)
+
   const pose: PlanePose = {
     cx: 1265 + exit * 900,
     cy: lerp(1500, 548, enter) - exit * 80,
@@ -661,6 +749,7 @@ export function drawInterview(ctx: Ctx, s: S) {
     rx: lerp(-0.55, 0.05, enter) + 0.02 * Math.sin(b * 0.8),
     rz: lerp(0.08, -0.012, enter)
   }
+
   s.fx.topPlanes.push({
     canvas: cardCanvas,
     version: cardVersion,
@@ -671,6 +760,7 @@ export function drawInterview(ctx: Ctx, s: S) {
   // Judgment chips and the pointer float above the card on an overlay layer.
   const ov = overlayLayer(s)
   const o = ov.ctx
+
   for (const [at, label, col] of chips) {
     const p = ramp(b, at, at + 0.35, outBack(1.8))
     if (p <= 0) continue
@@ -688,18 +778,22 @@ export function drawInterview(ctx: Ctx, s: S) {
     rrect(o, 0, -29, w, 58, 29, '#ffffff')
     o.shadowColor = 'transparent'
     circle(o, 30, 0, 10, col)
+
     text(o, label, 50, 8, {
       family: 'mono',
       size: 24,
       weight: 500,
       color: C.ink
     })
+
     o.restore()
   }
+
   if (b >= 69.2 && b < 70.15) {
     const p = ramp(b, 69.2, 69.75, inOutCubic)
     cursor(o, lerp(1780, 1612, p), lerp(1040, 868, p), 1.4, hit(b, 69.8, 0.2))
   }
+
   ov.commit()
 
   const fx = s.fx
@@ -716,31 +810,38 @@ export function drawYouLand(ctx: Ctx, s: S) {
   const tx = MAP.x + you.x * MAP.w
   const ty = MAP.y + (1 - you.y) * MAP.h
   const push = ramp(b, 74.2, 78, inOutCubic)
+
   const cam: Camera = {
     x: lerp(960, tx - 20, push * 0.7),
     y: lerp(540, ty + 60, push * 0.7),
     zoom: lerp(1, 1.28, push)
   }
+
   const sh = shake(b, 74.75, 10, 0.3)
   cam.ox = sh.x
   cam.oy = sh.y
   ctx.save()
   applyCamera(ctx, s, cam)
+
   const head: TextStyle = {
     size: 64,
     weight: 700,
     tracking: -0.035,
     color: C.ink
   }
+
   const hw = measure(ctx, 'Your worldview, mapped', head)
   rise(ctx, b, 74, 'Your worldview, mapped', 960 - hw / 2, 168, head, 0.4)
   drawMap(ctx, { b, arrive: () => 0 })
   // Faces, dimmed; the closest ones light up and connect to you.
   const pos = mapPositions()
+
   for (const p of pos) {
     const ci = closest.indexOf(p.slug)
+
     const on =
       ci >= 0 ? ramp(b, 76.5 + ci * 0.25, 76.8 + ci * 0.25, outBack(2)) : 0
+
     portrait(ctx, face(p.slug), p.x, p.y, MAP.d, {
       shadow: 12 + on * 14,
       ring: 3.5,
@@ -749,12 +850,14 @@ export function drawYouLand(ctx: Ctx, s: S) {
       scale: 1 + 0.42 * on
     })
   }
+
   // Uncertainty range: dashed box draws itself, hatch fades in.
   const x0 = MAP.x + you.rx[0] * MAP.w
   const x1 = MAP.x + you.rx[1] * MAP.w
   const y0 = MAP.y + (1 - you.ry[1]) * MAP.h
   const y1 = MAP.y + (1 - you.ry[0]) * MAP.h
   const box = ramp(b, 75, 75.9, inOutCubic)
+
   if (box > 0) {
     ctx.save()
     ctx.globalAlpha = 0.6 * ramp(b, 75.4, 76)
@@ -763,12 +866,14 @@ export function drawYouLand(ctx: Ctx, s: S) {
     ctx.clip()
     ctx.strokeStyle = 'rgba(37,57,43,0.18)'
     ctx.lineWidth = 2
+
     for (let k = -800; k < 1200; k += 16) {
       ctx.beginPath()
       ctx.moveTo(x0 + k, y1)
       ctx.lineTo(x0 + k + (y1 - y0) * 0.7, y0)
       ctx.stroke()
     }
+
     ctx.restore()
     const per = 2 * (x1 - x0 + (y1 - y0))
     ctx.save()
@@ -784,6 +889,7 @@ export function drawYouLand(ctx: Ctx, s: S) {
     ctx.restore()
     ctx.restore()
   }
+
   // Lines to the closest worldviews.
   for (let ci = 0; ci < closest.length; ci++) {
     const p = pos.find((q) => q.slug === closest[ci])!
@@ -800,12 +906,16 @@ export function drawYouLand(ctx: Ctx, s: S) {
     ctx.stroke()
     ctx.restore()
   }
+
   // The dot drops in from above and lands with a ripple.
   const fall = ramp(b, 74.2, 74.75, inQuad)
+
   if (fall > 0) {
     const y = lerp(-120, ty, fall)
+
     for (let k = 0; k < 2; k++) {
       const rp = ramp(b, 74.75 + k * 0.15, 75.6 + k * 0.15, outCubic)
+
       if (rp > 0 && rp < 1) {
         ctx.save()
         ctx.globalAlpha = (1 - rp) * 0.7
@@ -817,6 +927,7 @@ export function drawYouLand(ctx: Ctx, s: S) {
         ctx.restore()
       }
     }
+
     const sq = 1 + 0.35 * hit(b, 74.75, 0.2)
     ctx.save()
     ctx.translate(tx, y)
@@ -826,6 +937,7 @@ export function drawYouLand(ctx: Ctx, s: S) {
     circle(ctx, 0, 0, 18, C.ink)
     ctx.restore()
   }
+
   namePill(ctx, 'Your view', tx, ty - 78, ramp(b, 76, 76.3), true)
   ctx.restore()
 
@@ -843,20 +955,24 @@ export function drawResults(ctx: Ctx, s: S) {
   fill(ctx, C.ink, s.W, s.H)
   const push = ramp(b, 78, 82, inCubic)
   ctx.save()
+
   applyCamera(ctx, s, {
     x: 960,
     y: 540,
     zoom: 1 + push * 0.22,
     rot: push * 0.02
   })
+
   softGlow(ctx, 960, 540, 900, C.violet, 0.12 + push * 0.1 + 0.12 * kickAt(s.t))
 
   // P(doom)
   const a1 = ramp(b, 78, 78.3, outExpo)
+
   if (a1 > 0) {
     ctx.save()
     ctx.globalAlpha = a1
     ctx.translate(0, (1 - a1) * 40)
+
     text(ctx, 'P(DOOM)', 330, 400, {
       family: 'mono',
       size: 28,
@@ -864,22 +980,28 @@ export function drawResults(ctx: Ctx, s: S) {
       color: C.coral,
       tracking: 0.06
     })
+
     const n = Math.round(12 * ramp(b, 78.05, 78.9, outCubic))
+
     text(ctx, `${n}%`, 322, 590, {
       size: 230,
       weight: 900,
       tracking: -0.05,
       color: C.paper
     })
+
     text(ctx, 'inferred from your answers', 330, 650, {
       size: 28,
       weight: 500,
       color: C.mutedDark
     })
+
     ctx.restore()
   }
+
   // Worldview fingerprint radar across eight dimensions.
   const a2 = ramp(b, 79, 79.3, outExpo)
+
   if (a2 > 0) {
     const cx = 1000
     const cy = 545
@@ -888,21 +1010,27 @@ export function drawResults(ctx: Ctx, s: S) {
     ctx.globalAlpha = a2
     ctx.strokeStyle = 'rgba(251,250,246,0.16)'
     ctx.lineWidth = 1.5
+
     for (let ring = 1; ring <= 4; ring++) {
       ctx.beginPath()
+
       for (let i = 0; i <= 8; i++) {
         const ang = (i / 8) * Math.PI * 2 - Math.PI / 2
         const rr = (R * ring) / 4
         const x = cx + Math.cos(ang) * rr
         const y = cy + Math.sin(ang) * rr
+
         if (i === 0) ctx.moveTo(x, y)
         else ctx.lineTo(x, y)
       }
+
       ctx.stroke()
     }
+
     const final = [0.82, 0.7, 0.86, 0.58, 0.45, 0.4, 0.66, 0.74]
     const settle = ramp(b, 79.1, 80.2, outCubic)
     ctx.beginPath()
+
     for (let i = 0; i <= 8; i++) {
       const k = i % 8
       const wob = 0.25 * Math.sin(b * 9 + k * 1.7) * (1 - settle)
@@ -910,9 +1038,11 @@ export function drawResults(ctx: Ctx, s: S) {
       const ang = (k / 8) * Math.PI * 2 - Math.PI / 2
       const x = cx + Math.cos(ang) * R * v
       const y = cy + Math.sin(ang) * R * v
+
       if (i === 0) ctx.moveTo(x, y)
       else ctx.lineTo(x, y)
     }
+
     ctx.fillStyle = prismGradient(ctx, cx - R, cy - R, cx + R, cy + R)
     ctx.globalAlpha = a2 * 0.85
     ctx.fill()
@@ -920,8 +1050,10 @@ export function drawResults(ctx: Ctx, s: S) {
     ctx.strokeStyle = C.paper
     ctx.lineWidth = 3
     ctx.stroke()
+
     dimensions.forEach((d, i) => {
       const ang = (i / 8) * Math.PI * 2 - Math.PI / 2
+
       text(
         ctx,
         d.toUpperCase(),
@@ -937,25 +1069,31 @@ export function drawResults(ctx: Ctx, s: S) {
         }
       )
     })
+
     ctx.restore()
   }
+
   // Upside, harm, influence bars.
   const bars: [number, string, number, string][] = [
     [80, 'Expected upside', 0.84, C.mint],
     [80.25, 'Expected harm', 0.56, C.coral],
     [80.5, 'Human influence', 0.66, C.violet]
   ]
+
   bars.forEach(([at, label, v, col], i) => {
     const p = ramp(b, at, at + 0.3, outExpo)
     if (p <= 0) return
     const y = 420 + i * 110
+
     text(ctx, label, 1370, y, {
       size: 30,
       weight: 600,
       color: C.paper,
       alpha: p
     })
+
     rrect(ctx, 1370, y + 22, 380, 16, 8, 'rgba(251,250,246,0.12)')
+
     rrect(
       ctx,
       1370,
@@ -966,6 +1104,7 @@ export function drawResults(ctx: Ctx, s: S) {
       col
     )
   })
+
   ctx.restore()
 
   const fx = s.fx

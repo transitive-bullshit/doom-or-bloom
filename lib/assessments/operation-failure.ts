@@ -6,6 +6,7 @@ const budgetFailureCategories = [
   'budget_exhausted',
   'provider_out_of_credits'
 ] as const
+
 export function isBudgetFailure(category: string | null | undefined) {
   return (budgetFailureCategories as readonly unknown[]).includes(category)
 }
@@ -18,9 +19,11 @@ export function operationFailureCategory(
 ) {
   if (category !== 'evaluation_failed' || !Array.isArray(diagnostics))
     return category
+
   const lastCall = diagnostics.findLast(
     (entry) => entry && typeof entry === 'object' && 'status' in entry
   )
+
   return lastCall?.status === 403
     ? 'provider_rejected'
     : lastCall?.status === 402

@@ -32,6 +32,7 @@ export type LibraryItem = {
   updatedAt: string
   isFork: boolean
 }
+
 export function AssessmentLibrary({
   items,
   signedIn,
@@ -56,12 +57,15 @@ export function AssessmentLibrary({
   const [busy, setBusy] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<LibraryItem | null>(null)
   const [publishing, setPublishing] = useState<LibraryItem | null>(null)
+
   // A returning visitor can compare their newest result instead of starting.
   const latest = items
     .filter((item) => item.hasResults)
     .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
+
   async function remove(id: string) {
     setBusy(id)
+
     try {
       await api(`/api/assessments/${id}`, { method: 'DELETE' })
       router.refresh()
@@ -71,11 +75,13 @@ export function AssessmentLibrary({
       setBusy(null)
     }
   }
+
   async function setVisibility(
     item: LibraryItem,
     visibility: 'private' | 'public'
   ) {
     setBusy(item.id)
+
     try {
       await api(`/api/assessments/${item.id}`, {
         method: 'PATCH',
@@ -84,6 +90,7 @@ export function AssessmentLibrary({
           visibility
         })
       })
+
       router.refresh()
     } catch (err) {
       toast.error(userErrorMessage(root, err, t('visibilityFailed')))
@@ -91,6 +98,7 @@ export function AssessmentLibrary({
       setBusy(null)
     }
   }
+
   return (
     <div className='content-column flex flex-col gap-8 py-8'>
       <h1>{t('title')}</h1>

@@ -10,6 +10,7 @@ const [
   output = 'out/doom-or-bloom-launch-vertical.mp4',
   audio
 ] = process.argv.slice(2)
+
 const overlay = 'out/vertical-overlay.png'
 
 const { url, close } = await startServer()
@@ -17,11 +18,13 @@ const browser = await chromium.launch({ headless: true, args: chromeArgs })
 const page = await browser.newPage()
 await page.goto(url)
 await page.evaluate(() => window.__ready)
+
 const { png, w, h, filmY, filmH, frames, fps } = await page.evaluate(() => ({
   ...window.renderVerticalOverlay(),
   frames: window.FRAMES,
   fps: window.FPS
 }))
+
 await writeFile(overlay, Buffer.from(png.split(',')[1], 'base64'))
 await browser.close()
 close()
@@ -35,6 +38,7 @@ const graph = [
   `[bg][fg]overlay=0:${filmY}[base]`,
   '[base][1:v]overlay=0:0:format=auto,format=yuv420p[out]'
 ].join(';')
+
 const args = [
   '-hide_banner',
   '-loglevel',
@@ -49,7 +53,9 @@ const args = [
   '-i',
   overlay
 ]
+
 if (audio) args.push('-i', audio)
+
 args.push(
   '-filter_complex',
   graph,
@@ -79,9 +85,11 @@ args.push(
   String(frames / fps),
   output
 )
+
 await new Promise((res, rej) =>
   spawn('ffmpeg', args, { stdio: 'inherit' }).on('exit', (c) =>
     c === 0 ? res() : rej(new Error(`ffmpeg exited ${c}`))
   )
 )
+
 console.log(`Wrote ${output}`)

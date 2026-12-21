@@ -25,6 +25,7 @@ export function SimilarWorldviews({
   people
 }: { name: string } & SimilarWorldviewList) {
   const t = useTranslations('Persona')
+
   return (
     <section
       data-slot='similar-worldviews'

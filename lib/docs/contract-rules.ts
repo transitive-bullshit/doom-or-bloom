@@ -8,6 +8,7 @@ const datedRecords = new Set(['production-readiness.md'])
 
 const month =
   'January|February|March|April|May|June|July|August|September|October|November|December'
+
 // "October 3, 2026", "September 20–21, 2026", "September 2026" or "2026-10-03".
 const date = new RegExp(
   `\\b(?:${month})(?:\\s+\\d{1,2}(?:\\s*[–-]\\s*\\d{1,2})?,)?\\s+\\d{4}\\b|\\b\\d{4}-\\d{2}-\\d{2}\\b`,
@@ -18,9 +19,11 @@ const date = new RegExp(
 export function contractDocs(readme: string) {
   const table = readme.split(/^## Choose the relevant contract$/mu)[1]
   if (!table) throw new Error('docs/README.md has no contract table')
+
   const links = table
     .split(/^## /mu)[0]!
     .matchAll(/\]\(([\w./-]+\.md)(?:#[^)]*)?\)/gu)
+
   return [...new Set([...links].map((link) => link[1]!))].filter(
     (file) => !datedRecords.has(file)
   )

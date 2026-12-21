@@ -9,9 +9,11 @@ export function ReasoningJudgments({
 }) {
   const root = useTranslations()
   const t = useTranslations('Results')
+
   const judgments = components.filter(
     (component) => component.reasoningEvidence
   )
+
   if (judgments.length === 0) return null
 
   return (

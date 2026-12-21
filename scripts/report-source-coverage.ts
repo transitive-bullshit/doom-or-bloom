@@ -10,6 +10,7 @@ const bundle = loadBundle()
 const { intake } = loadAuthoringContext(bundle)
 const inventoryDate = z.iso.date().parse(intake.asOf)
 const inventoryYear = Number(inventoryDate.slice(0, 4))
+
 function entries(directory: string, active: boolean) {
   return readdirSync(directory)
     .filter((file) => file.endsWith('.md'))
@@ -22,28 +23,35 @@ function entries(directory: string, active: boolean) {
       active
     }))
 }
+
 const active = entries(
   `content/releases/${bundle.manifest.contentVersion}/references`,
   true
 )
+
 const separate = readdirSync('content/drafts', { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .sort((a, b) => a.name.localeCompare(b.name))
   .flatMap((entry) => entries(`content/drafts/${entry.name}/references`, false))
+
 for (const population of [active, separate])
   if (
     new Set(population.map(({ reference }) => reference.id)).size !==
     population.length
   )
     throw new Error('Duplicate snapshot IDs within a coverage population')
+
 // A current-release copy and its original authoring draft share one identity.
 const byId = new Map(
   [...separate, ...active].map((snapshot) => [snapshot.reference.id, snapshot])
 )
+
 const snapshots = [...byId.values()]
+
 const sharedCopies = separate.filter(({ reference }) =>
   active.some((entry) => entry.reference.id === reference.id)
 ).length
+
 for (const source of intake.sources)
   for (const id of source.referenceIds)
     if (!byId.has(id)) throw new Error(`Unknown mapped snapshot: ${id}`)
@@ -51,50 +59,65 @@ for (const source of intake.sources)
 const required = intake.sources.filter(
   (source) => source.requiredForInitialCorpus
 )
+
 const optional = intake.sources.filter(
   (source) => !source.requiredForInitialCorpus
 )
+
 const requiredIds = new Set(required.flatMap((source) => source.referenceIds))
+
 const requiredSnapshots = snapshots.filter((snapshot) =>
   requiredIds.has(snapshot.reference.id)
 )
+
 const publications = requiredSnapshots.filter(
   ({ reference }) => reference.kind === 'publication'
 )
+
 const publicationYear = (date: string) => {
   const match = /^(\d{4})(?:-\d{2}(?:-\d{2})?)?$/.exec(date)
   return match ? Number(match[1]) : null
 }
+
 const mapped = (sources: typeof required) =>
   sources.filter((source) => source.referenceIds.length > 0).length
+
 const cell = (text: string) => text.replaceAll('|', '\\|').replaceAll('\n', ' ')
+
 const linkLabel = (text: string) =>
   cell(text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'))
     .replaceAll('[', '\\[')
     .replaceAll(']', '\\]')
+
 const snapshotLink = (id: string) => {
   const snapshot = byId.get(id)!
   return `[${linkLabel(snapshot.reference.title)}](../../${snapshot.file})${snapshot.active ? ' (demo)' : ''}`
 }
+
 const researchLinks = (source: (typeof required)[number]) =>
   source.researchRecords
     .map((record) => `[${linkLabel(record.heading)}](../../${record.path})`)
     .join('<br>') || 'None'
+
 const sourceRow = (source: (typeof required)[number]) =>
   `| [${source.id}](${source.url}) | ${source.status} | ${source.referenceIds.map(snapshotLink).join('<br>') || 'No snapshot'} | ${researchLinks(source)} |`
+
 const backgroundCount = separate.filter((snapshot) =>
   snapshot.file.includes('/publications-batch-')
 ).length
+
 const overlapRows = snapshots.flatMap(({ reference }) => {
   const sources = intake.sources.filter((source) =>
     source.referenceIds.includes(reference.id)
   )
+
   return sources.length > 1
     ? [
         `| ${snapshotLink(reference.id)} | ${sources.map((source) => `[${source.id}](${source.url})${source.requiredForInitialCorpus ? ' (required)' : ''}`).join('<br>')} |`
       ]
     : []
 })
+
 const lines = [
   '# Source coverage and review index',
   '',
@@ -214,4 +237,5 @@ const lines = [
   'For each required original, record obtained scope and resolve access/version limitations, verify aliases and dates, review each supported claim and attribution limit, and record an actual human reviewer. Select one compatible release without changing existing identities or confusing publication version with content version. Review topical/genre gaps against the argument journeys and risk/concept boundaries, explain optional selections/exclusions, and freeze only after every required gate is satisfied. Numeric mapping or tag totals alone cannot complete the MVP.',
   ''
 ]
+
 process.stdout.write(lines.join('\n'))

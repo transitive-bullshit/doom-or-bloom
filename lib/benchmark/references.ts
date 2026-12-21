@@ -13,14 +13,17 @@ export const referencesPath = 'eval/benchmark/references.json'
 // person placing themself before seeing results; R4 a verified public
 // P(doom) statement. The benchmark's consensus is the mean of R2 and R3.
 export const referenceKinds = ['r1', 'r2', 'r3', 'r4'] as const
+
 export type ReferenceKind = (typeof referenceKinds)[number]
 
 const unit = z.number().min(0).max(1)
+
 const placement = {
   x: unit.nullable(),
   y: unit.nullable(),
   pdoom: unit.nullable()
 }
+
 // Each reference records the brief it read (see briefHash), so a changed
 // persona brief marks only the references built from the old one as stale.
 const built = <T extends z.ZodType>(sample: T) =>
@@ -70,6 +73,7 @@ export const referenceStoreSchema = z
     for (const [id, entry] of Object.entries(store.personas))
       for (const kind of referenceKinds) {
         const key = entry[kind]?.provenance
+
         if (key !== undefined && store.provenance[key]?.reference !== kind)
           ctx.addIssue({
             code: 'custom',
@@ -78,6 +82,7 @@ export const referenceStoreSchema = z
           })
       }
   })
+
 export type ReferenceStore = z.infer<typeof referenceStoreSchema>
 export type PersonaReferences = ReferenceStore['personas'][string]
 export type Point = { x: number | null; y: number | null; pdoom: number | null }
@@ -108,6 +113,7 @@ export function displayName(persona: Persona) {
 export function briefHash(persona: Persona) {
   const { description, familiarity, background, beliefs, voice, sources } =
     persona
+
   return createHash('sha256')
     .update(
       JSON.stringify({
@@ -137,13 +143,16 @@ export function referencePoint(
       y: null,
       pdoom: entry.r4 ? (entry.r4.low + entry.r4.high) / 2 : null
     }
+
   if (kind !== 'consensus')
     return {
       x: average(entry[kind], 'x'),
       y: average(entry[kind], 'y'),
       pdoom: average(entry[kind], 'pdoom')
     }
+
   const both = (axis: keyof Point) =>
     mean([average(entry.r2, axis), average(entry.r3, axis)])
+
   return { x: both('x'), y: both('y'), pdoom: both('pdoom') }
 }

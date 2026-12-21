@@ -37,6 +37,7 @@ export function AnswerDisclosure({
   const t = useTranslations('Conversation')
   const [open, setOpen] = useAnswerDisclosure(false, answerNumber ?? 0)
   const long = text.length > 360 || text.split('\n').length > 4
+
   const content = !long ? (
     <p className='whitespace-pre-wrap wrap-anywhere'>{text}</p>
   ) : (
@@ -65,6 +66,7 @@ export function AnswerDisclosure({
       </CollapsibleContent>
     </Collapsible>
   )
+
   return answerNumber ? (
     <AnswerTarget number={answerNumber}>{content}</AnswerTarget>
   ) : (
@@ -78,8 +80,10 @@ function CopyAnswer({ text, label }: { text: string; label: string }) {
   const reset = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const statusId = useId()
   useEffect(() => () => clearTimeout(reset.current), [])
+
   async function copy() {
     clearTimeout(reset.current)
+
     try {
       await navigator.clipboard.writeText(text)
       setStatus('copied')
@@ -88,6 +92,7 @@ function CopyAnswer({ text, label }: { text: string; label: string }) {
       setStatus('error')
     }
   }
+
   return (
     <span className='answer-copy absolute top-2 right-2 inline-flex'>
       <Button
@@ -128,8 +133,10 @@ function CopyAnswer({ text, label }: { text: string; label: string }) {
 export function ConversationReplies({ turn }: { turn: ConversationTurn }) {
   const t = useTranslations('Conversation')
   const navigation = useAnswerNavigation()
+
   return turn.replies.map((reply, index) => {
     const numbers = { answer: index + 1, question: turn.prompt.ordinal }
+
     return (
       <Message
         key={reply.id}
@@ -177,6 +184,7 @@ export function ConversationHistory({
 }) {
   const root = useTranslations()
   const authored = useAuthoredText()
+
   return turns.map((turn) => (
     <article
       key={turn.prompt.id}

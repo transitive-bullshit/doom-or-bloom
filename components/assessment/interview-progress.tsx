@@ -37,6 +37,7 @@ export function InterviewProgress({
   const ready = followUp && eligible(state)
   const ordinal = state.prompts.length
   const limit = promptLimit(state)
+
   const fills = Array.from({ length: core }, (_, i) =>
     i < core - 1
       ? Number(i < answered)
@@ -44,8 +45,10 @@ export function InterviewProgress({
         ? Math.min(maxFollowUpFill, 1 - 0.5 ** (answered - core + 1))
         : 0
   )
+
   // The segment the current question will fill.
   const active = Math.min(answered, core - 1)
+
   const label =
     ordinal >= limit - 2
       ? t('questionOf', { ordinal, limit })
@@ -54,6 +57,7 @@ export function InterviewProgress({
         : answered === 0
           ? t('progress.start', { total: core })
           : t('progress.question', { step: answered + 1, total: core })
+
   // Both labels share one grid cell, so the flag keeps its width and the
   // segments don't shrink when it turns into a button.
   const flag = (isReady: boolean) => (
@@ -62,9 +66,11 @@ export function InterviewProgress({
       {isReady ? t('progress.resultsReady') : t('progress.results')}
     </>
   )
+
   const percent = Math.round(
     (fills.reduce((sum, fill) => sum + fill, 0) / core) * 100
   )
+
   return (
     <div className='mb-5 flex flex-col gap-2'>
       <div className='flex items-center gap-2'>

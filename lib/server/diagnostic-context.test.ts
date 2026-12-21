@@ -9,20 +9,25 @@ test('concurrent request contexts stay isolated and explicit operation IDs win',
     severity: 'error',
     count: 3
   })
+
   let release!: () => void
+
   const gate = new Promise<void>((resolve) => {
     release = resolve
   })
+
   const first = withDiagnosticContext(
     { requestId: 'first', route: '/api/tweet' },
     async () => {
       await gate
       reportServerError('context_test', new Error('private'), {})
+
       reportServerError('context_test', undefined, {
         requestId: 'operation-key'
       })
     }
   )
+
   await withDiagnosticContext(
     { requestId: 'second', route: '/api/auth/[...all]' },
     async () => {
@@ -30,13 +35,16 @@ test('concurrent request contexts stay isolated and explicit operation IDs win',
       reportServerError('context_test', undefined, {})
     }
   )
+
   release()
   await first
+
   expect(logs.map((log) => JSON.parse(log).requestId)).toEqual([
     'second',
     'first',
     'operation-key'
   ])
+
   expect(diagnosticContext()).toBeUndefined()
   expect(logs.join('')).not.toContain('private')
 })

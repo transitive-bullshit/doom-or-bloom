@@ -14,12 +14,14 @@ let renderer: Promise<Renderer> | undefined
 function cardRenderer() {
   return (renderer ??= (async () => {
     const instance = new Renderer()
+
     await instance.registerFont({
       name: 'Inter Tight',
       data: await readFile(
         path.join(process.cwd(), 'lib/sharing/fonts/InterTight.woff2')
       )
     })
+
     for (const font of cardFonts)
       for (const face of font.faces)
         await instance.registerFont({
@@ -29,6 +31,7 @@ function cardRenderer() {
             path.join(process.cwd(), 'lib/sharing/fonts', face.file)
           )
         })
+
     return instance
   })().catch((err: unknown) => {
     renderer = undefined
@@ -46,6 +49,7 @@ function cardRenderer() {
 export async function cardRenderOptions(locale: CatalogCode) {
   const fontFamilies = cardFontFamilies(locale)
   if (!fontFamilies.length) return {}
+
   return {
     renderer: await cardRenderer(),
     lang: languageTag(locale),
@@ -72,6 +76,7 @@ export async function interTightRenderOptions(locale: CatalogCode) {
  */
 export function wrappable(text: string, locale: CatalogCode) {
   if (locale !== 'th') return text
+
   return Array.from(
     new Intl.Segmenter(languageTag(locale), { granularity: 'word' }).segment(
       text
@@ -83,6 +88,7 @@ export function wrappable(text: string, locale: CatalogCode) {
 /** A translator whose messages wrap in the card's language. */
 export function cardTranslator(t: Translator, locale: CatalogCode): Translator {
   if (locale !== 'th') return t
+
   // Messages keep their methods (`has`, `rich`); only plain calls wrap.
   return new Proxy(t, {
     apply: (target, _self, args: Parameters<Translator>) =>

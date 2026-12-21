@@ -20,10 +20,12 @@ import { inspectionDatabaseUrl } from './inspection-env'
 
 const usage =
   'Usage: pnpm social-image:generate [--local | --production] [--out=<new-review-directory>]\n       pnpm social-image:generate --apply=<review-directory>\nDefault: regenerate offline. Database flags capture a before/after review without changing approved files; --apply updates the snapshot and image together.'
+
 function fail(message: string): never {
   console.error(`${message}\n${usage}`)
   process.exit(1)
 }
+
 const { values } = (() => {
   try {
     return parseArgs({
@@ -44,9 +46,12 @@ if (values.help) {
   console.log(usage)
   process.exit(0)
 }
+
 if (values.local && values.production) fail('Choose only one database source')
+
 if (values.apply && (values.local || values.production || values.out))
   fail('--apply cannot be combined with database or output flags')
+
 if (values.out && !values.local && !values.production)
   fail('--out requires --local or --production')
 
@@ -59,19 +64,23 @@ async function databasePoints(target: 'local' | 'production') {
       return fail(err instanceof Error ? err.message : 'Invalid configuration')
     }
   })()
+
   url.searchParams.set(
     'options',
     '-c default_transaction_read_only=on -c statement_timeout=15000'
   )
+
   const pool = new Pool({
     connectionString: url.toString(),
     max: 1,
     connectionTimeoutMillis: 10_000,
     application_name: 'doom-or-bloom-social-image'
   })
+
   try {
     // The same featured users, in the same order, as the landing map.
     const summaries = await personaRepository(pool).selectedSummaries(true)
+
     const points = siteSocialSnapshot(
       summaries.map(({ metadata, result }) => ({
         slug: metadata.slug,
@@ -79,6 +88,7 @@ async function databasePoints(target: 'local' | 'production') {
         result
       }))
     )
+
     return points
   } finally {
     await pool.end()
@@ -87,30 +97,37 @@ async function databasePoints(target: 'local' | 'production') {
 
 if (values.apply) {
   await applySiteSocialReview(path.resolve(values.apply))
+
   console.log(
     'Applied reviewed snapshot, PNG and alt text. Review the Git diff before committing.'
   )
 } else if (values.local || values.production) {
   const target = values.local ? 'local' : 'production'
+
   const directory = path.resolve(
     values.out ??
       `work/social-images/${new Date().toISOString().replaceAll(/[:.]/g, '-')}`
   )
+
   const review = await createSiteSocialReview(
     directory,
     await databasePoints(target),
     target
   )
+
   console.log(
     `Review: ${directory}\n${review.changes.length} changed points. Inspect before.png, after.png and review.json, then apply with --apply=${directory}`
   )
 } else {
   const points = await snapshotSocialPoints(snapshot)
+
   await writeFile(
     'app/opengraph-image.png',
     await renderSiteSocialImage(points)
   )
+
   await writeFile('app/opengraph-image.alt.txt', `${siteSocialAlt}\n`)
+
   console.log(
     `Wrote app/opengraph-image.png from the approved snapshot: ${points.length} featured users`
   )

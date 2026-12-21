@@ -40,6 +40,7 @@ const namedHorizon = (horizon: string) =>
   /^(no |not |unspecified)/iu.test(horizon.trim())
     ? null
     : horizon.split(/[;,]/u)[0]!.trim()
+
 const monthYear = (date: string, locale: string) =>
   new Intl.DateTimeFormat(locale, {
     month: 'short',
@@ -80,15 +81,19 @@ export function ExperimentalResults({
   const t = useTranslations('Results')
   const tag = languageTag(useLocale())
   const result = presentResult(saved)
+
   const experiment =
     result.experiment?.evidenceRevision === result.evidenceRevision
       ? result.experiment
       : undefined
+
   const risk = experiment?.pdoom
   const who = subjectArgs(subject)
+
   const range = risk?.bounds
     ? ` ${t('pdoom.range', { range: pdoomRangeLabel(root, risk.bounds) })}`
     : ''
+
   return (
     <section
       aria-label={t('label', who)}
@@ -341,6 +346,7 @@ export function JourneyResultExplorer({
   const index = Math.min(selected ?? snapshots.length - 1, snapshots.length - 1)
   const snapshot = snapshots[index]
   if (!snapshot) return null
+
   return (
     <Collapsible>
       <CollapsibleTrigger asChild>

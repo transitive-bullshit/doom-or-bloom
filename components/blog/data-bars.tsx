@@ -34,6 +34,7 @@ export function DataBars({
 }) {
   const chart = barsDataSchema.parse(data)
   const tones = chart.series.map(seriesTone)
+
   const max = niceMax(
     Math.max(
       ...chart.rows.flatMap((row) =>
@@ -43,11 +44,14 @@ export function DataBars({
       )
     ) || 1
   )
+
   const width = (share: number) =>
     `${(chart.stacked ? share : share / max) * 100}%`
+
   const suppressed = chart.rows.some((row) =>
     Object.values(row.values).some((value) => value.share === null)
   )
+
   const legend =
     chart.series.length > 1 || suppressed ? (
       <Legend
@@ -71,6 +75,7 @@ export function DataBars({
         ]}
       />
     ) : undefined
+
   return (
     <ChartFigure
       slot='blog-data-bars'
@@ -106,6 +111,7 @@ export function DataBars({
                       {chart.series
                         .flatMap((series) => {
                           const value = row.values[series.key]
+
                           return value
                             ? [
                                 `${series.label}: ${value.share === null ? fewerThan(text) : formatPercent(value.share, text.tag)}${value.count === undefined ? '' : ` (${formatCount(value.count, text.tag)})`}`
@@ -117,6 +123,7 @@ export function DataBars({
                     {chart.series.map((series, s) => {
                       const value = row.values[series.key]
                       if (!value?.share) return null
+
                       return (
                         <div
                           key={series.key}
@@ -134,6 +141,7 @@ export function DataBars({
                   chart.series.map((series, s) => {
                     const value = row.values[series.key]
                     if (!value) return null
+
                     return (
                       <div key={series.key} className='flex items-center gap-2'>
                         {chart.series.length > 1 && (

@@ -7,8 +7,7 @@ allowBuilds:
 
 enablePrePostScripts: true
 
-# oxfmt is pinned in package.json: 0.72.0 crashes formatting docs/BLOG.md
-# with "Expected end tag of kind LineSuffix but found LineSuffix".
+# oxfmt is pinned; config v3 requires 0.83.0 and it formats docs/BLOG.md successfully.
 
 minimumReleaseAge: 1440
 

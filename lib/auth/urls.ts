@@ -6,6 +6,7 @@ export function authUrls(
     const hosts = [env.VERCEL_URL, env.VERCEL_BRANCH_URL].filter(
       (host): host is string => Boolean(host)
     )
+
     if (
       !env.VERCEL_URL ||
       hosts.some((host) => !/^[a-z0-9-]+\.vercel\.app$/.test(host))
@@ -14,8 +15,10 @@ export function authUrls(
         'Preview authentication requires valid Vercel deployment URLs'
       )
     }
+
     const allowedHosts = [...new Set(hosts)]
     const origins = allowedHosts.map((host) => `https://${host}`)
+
     return {
       origins,
       baseURL: {
@@ -25,10 +28,13 @@ export function authUrls(
       }
     }
   }
+
   const value = env.BETTER_AUTH_URL
   if (!value) throw new Error('BETTER_AUTH_URL is required')
   const url = new URL(value)
+
   if (!['http:', 'https:'].includes(url.protocol))
     throw new Error('BETTER_AUTH_URL must be an HTTP(S) URL')
+
   return { origins: [url.origin], baseURL: value }
 }

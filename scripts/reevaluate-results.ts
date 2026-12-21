@@ -43,12 +43,14 @@ const { positionals, values: args } = parseArgs({
     'idle-minutes': { type: 'string', default: '30' }
   }
 })
+
 // Jev bills input tokens only (rates in lib/journeys/live-budget.ts).
 const jevUsdPerInputToken = 0.042 / 1_000_000
 const operation = { type: 'project' } as const
 const ids = args.ids ? new Set(args.ids.split(',')) : null
 
 type Summary = ReturnType<typeof summary>
+
 type PlanEntry = {
   id: string
   visibility: 'private' | 'public'
@@ -68,10 +70,12 @@ type PlanEntry = {
 // What the results page shows: the stored result before, presented after.
 function summary(result: Result) {
   const point = resultPoint(result)
+
   const pdoom =
     result.experiment?.evidenceRevision === result.evidenceRevision
       ? result.experiment.pdoom
       : null
+
   return {
     engine: result.versions.assessment,
     x: point.x,
@@ -89,7 +93,9 @@ function summary(result: Result) {
 function pool(write: boolean) {
   if (!args.env)
     throw new Error('Pass --env with the target database settings.')
+
   const saved = parseEnv(readFileSync(args.env, 'utf8'))
+
   // Only database settings are read, never auth or app flags. Writes use the
   // application role, like a live commit.
   const value = write
@@ -97,13 +103,16 @@ function pool(write: boolean) {
     : saved.ADMIN_DATABASE_URL ||
       saved.DATABASE_MIGRATION_URL ||
       saved.DATABASE_URL
+
   if (!value) throw new Error(`${args.env} has no database URL.`)
   const url = new URL(databaseUrl(value))
+
   if (!write && !url.hostname.includes('-pooler.'))
     url.searchParams.set(
       'options',
       '-c default_transaction_read_only=on -c statement_timeout=30000'
     )
+
   return new Pool({
     connectionString: url.toString(),
     max: Math.max(4, Number(args.concurrency))
@@ -140,15 +149,21 @@ async function reevaluate(
     answers: state.answers.length,
     usd: 0
   }
+
   const before = state.result
+
   if (!before || before.evidenceRevision !== state.evidenceRevision)
     return { ...base, decision: 'skip', reason: 'no-current-result' }
+
   if (before.versions.assessment === versions.assessment)
     return { ...base, decision: 'skip', reason: 'already-current' }
+
   if (state.revision !== row.revision)
     return { ...base, decision: 'skip', reason: 'revision-mismatch' }
+
   const requestKey = `reevaluate:${versions.assessment}:r${row.revision}`
   const usage = { tokens: 0 }
+
   try {
     const response = await runAssessment(
       {
@@ -163,6 +178,7 @@ async function reevaluate(
       AbortSignal.timeout(120_000),
       requestKey
     )
+
     const next = assessmentSchema.parse({
       ...restoreLocalInteraction(
         state,
@@ -173,18 +189,22 @@ async function reevaluate(
       draft: '',
       eventMarkers: []
     })
+
     if (
       next.id !== state.id ||
       next.revision !== state.revision + 1 ||
       !next.result
     )
       throw new Error('Unexpected engine output')
+
     // Only the interpretation changes: someone who continued past their result
     // keeps their open question.
     if (state.status === 'answering' || state.status === 'recovery')
       next.status = state.status
+
     const was = summary(before)
     const now = summary(presentResult(next.result))
+
     return {
       ...base,
       usd: usage.tokens * jevUsdPerInputToken,
@@ -213,6 +233,7 @@ async function plan() {
   const db = pool(false)
   const done = new Set<string>()
   for await (const entry of entries(out)) done.add(entry.id)
+
   const { rows } = await db.query<{
     id: string
     visibility: PlanEntry['visibility']
@@ -226,27 +247,34 @@ async function plan() {
       where a.origin = 'participant' and s.has_result and s.format = 'assessment_v1'
       order by a.created_at`
   )
+
   const selected = rows
     .filter((row) => !done.has(row.id) && (!ids || ids.has(row.id)))
     .slice(0, args.limit ? Number(args.limit) : undefined)
+
   const maxUsd = Number(args['max-usd'])
   let spent = 0
   let finished = 0
+
   await pMap(
     selected,
     async (row) => {
       if (spent >= maxUsd) return
+
       const { rows: saved } = await db.query<{ payload: unknown }>(
         'select payload from assessment_snapshots where id = $1 and assessment_id = $2',
         [row.current_snapshot_id, row.id]
       )
+
       const entry = await reevaluate(
         row,
         row.current_snapshot_id,
         assessmentSchema.parse(saved[0]!.payload)
       )
+
       spent += entry.usd
       appendFileSync(out, JSON.stringify(entry) + '\n')
+
       if (++finished % 25 === 0)
         console.log(
           `${finished}/${selected.length} planned, $${spent.toFixed(3)}`
@@ -254,14 +282,17 @@ async function plan() {
     },
     { concurrency: Number(args.concurrency) }
   )
+
   await db.end()
   let planned = 0
   const counts: Record<string, number> = {}
+
   for await (const entry of entries(out)) {
     const key = entry.reason ?? entry.decision
     counts[key] = (counts[key] ?? 0) + 1
     planned++
   }
+
   console.log(
     `Planned ${planned}: ${Object.entries(counts)
       .map(([reason, n]) => `${reason} ${n}`)
@@ -271,12 +302,15 @@ async function plan() {
 
 async function commit(db: Pool, entry: PlanEntry) {
   const client = await db.connect()
+
   const skipped = async (reason: string) => {
     await client.query('rollback')
     return { status: 'skipped', reason }
   }
+
   try {
     await client.query('begin')
+
     const { rows } = await client.query<{
       origin: string
       visibility: string
@@ -289,14 +323,17 @@ async function commit(db: Pool, entry: PlanEntry) {
          from assessments where id = $1 for update`,
       [entry.id]
     )
+
     const row = rows[0]
     if (!row || row.origin !== 'participant') return await skipped('missing')
+
     if (
       row.revision !== entry.baseRevision ||
       row.current_snapshot_id !== entry.baseSnapshotId ||
       row.visibility !== entry.visibility
     )
       return await skipped('changed')
+
     const { rows: latest } = await client.query<{
       status: string
       created_at: Date
@@ -305,27 +342,33 @@ async function commit(db: Pool, entry: PlanEntry) {
         where assessment_id = $1 order by created_at desc, id desc limit 1`,
       [entry.id]
     )
+
     // A running operation, or a failed one awaiting retry, owns the next revision.
     if (latest[0] && latest[0].status !== 'succeeded')
       return await skipped(`operation-${latest[0].status}`)
+
     if (
       latest[0] &&
       Date.now() - latest[0].created_at.getTime() <
         Number(args['idle-minutes']) * 60_000
     )
       return await skipped('recently-active')
+
     const payload = assessmentSchema.parse({
       ...entry.next,
       draft: '',
       eventMarkers: []
     })
+
     if (
       payload.id !== entry.id ||
       payload.revision !== row.revision + 1 ||
       !payload.result
     )
       return await skipped('invalid-plan')
+
     const requestKey = `reevaluate:${payload.result.versions.assessment}:r${row.revision}`
+
     const { rows: inserted } = await client.query<{ id: string }>(
       `insert into assessment_operations
          (assessment_id, request_key, fingerprint, action, base_snapshot_id,
@@ -350,8 +393,10 @@ async function commit(db: Pool, entry: PlanEntry) {
         })
       ]
     )
+
     if (!inserted[0]) return await skipped('already-written')
     const snapshotId = randomUUID()
+
     await client.query(
       `insert into assessment_snapshots
          (id, assessment_id, revision, format, payload, digest, evidence_revision, operation_id, has_result)
@@ -366,6 +411,7 @@ async function commit(db: Pool, entry: PlanEntry) {
         inserted[0].id
       ]
     )
+
     // updated_at is left alone: it dates a publication and the owner's last change.
     await client.query(
       `update assessments
@@ -374,13 +420,16 @@ async function commit(db: Pool, entry: PlanEntry) {
         where id = $1`,
       [entry.id, payload.revision, snapshotId]
     )
+
     await client.query(
       `update assessment_operations
           set status = 'succeeded', resulting_snapshot_id = $2, updated_at = now()
         where id = $1`,
       [inserted[0].id, snapshotId]
     )
+
     await client.query('commit')
+
     return {
       status: 'written',
       visibility: row.visibility,
@@ -390,6 +439,7 @@ async function commit(db: Pool, entry: PlanEntry) {
     }
   } catch (err) {
     await client.query('rollback').catch(() => {})
+
     return {
       status: 'failed',
       error: err instanceof Error ? err.message.slice(0, 200) : 'unknown'
@@ -405,16 +455,20 @@ async function write() {
   const log = `${args.plan}.written.jsonl`
   // A re-run resumes: assessments already written from this plan are skipped.
   const written = new Set<string>()
+
   for await (const line of readJsonl<{ id: string; status: string }>(log))
     if (line.status === 'written') written.add(line.id)
+
   const selected = (entry: PlanEntry) =>
     entry.decision === 'update' &&
     !written.has(entry.id) &&
     (!ids || ids.has(entry.id))
+
   // Read the whole plan before the first commit, so a damaged plan writes nothing.
   let total = 0
   for await (const entry of entries(args.plan)) if (selected(entry)) total++
   const outcomes: Record<string, number> = {}
+
   // Each commit locks only its own assessment, so commits run in parallel, and
   // the plan streams through them rather than being held in memory.
   await pMap(
@@ -422,11 +476,14 @@ async function write() {
     async (entry) => {
       if (!selected(entry)) return
       const outcome = await commit(db, entry)
+
       const key =
         'reason' in outcome
           ? `${outcome.status}:${outcome.reason}`
           : outcome.status
+
       outcomes[key] = (outcomes[key] ?? 0) + 1
+
       appendFileSync(
         log,
         JSON.stringify({
@@ -438,7 +495,9 @@ async function write() {
     },
     { concurrency: Number(args.concurrency) }
   )
+
   await db.end()
+
   console.log(
     `Wrote ${total} planned updates: ${Object.entries(outcomes)
       .map(([key, n]) => `${key} ${n}`)

@@ -5,6 +5,7 @@ import { fixtureAnswer } from '@/lib/server/provider'
 
 test('explicit uncertainty is preserved separately from a moderate overall outlook', () => {
   const state = createAssessment('net-unknown')
+
   state.evidence.push({
     id: 'e',
     answerId: 'a',
@@ -14,21 +15,27 @@ test('explicit uncertainty is preserved separately from a moderate overall outlo
     referenceIds: [],
     contextReferenceIds: []
   })
+
   const question = facetQuestions()['facet:overall_outlook']!
+
   const unknown = facetComponents(state, {
     'facet:overall_outlook': fixtureAnswer(question, 'explicitly_unknown')
   })[0]!
+
   expect(unknown.value).toBeNull()
   expect(unknown.claim).toContain('not settled')
+
   const balanced = facetComponents(state, {
     'facet:overall_outlook': fixtureAnswer(question, '2')
   })[0]!
+
   expect(balanced.value).toBe(0.5)
   expect(balanced.claim).toContain('balanced')
 })
 
 test('a deployment preference does not manufacture research-pace or access preferences', () => {
   const state = createAssessment('scoped-policy')
+
   state.evidence.push({
     id: 'policy-e',
     answerId: 'a',
@@ -38,7 +45,9 @@ test('a deployment preference does not manufacture research-pace or access prefe
     referenceIds: [],
     contextReferenceIds: []
   })
+
   const questions = facetQuestions()
+
   const components = facetComponents(state, {
     'facet:deployment_policy': fixtureAnswer(
       questions['facet:deployment_policy']!,
@@ -53,14 +62,17 @@ test('a deployment preference does not manufacture research-pace or access prefe
       'not_expressed'
     )
   })
+
   expect(
     components.find((component) => component.vector === 'deployment_policy')
       ?.claim
   ).toContain('prior protections')
+
   expect(
     components.find((component) => component.vector === 'development_pace')
       ?.value
   ).toBeNull()
+
   expect(
     components.find((component) => component.vector === 'access_policy')?.value
   ).toBeNull()
@@ -68,6 +80,7 @@ test('a deployment preference does not manufacture research-pace or access prefe
 
 test('a clear conditional outlook is placed without inventing a net forecast', () => {
   const state = createAssessment('conditional')
+
   state.evidence.push({
     id: 'e',
     answerId: 'a',
@@ -77,8 +90,10 @@ test('a clear conditional outlook is placed without inventing a net forecast', (
     referenceIds: [],
     contextReferenceIds: []
   })
+
   const questions = facetQuestions()
   expect(questions['facet:outlook_orientation']).toBeDefined()
+
   const components = facetComponents(state, {
     'facet:overall_outlook': fixtureAnswer(
       questions['facet:overall_outlook']!,
@@ -89,12 +104,15 @@ test('a clear conditional outlook is placed without inventing a net forecast', (
       '2'
     )
   })
+
   expect(
     components.find((c) => c.vector === 'overall_outlook')!.value
   ).toBeNull()
+
   const orientation = components.find(
     (c) => c.vector === 'outlook_orientation'
   )!
+
   expect(orientation.value).toBe(0.5)
   expect(orientation.claim).toContain('not a prediction of equal')
   expect(orientation.range).toEqual([0.5, 0.5])

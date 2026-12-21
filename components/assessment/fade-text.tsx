@@ -13,23 +13,28 @@ export function FadeText({
 }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [truncated, setTruncated] = useState(false)
+
   useEffect(() => {
     const element = ref.current
     if (!element) return
+
     const measure = () =>
       setTruncated(
         element.scrollHeight > element.clientHeight + 1 ||
           element.scrollWidth > element.clientWidth + 1
       )
+
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     document.fonts.addEventListener('loadingdone', measure)
+
     return () => {
       observer.disconnect()
       document.fonts.removeEventListener('loadingdone', measure)
     }
   }, [children, lines])
+
   return (
     <span
       ref={ref}

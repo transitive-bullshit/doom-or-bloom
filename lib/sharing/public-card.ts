@@ -18,6 +18,7 @@ export async function publicShareCard(
     saved.kind === 'simulation'
       ? saved.simulation.journey.result!
       : saved.assessment.result!
+
   return {
     data: resultCardData(result, await loadPersonaComparisons()),
     title:
@@ -42,5 +43,6 @@ export function publicShareCardPath(
     .update(JSON.stringify([shareCardRevision, card]))
     .digest('base64url')
     .slice(0, 12)
+
   return `${localizedPath(`/public/assessments/${id}/social-image.png`, locale)}?v=${version}`
 }

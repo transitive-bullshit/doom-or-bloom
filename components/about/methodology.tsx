@@ -71,34 +71,41 @@ export function Methodology({
   const t = useTranslations('About.methodology')
   const tag = languageTag(useLocale())
   const cite = (key: MethodologySource) => <Citation number={numbers[key]} />
+
   const cites = Object.fromEntries(
     (Object.keys(numbers) as MethodologySource[]).map((key) => [
       key,
       () => cite(key)
     ])
   )
+
   const decimal = (value: number, digits: number) =>
     new Intl.NumberFormat(tag, {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits
     }).format(value)
+
   const percent = (value: number) =>
     new Intl.NumberFormat(tag, {
       style: 'percent',
       maximumFractionDigits: 1
     }).format(value)
+
   const count = (value: number) => new Intl.NumberFormat(tag).format(value)
+
   const date = (value: string) =>
     new Intl.DateTimeFormat(tag, {
       dateStyle: 'long',
       timeZone: 'UTC'
     }).format(new Date(value))
+
   const days = (range: readonly string[]) =>
     new Intl.DateTimeFormat(tag, {
       month: 'long',
       day: 'numeric',
       timeZone: 'UTC'
     }).formatRange(new Date(range[0]!), new Date(range[1]!))
+
   const { pdoom } = reviewFindings
 
   return (

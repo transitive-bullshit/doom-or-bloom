@@ -46,8 +46,10 @@ export const snapshotDatabaseKey = (url = databaseUrl()) =>
   createHash('sha256').update(url).digest('hex')
 
 const slugPattern = /^[a-z0-9_-]{1,80}$/
+
 const gzipJson = (value: unknown) =>
   gzipSync(JSON.stringify(value), { level: 9 })
+
 const gunzipJson = (file: string): unknown =>
   JSON.parse(gunzipSync(readFileSync(file)).toString('utf8'))
 
@@ -63,17 +65,21 @@ export function writeCatalogSnapshot(
   mkdirSync(path.join(staging, 'profiles'), { recursive: true })
   let json = 0
   let gzip = 0
+
   const write = (file: string, value: unknown) => {
     const body = gzipJson(value)
     json += Buffer.byteLength(JSON.stringify(value))
     gzip += body.length
     writeFileSync(path.join(staging, file), body)
   }
+
   for (const { slug, ...profile } of input.profiles) {
     if (!slugPattern.test(slug)) throw new Error(`Unsafe profile slug ${slug}`)
     write(`profiles/${slug}.json.gz`, profile)
   }
+
   const { profiles, ...catalog } = input
+
   write('catalog.json.gz', {
     ...catalog,
     format,
@@ -81,12 +87,14 @@ export function writeCatalogSnapshot(
     createdAt: new Date().toISOString(),
     slugs: profiles.map(({ slug }) => slug)
   } satisfies Catalog)
+
   rmSync(directory, { recursive: true, force: true })
   renameSync(staging, directory)
   return { profiles: profiles.length, json, gzip }
 }
 
 export type CatalogSnapshot = NonNullable<ReturnType<typeof read>>
+
 const loaded = new Map<string, CatalogSnapshot | null>()
 
 /**
@@ -103,14 +111,17 @@ export function readCatalogSnapshot(root: string, database: string) {
 function read(root: string, database: string) {
   const directory = path.join(root, catalogSnapshotDirectory)
   let catalog: Catalog
+
   try {
     catalog = gunzipJson(path.join(directory, 'catalog.json.gz')) as Catalog
   } catch {
     return null
   }
+
   if (catalog.format !== format || catalog.database !== database) return null
   const slugs = new Set(catalog.slugs)
   const featured = new Set(catalog.featuredSlugs)
+
   return {
     summaries: catalog.summaries,
     featuredSummaries: catalog.summaries.filter((row) =>

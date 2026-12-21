@@ -15,28 +15,35 @@ test('build-time public shares serve cached HTML, RSC and social images with the
   const manifest = JSON.parse(
     await readFile('.next/prerender-manifest.json', 'utf8')
   )
+
   // Pages render in app/[locale] (English at /en); images stay unprefixed.
   const paths = Object.keys(manifest.routes)
     .filter((path) => /^\/en\/public\/assessments\/[^/]+$/.test(path))
     .map((path) => path.slice('/en'.length))
+
   test.skip(
     paths.length === 0,
     'No public participant assessments at build time'
   )
+
   for (const path of paths) {
     const image = `${path}/social-image.png`
+
     for (const route of [`/en${path}`, image])
       expect(manifest.routes[route]?.initialRevalidateSeconds, route).toBe(
         172800
       )
+
     for (const headers of [{}, { RSC: '1' }] as Record<string, string>[]) {
       const response = await request.get(path, { headers })
       expect(response.status(), path).toBe(200)
       expect(response.headers()['x-nextjs-cache'], path).toBe('HIT')
+
       expect(response.headers()['cache-control'], path).toContain(
         's-maxage=172800'
       )
     }
+
     // Crawlers fetch versioned URLs; each is served from the build output.
     const preview = await request.get(`${image}?v=build`)
     expect(preview.status(), image).toBe(200)
@@ -51,10 +58,13 @@ test('every built profile serves initial HTML and RSC without a database', async
   const manifest = JSON.parse(
     await readFile('.next/prerender-manifest.json', 'utf8')
   )
+
   const profiles = Object.keys(manifest.routes)
     .filter((path) => path.startsWith('/en/users/'))
     .map((path) => path.slice('/en'.length))
+
   expect(profiles.length).toBeGreaterThan(0)
+
   for (const path of profiles) {
     const response = await request.get(path)
     expect(response.status(), path).toBe(200)
@@ -76,26 +86,34 @@ test('proximity warms at most three profiles, cancels passing intent, and reuses
   await page.route('**/api/auth/get-session*', (route) =>
     route.fulfill({ json: null })
   )
+
   const requests: string[] = []
+
   page.on('request', (request) => {
     const url = new URL(request.url())
+
     if (url.pathname.startsWith('/users/') && request.headers().rsc === '1')
       requests.push(url.pathname)
   })
+
   await page.goto('/users')
+
   await expect(page.locator('.study-chart')).toHaveAttribute(
     'data-portraits-ready',
     'true'
   )
+
   await expect(page.locator('.study-chart')).toHaveAttribute(
     'data-layout-ready',
     'true'
   )
+
   // Proximity targets are measured from resting portraits.
   await expect(page.locator('.study-chart')).toHaveAttribute(
     'data-reveal',
     /^(landed|fade)$/
   )
+
   await pauseIntentClock(page)
   await page.mouse.move(0, 0)
   // Advance past the intent deadline without depending on machine load.
@@ -104,10 +122,12 @@ test('proximity warms at most three profiles, cancels passing intent, and reuses
 
   const target = await page.locator('.study-chart').evaluate((chart) => {
     const bounds = chart.getBoundingClientRect()
+
     const points = Array.from(
       chart.querySelectorAll<HTMLAnchorElement>('.study-portrait'),
       (link) => {
         const rect = link.getBoundingClientRect()
+
         return {
           href: link.getAttribute('href')!,
           x: rect.left + rect.width / 2,
@@ -116,6 +136,7 @@ test('proximity warms at most three profiles, cancels passing intent, and reuses
         }
       }
     )
+
     // Dense clusters can leave a portrait's center under a neighbor; only a
     // portrait that receives its own click can demonstrate reuse on click.
     const clickable = new Set(
@@ -129,6 +150,7 @@ test('proximity warms at most three profiles, cancels passing intent, and reuses
         )
         .map((point) => point.href)
     )
+
     // Find an empty patch near a portrait; there must be no actual link hover.
     for (const point of points) {
       for (const [dx, dy] of [
@@ -139,6 +161,7 @@ test('proximity warms at most three profiles, cancels passing intent, and reuses
       ]) {
         const x = point.x + dx! * (point.radius + 18)
         const y = point.y + dy! * (point.radius + 18)
+
         if (
           x <= bounds.left ||
           x >= bounds.right ||
@@ -146,20 +169,25 @@ test('proximity warms at most three profiles, cancels passing intent, and reuses
           y >= Math.min(bounds.bottom, innerHeight)
         )
           continue
+
         const node = document.elementFromPoint(x, y)
         if (!node || !chart.contains(node) || node.closest('a')) continue
+
         const nearest = [...points].sort(
           (a, b) =>
             Math.hypot(a.x - x, a.y - y) -
             a.radius -
             (Math.hypot(b.x - x, b.y - y) - b.radius)
         )[0]!
+
         if (!clickable.has(nearest.href)) continue
         return { x, y, href: nearest.href }
       }
     }
+
     return null
   })
+
   expect(target).not.toBeNull()
   await page.mouse.move(target!.x, target!.y)
   await page.mouse.move(0, 0)
@@ -171,16 +199,19 @@ test('proximity warms at most three profiles, cancels passing intent, and reuses
       new URL(response.url()).pathname === target!.href &&
       response.request().headers().rsc === '1'
   )
+
   await page.mouse.move(target!.x, target!.y)
   await page.clock.runFor(1000)
   await (await warmed).finished()
   // The complete static RSC response is the observable settlement boundary.
   expect(requests).toContain(target!.href)
   expect(new Set(requests).size).toBeLessThanOrEqual(3)
+
   // The directory's small dots for unlisted people warm on direct hover only.
   const portraits = await page
     .locator('.study-chart .study-portrait')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+
   expect(requests.filter((href) => !portraits.includes(href))).toEqual([])
   await page.mouse.move(0, 0)
   const count = requests.length
@@ -190,6 +221,7 @@ test('proximity warms at most three profiles, cancels passing intent, and reuses
   await expect(page).toHaveURL(new RegExp(`${target!.href}$`))
   expect(requests).toHaveLength(count)
   const evidence = testInfo.outputPath('prefetched-navigation.json')
+
   await writeFile(
     evidence,
     JSON.stringify({
@@ -198,6 +230,7 @@ test('proximity warms at most three profiles, cancels passing intent, and reuses
       clickTimeProfileRequests: requests.length - count
     })
   )
+
   await testInfo.attach('prefetched-navigation.json', {
     path: evidence,
     contentType: 'application/json'
@@ -210,32 +243,38 @@ test('keyboard focus warms a directory profile without viewport prefetching', as
   await page.route('**/api/auth/get-session*', (route) =>
     route.fulfill({ json: null })
   )
+
   await page.goto('/users')
   // The directory lists 48 people at first; Simon Willison may be further down.
   // A keyboard user reaches him this way. After a mouse click, Chrome treats
   // the later programmatic focus as pointer focus, which rightly stays cold.
   await page.getByRole('button', { name: /^Show all/ }).press('Enter')
   const link = page.locator('.study-legend a[href="/users/simonw"]')
+
   const warmed = page.waitForResponse(
     (response) =>
       new URL(response.url()).pathname === '/users/simonw' &&
       response.request().headers().rsc === '1'
   )
+
   await link.focus()
   await (await warmed).finished()
   // Stay in the focused link's viewport so this exercises pointer priority,
   // independently of the intentional cancellation while scrolling.
   const neighbor = link.locator('xpath=preceding-sibling::a[1]')
   const neighborPath = await neighbor.getAttribute('href')
+
   const pointerWarm = page.waitForResponse(
     (response) =>
       new URL(response.url()).pathname === neighborPath &&
       response.request().headers().rsc === '1'
   )
+
   await neighbor.hover()
   await (await pointerWarm).finished()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/users\/simonw$/)
+
   await expect(
     page.getByRole('heading', { level: 1, name: 'Simon Willison' })
   ).toBeVisible()
@@ -247,12 +286,16 @@ test('directory paging moves focus but warms a profile only for visible focus', 
   await page.route('**/api/auth/get-session*', (route) =>
     route.fulfill({ json: null })
   )
+
   const requests: string[] = []
+
   page.on('request', (request) => {
     const url = new URL(request.url())
+
     if (url.pathname.startsWith('/users/') && request.headers().rsc === '1')
       requests.push(url.pathname)
   })
+
   const links = page.locator('.study-legend a')
   const all = page.getByRole('button', { name: /^Show all/ })
   await page.goto('/users')
@@ -279,14 +322,18 @@ test('data saver suppresses speculative profile requests', async ({ page }) => {
       })
     })
   })
+
   await page.route('**/api/auth/get-session*', (route) =>
     route.fulfill({ json: null })
   )
+
   const requests: string[] = []
+
   page.on('request', (request) => {
     if (new URL(request.url()).pathname.startsWith('/users/'))
       requests.push(request.url())
   })
+
   await page.goto('/users')
   await pauseIntentClock(page)
   await page.getByRole('button', { name: /^Show all/ }).click()

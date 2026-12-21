@@ -88,15 +88,18 @@ const rank = (id: string) => featuredRanks.get(id) ?? featuredOrder.length
 const directoryPreferencesKey = 'doom-or-bloom:directory-sort:v1'
 
 type DirectoryPreferences = { sort: DirectorySort; direction: 'asc' | 'desc' }
+
 // Most followed first, so the people visitors most likely know lead the list.
 const defaultDirectoryPreferences: DirectoryPreferences = {
   sort: 'followers',
   direction: 'desc'
 }
+
 const subscribePreferences = (notify: () => void) => {
   window.addEventListener('storage', notify)
   return () => window.removeEventListener('storage', notify)
 }
+
 const readPreferences = () => {
   try {
     return localStorage.getItem(directoryPreferencesKey)
@@ -104,10 +107,13 @@ const readPreferences = () => {
     return null
   }
 }
+
 const serverPreferences = () => null
+
 function parsePreferences(raw: string | null): DirectoryPreferences {
   try {
     const saved = JSON.parse(raw ?? 'null')
+
     if (
       saved &&
       typeof saved.sort === 'string' &&
@@ -126,6 +132,7 @@ function parsePreferences(raw: string | null): DirectoryPreferences {
   } catch {
     /* Ignore stale or malformed browser preferences. */
   }
+
   return defaultDirectoryPreferences
 }
 
@@ -138,25 +145,30 @@ export function Prism({
 }) {
   const t = useTranslations('Landing')
   const locale = useLocale()
+
   const userHref = (slug: string) =>
     getPathname({ href: `/users/${slug}`, locale })
+
   const storedPreferences = useSyncExternalStore(
     subscribePreferences,
     readPreferences,
     serverPreferences
   )
+
   const [selection, setSelection] = useState<DirectoryPreferences | null>(null)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<DirectoryFilter>('all')
   // The list grows by a page at a time; changing what it shows starts over.
   const [shown, setShown] = useState(directoryPageSize)
   const { sort, direction } = selection ?? parsePreferences(storedPreferences)
+
   const selectOrder = (
     nextSort: DirectorySort,
     nextDirection: 'asc' | 'desc'
   ) => {
     setSelection({ sort: nextSort, direction: nextDirection })
     setShown(directoryPageSize)
+
     try {
       localStorage.setItem(
         directoryPreferencesKey,
@@ -166,9 +178,11 @@ export function Prism({
       // Sorting still works when the browser disallows persistence.
     }
   }
+
   const [portraits, setPortraits] = useState<
     Record<string, 'loaded' | 'failed'>
   >({})
+
   const plotted = useMemo(
     () =>
       examples
@@ -176,7 +190,9 @@ export function Prism({
         .sort((a, b) => a.outlook! - b.outlook!),
     [examples]
   )
+
   const search = query.trim().toLowerCase().replace(/^@/, '')
+
   const legend = useMemo(
     () =>
       [...examples]
@@ -195,11 +211,14 @@ export function Prism({
         ),
     [examples, directory, filter, search, sort, direction]
   )
+
   const listed = useMemo(
     () => (directory ? legend.slice(0, shown) : legend),
     [directory, legend, shown]
   )
+
   const legendRef = useRef<HTMLDivElement>(null)
+
   // Listing every match removes the paging buttons, so focus on one moves to
   // the first newly listed person instead of falling back to the page.
   const showUpTo = (count: number, button: HTMLButtonElement) => {
@@ -207,23 +226,28 @@ export function Prism({
     const focused = document.activeElement === button
     const focusVisible = button.matches(':focus-visible')
     flushSync(() => setShown(count))
+
     if (focused && !button.isConnected)
       legendRef.current?.querySelectorAll('a')[first]?.focus({ focusVisible })
   }
+
   // The directory map shows portraits for the people listed and a dot for
   // everyone else, so a few hundred users stay readable.
   const pictured = useMemo(() => {
     const ids = new Set(listed.map((p) => p.id))
     return plotted.filter((p) => ids.has(p.id))
   }, [plotted, listed])
+
   const markers = useMemo(() => {
     if (!directory) return []
     const pictureIds = new Set(pictured.map((p) => p.id))
     const matchIds = new Set(legend.map((p) => p.id))
+
     return plotted
       .filter((p) => !pictureIds.has(p.id))
       .map((p) => ({ ...p, matches: matchIds.has(p.id) }))
   }, [directory, plotted, pictured, legend])
+
   const filterCounts = useMemo(
     () =>
       Object.fromEntries(
@@ -234,24 +258,30 @@ export function Prism({
       ) as Record<DirectoryFilter, number>,
     [examples]
   )
+
   const portraitsReady = pictured.every((p) => portraits[p.avatar])
+
   const chartRef = usePortraitLayout(
     pictured,
     portraitsReady,
     directory ? 'directory' : 'featured'
   )
+
   const highlightRef = usePortraitHighlight(pictured)
   const prefetch = usePersonaPrefetch(highlightRef)
+
   const settlePortrait = (src: string, status: 'loaded' | 'failed') => {
     setPortraits((current) =>
       current[src] === status ? current : { ...current, [src]: status }
     )
   }
+
   const metricText = {
     unavailable: t('metricUnavailable'),
     followers: (count: number) =>
       t('metricFollowers', { count: followerCount(count, locale) })
   }
+
   return (
     <section
       className='map-study study-prism prism-theme'
@@ -395,6 +425,7 @@ export function Prism({
                   value={sort}
                   onChange={(event) => {
                     const nextSort = event.target.value as DirectorySort
+
                     selectOrder(
                       nextSort,
                       nextSort === 'followers' ? 'desc' : 'asc'

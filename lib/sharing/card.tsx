@@ -3,6 +3,7 @@ import type { Translator } from '@/i18n/translator'
 import { PrismField } from '@/components/worldview/prism-field'
 import { unclearToken } from '@/lib/assessment/present-result'
 import { pillWidth } from './text-fit'
+
 const coordinate = z.number().finite().min(0).max(1)
 const range = z.tuple([coordinate, coordinate]).refine(([a, b]) => a <= b)
 export const cardSchema = z.strictObject({
@@ -31,6 +32,7 @@ export const cardSchema = z.strictObject({
   closestPersonaIds: z.array(z.string().max(100)).max(3).default([]),
   provisional: z.boolean()
 })
+
 export type CardData = z.infer<typeof cardSchema>
 
 // Dark export chrome with the same vivid Prism field in every theme.
@@ -60,20 +62,25 @@ export function Plot({
   const y = data?.transformation
   const yr = data?.transformationRange ?? [0, 1]
   const xr = data?.horizontalRange ?? [0, 1]
+
   const left = 85,
     top = 42,
     width = 520,
     height = 284
+
   const px = (value: number) => left + value * width
   const py = (value: number) => top + (1 - value) * height
   const point = x != null && y != null
+
   const label =
     data?.transformationInterpretation === 'unsettled'
       ? t('Cards.unsettled')
       : data?.transformationInterpretation === 'tentative'
         ? t('Cards.estimate')
         : (pointLabel ?? t('Cards.yourView'))
+
   const labelWidth = pillWidth(label, 12, { minimum: 92 })
+
   return (
     <svg width={690} height={420} viewBox='0 0 690 420'>
       <defs>

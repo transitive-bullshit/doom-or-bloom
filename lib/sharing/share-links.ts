@@ -42,6 +42,7 @@ export const shareComparisonSchema = z.strictObject({
   }),
   pdoomSource: z.enum(['stated', 'inferred']).nullable()
 })
+
 export type ShareComparison = z.infer<typeof shareComparisonSchema>
 
 /** The public resource behind /s/<id>, for the page and for comparisons. */
@@ -52,6 +53,7 @@ export const publicShareLinkSchema = z.strictObject({
   card: cardSchema,
   comparison: shareComparisonSchema
 })
+
 export type PublicShareLink = z.infer<typeof publicShareLinkSchema>
 
 /** The owner's view of a link; the id is all the share bar needs. */

@@ -5,6 +5,7 @@ import { siteUrl } from '@/lib/site'
 // Owner routes exist under every locale prefix; English has none.
 const ownerRoutes = locales.flatMap((locale) => {
   const prefix = locale === defaultLocale ? '' : `/${locale}`
+
   return [
     `${prefix}/assessment$`,
     `${prefix}/assessment/`,

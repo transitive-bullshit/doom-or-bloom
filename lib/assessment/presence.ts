@@ -4,6 +4,7 @@ import type { ModelAnswer } from './schema'
 // measures concentration across alternatives, not this combined probability.
 export function supportProbability(answer: ModelAnswer | undefined) {
   if (answer?.type !== 'choice') return 0
+
   return Math.min(
     1,
     (answer.probabilities.stated ?? 0) +

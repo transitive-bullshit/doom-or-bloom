@@ -12,7 +12,9 @@ const outlookIds: VectorId[] = [
   'risk_landscape',
   'human_agency'
 ]
+
 const levels = ['0', '1', '2', '3', '4']
+
 const mass = (answer: ModelAnswer | undefined, keys: string[]) =>
   answer?.type === 'choice'
     ? keys.reduce((sum, key) => sum + (answer.probabilities[key] ?? 0), 0)
@@ -33,9 +35,11 @@ function mapStatus(state: Assessment) {
         (judgment.stage === 'route' || judgment.stage === 'project') &&
         judgment.questionId === id
     )?.answer
+
   const outlook = answer('facet:outlook_orientation')
   const scale = answer('experiment:transformation')
   const risk = answer('experiment:pdoom:band')
+
   return {
     known: Boolean(outlook && scale),
     // Mirrors the placement rules the result uses for each coordinate.
@@ -50,6 +54,7 @@ export function evidenceReadiness(state: Assessment) {
   const judgments = new Map(
     state.judgments.map((judgment) => [judgment.id, judgment])
   )
+
   const dimensions = vectorIds.map((vector) => {
     const support = state.evidence.filter(
       (entry) =>
@@ -59,6 +64,7 @@ export function evidenceReadiness(state: Assessment) {
           (answer) => answer.id === entry.answerId && answer.substantive
         )
     )
+
     // Repetition adds no weight. Only presence judgments attached to active support count.
     const confidence =
       state.coverage[vector] === 'assessed'
@@ -68,6 +74,7 @@ export function evidenceReadiness(state: Assessment) {
               entry.judgmentIds.map((id) => {
                 const judgment = judgments.get(id)
                 const answer = judgment?.answer
+
                 return judgment?.stage === 'interpret' &&
                   judgment.questionId === `${vector}:status` &&
                   judgment.answerId === entry.answerId &&
@@ -78,12 +85,14 @@ export function evidenceReadiness(state: Assessment) {
             )
           )
         : 0
+
     const unresolved = state.unresolved.some(
       (item) =>
         item.vector === vector &&
         item.kind !== 'reference' &&
         (item.kind !== 'tension' || item.verified === true)
     )
+
     return {
       vector,
       confidence,
@@ -91,22 +100,27 @@ export function evidenceReadiness(state: Assessment) {
       contribution: confidence * (unresolved ? 0.5 : 1)
     }
   })
+
   const value =
     (dimensions.reduce((sum, dimension) => sum + dimension.contribution, 0) /
       vectorIds.length) *
     100
+
   const hasOutlook = dimensions.some(
     (dimension) =>
       outlookIds.includes(dimension.vector) && dimension.contribution > 0
   )
+
   const hasReasoning = dimensions.some(
     (dimension) =>
       epistemicIds.includes(
         dimension.vector as (typeof epistemicIds)[number]
       ) && dimension.contribution > 0
   )
+
   const substantive = state.answers.some((answer) => answer.substantive)
   const map = mapStatus(state)
+
   // Results depend on the outputs a participant actually sees, not on
   // reasoning coverage. Saved assessments without map judgments keep the
   // earlier coverage rule until their next evaluated answer.
@@ -116,6 +130,7 @@ export function evidenceReadiness(state: Assessment) {
       hasOutlook &&
       hasReasoning &&
       (value >= readinessThreshold || legacyCore(state, dimensions))
+
   return {
     value,
     threshold: readinessThreshold,
@@ -142,12 +157,15 @@ function legacyCore(
       (judgment.stage === 'project' &&
         judgment.answerId === `result:${state.evidenceRevision}`)
   )
+
   const outlook = currentProfile.find(
     (judgment) => judgment.questionId === 'facet:overall_outlook'
   )?.answer
+
   const basis = currentProfile.find(
     (judgment) => judgment.questionId === 'central_basis'
   )?.answer
+
   return (
     outlook?.type === 'choice' &&
     (outlook.probabilities.not_expressed ?? 1) <= 0.15 &&

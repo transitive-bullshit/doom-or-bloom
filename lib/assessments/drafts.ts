@@ -37,6 +37,7 @@ export const draftPageCookies = (id: string) =>
       path: localizedPath(`/assessments/${id}`, locale)
     }
   }))
+
 export const draftCookieName = (locale: Locale) =>
   locale === defaultLocale ? 'assessment-draft' : `assessment-draft-${locale}`
 const ticketSchema = z.object({
@@ -44,23 +45,28 @@ const ticketSchema = z.object({
   expires: z.number(),
   assessment: assessmentSchema
 })
+
 function sign(value: string) {
   const secret = process.env.BETTER_AUTH_SECRET
   if (!secret) throw new Error('BETTER_AUTH_SECRET is required')
+
   return createHmac('sha256', secret)
     .update(`assessment-draft:${value}`)
     .digest()
 }
+
 // The page ticket is set once per enabled locale, so its size multiplies:
 // a Brotli-compressed payload (marked `~`) keeps ten locales' start response
 // near 10 KB rather than 22 KB, under common 16 KB header limits. Tickets
 // issued before compression stay readable.
 const compressed = '~'
+
 export function reserveDraft(owner: string, requestKey: string, model: string) {
   // Stable across uncertain start retries, with no reservation row.
   const hex = sign(`${owner}:${requestKey}`).toString('hex')
   const id = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`
   const assessment = createAssessment(id, model)
+
   const payload =
     compressed +
     brotliCompressSync(
@@ -70,25 +76,32 @@ export function reserveDraft(owner: string, requestKey: string, model: string) {
         expires: Date.now() + 365 * 24 * 60 * 60 * 1000
       })
     ).toString('base64url')
+
   return { id, ticket: `${payload}.${sign(payload).toString('base64url')}` }
 }
+
 function readDraftTicket(owner: string, id: string, ticket?: string | null) {
   const missing = () =>
     new AssessmentError('not_found', 404, 'Assessment not found.')
+
   if (!ticket || ticket.length > 8000) throw missing()
   const [payload, signature, extra] = ticket.split('.')
   if (!payload || !signature || extra) throw missing()
   const supplied = Buffer.from(signature, 'base64url')
   const expected = sign(payload)
+
   if (
     supplied.length !== expected.length ||
     !timingSafeEqual(supplied, expected)
   )
     throw missing()
+
   const bytes = payload.startsWith(compressed)
     ? brotliDecompressSync(Buffer.from(payload.slice(1), 'base64url'))
     : Buffer.from(payload, 'base64url')
+
   const parsed = ticketSchema.safeParse(JSON.parse(bytes.toString()))
+
   if (
     !parsed.success ||
     parsed.data.owner !== owner ||
@@ -96,8 +109,10 @@ function readDraftTicket(owner: string, id: string, ticket?: string | null) {
     parsed.data.expires < Date.now()
   )
     throw missing()
+
   return parsed.data.assessment
 }
+
 export async function loadAssessmentOrDraft(
   owner: string,
   id: string,
@@ -111,6 +126,7 @@ export async function loadAssessmentOrDraft(
     // A first submission may have committed between the two reads.
     // Reload it, or preserve the 404 if this ID has since been deleted.
     if (await repository().draftWasUsed(id)) return repository().load(owner, id)
+
     return {
       assessment,
       unsaved: true,

@@ -20,12 +20,14 @@ import { requestCountry } from '@/lib/server/request-country'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 150
+
 export async function GET(
   request: Request,
   context: RouteContext<'/api/assessments/[id]'>
 ) {
   return privateRequest(request, async (owner) => {
     const id = z.uuid().parse((await context.params).id)
+
     return Response.json(
       await loadAssessmentOrDraft(
         owner,
@@ -38,6 +40,7 @@ export async function GET(
     )
   })
 }
+
 export async function POST(
   request: Request,
   context: RouteContext<'/api/assessments/[id]'>
@@ -45,16 +48,19 @@ export async function POST(
   return privateRequest(request, async (owner) => {
     const id = z.uuid().parse((await context.params).id)
     const input = submitSchema.parse(await readBoundedJson(request, 32_000))
+
     if (input.assessmentId !== id)
       return Response.json(
         { code: 'invalid_input', error: 'Refresh the page and try again.' },
         { status: 400, headers: privateHeaders }
       )
+
     const initial = await loadAssessmentOrDraft(
       owner,
       id,
       (await cookies()).get(draftApiCookie)?.value
     )
+
     const result = await repository().submit(
       owner,
       input,
@@ -63,22 +69,27 @@ export async function POST(
       initial.unsaved ? initial.assessment : undefined,
       requestCountry(request)
     )
+
     if (initial.unsaved) {
       const cookieStore = await cookies()
+
       for (const { name, options } of draftPageCookies(id))
         cookieStore.set(name, '', { ...options, maxAge: 0 })
+
       cookieStore.set(draftApiCookie, '', {
         ...draftCookieOptions(id),
         path: `/api/assessments/${id}`,
         maxAge: 0
       })
     }
+
     const status =
       result.operation.status === 'running'
         ? 202
         : result.operation.status === 'succeeded'
           ? 200
           : 503
+
     if (status === 503)
       reportServerError(
         'assessment_failure_response',
@@ -98,36 +109,43 @@ export async function POST(
         // An over-budget block is expected and has its own budget signals.
         isBudgetFailure(result.operation.failureCategory) ? 'warn' : 'error'
       )
+
     return Response.json(result, {
       status,
       headers: privateHeaders
     })
   })
 }
+
 export async function PATCH(
   request: Request,
   context: RouteContext<'/api/assessments/[id]'>
 ) {
   return privateRequest(request, async (owner) => {
     const id = z.uuid().parse((await context.params).id)
+
     const input = z
       .strictObject({
         expectedRevision: z.number().int().nonnegative(),
         visibility: z.enum(['private', 'public'])
       })
       .parse(await readBoundedJson(request, 2048))
+
     await repository().setVisibility(
       owner,
       id,
       input.expectedRevision,
       input.visibility
     )
+
     refreshPublicAssessment(id, input.visibility === 'public')
+
     return Response.json(await repository().load(owner, id), {
       headers: privateHeaders
     })
   })
 }
+
 export async function DELETE(
   request: Request,
   context: RouteContext<'/api/assessments/[id]'>

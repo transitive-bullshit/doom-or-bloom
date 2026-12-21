@@ -15,21 +15,26 @@ const strings = (value: unknown): string[] =>
   typeof value === 'string'
     ? [value]
     : Object.values(value as Record<string, unknown>).flatMap(strings)
+
 const text = strings(messages.About.methodology)
+
 const tags = new Set(
   text.flatMap((message) =>
     [...message.matchAll(/<([a-zA-Z]+)>/g)].map((match) => match[1]!)
   )
 )
+
 // Rich-text links rather than citations.
 const links = new Set(['jev', 'post', 'research'])
 
 describe('About methodology', () => {
   test('cites only known sources, and every source somewhere', () => {
     const sources = new Set(Object.keys(methodologySources))
+
     expect(
       [...tags].filter((tag) => !links.has(tag) && !sources.has(tag))
     ).toEqual([])
+
     // The chart note cites the review; changes cite in code.
     const cited = new Set([
       ...tags,
@@ -38,12 +43,14 @@ describe('About methodology', () => {
         'cite' in change ? [change.cite] : []
       )
     ])
+
     expect([...sources].filter((source) => !cited.has(source))).toEqual([])
   })
 
   test('numbers footnotes in source order', () => {
     const { numbers, footnotes } = methodologyCitations()
     expect(Object.values(numbers)).toEqual(footnotes.map((f) => f.number))
+
     expect(footnotes.map((f) => f.byline)).toEqual(
       footnotes.map((f) => [{ text: f.by }])
     )
@@ -55,6 +62,7 @@ describe('About methodology', () => {
       .filter((url) => url.startsWith(repositoryUrl))
       .map((url) => url.slice(`${repositoryUrl}/blob/main/`.length))
       .map((path) => path.replace(/#.*/, ''))
+
     expect(paths.length).toBeGreaterThan(0)
     await Promise.all(paths.map((path) => access(path)))
   })
@@ -64,12 +72,15 @@ describe('About methodology', () => {
       url,
       icon: sourceIcon(url)
     }))
+
     expect(
       icons.filter(
         ({ icon }) => !/^\/resource-previews\/[\w-]+\.webp$/.test(icon ?? '')
       )
     ).toEqual([])
+
     await Promise.all(icons.map(({ icon }) => access(`public${icon}`)))
+
     expect(
       methodologySourceUrls().every((url) => !url.includes('github.com'))
     ).toBe(true)
@@ -78,6 +89,7 @@ describe('About methodology', () => {
   test('lists changes newest first, each with a message', () => {
     const dates = methodologyChanges.map((change) => change.date)
     expect(dates).toEqual([...dates].sort().reverse())
+
     for (const change of methodologyChanges)
       expect(messages.About.methodology.changes[change.id]).toBeTruthy()
   })

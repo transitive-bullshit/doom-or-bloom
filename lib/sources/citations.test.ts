@@ -26,6 +26,7 @@ describe('shared citations', () => {
         { text: ' page 4.' }
       ]
     )
+
     expect(segments('As *The Book* says,[^a] it is.[^b][^a]')).toEqual([
       { text: 'As ' },
       { emphasis: 'The Book' },
@@ -35,12 +36,14 @@ describe('shared citations', () => {
       { cite: 'b' },
       { cite: 'a' }
     ])
+
     // Markdown already turned *emphasis* into markup, so only markers split.
     expect(citationParts('A *b* c.[^x-risk][^ai-2027]')).toEqual([
       { text: 'A *b* c.' },
       { cite: 'x-risk' },
       { cite: 'ai-2027' }
     ])
+
     expect(citationParts('[^Bad] and [^-no] stay text')).toEqual([
       { text: '[^Bad] and [^-no] stay text' }
     ])
@@ -52,16 +55,20 @@ describe('shared citations', () => {
 
   it('number each source once, by first citation', () => {
     const { cite, footnotes } = footnoteRegistry()
+
     expect(cite(source('https://a.example'))).toEqual({
       number: 1,
       id: 'cite-1'
     })
+
     expect(cite(source('https://b.example')).number).toBe(2)
     expect(cite(source('https://a.example'))).toEqual({ number: 1 })
+
     expect(footnotes.map(({ number, url }) => [number, url])).toEqual([
       [1, 'https://a.example'],
       [2, 'https://b.example']
     ])
+
     expect(withBylines(footnotes)[0]!.byline).toEqual([
       { text: 'Nick Bostrom' }
     ])

@@ -13,6 +13,7 @@ import { scenarioSources, scenarios, scenariosIntro } from './scenarios'
 import { surveyComparison, surveySources } from './survey'
 
 type Statements = typeof publicPdoomStatements
+
 export type HubPerson = {
   id: string
   slug: string
@@ -61,6 +62,7 @@ function statementSource(
   name: string
 ): Source {
   const host = hostname(url)
+
   return {
     title,
     url,
@@ -94,17 +96,21 @@ export function hubRows(
   statements: Statements = publicPdoomStatements
 ): HubRow[] {
   const byId = new Map(people.map((person) => [person.id, person]))
+
   return curatedPeople.flatMap((entry): HubRow[] => {
     const person = byId.get(entry.id)
     if (!person) return []
     const { slug, name, avatar } = person
+
     if ('declined' in entry) {
       const { quote, source } = entry.declined
       return [{ slug, name, avatar, token: null, quote, note: null, source }]
     }
+
     const statement = statements[entry.id]
     if (!statement) return []
     const quote = shortQuote(statement.quote)
+
     return [
       {
         slug,
@@ -141,12 +147,15 @@ export function hubContent(
 ) {
   const { cite, footnotes } = footnoteRegistry()
   const mention = profileMentions(people)
+
   const rows = hubRows(people, statements).map((row) => ({
     ...row,
     citation: cite(row.source)
   }))
+
   const prose = (text: string): CitedProse => {
     const linked = new Set<string>()
+
     return segments(text).flatMap((part): CitedProse => {
       if ('text' in part) return mention(part.text, linked)
       if ('emphasis' in part) return [part]
@@ -155,8 +164,10 @@ export function hubContent(
       return [cite(source)]
     })
   }
+
   const survey = prose(surveyComparison)
   const intro = prose(scenariosIntro)
+
   const cited = scenarios.map((scenario) => ({
     id: scenario.id,
     title: scenario.title,
@@ -167,6 +178,7 @@ export function hubContent(
     })),
     disagreement: prose(scenario.disagreement)
   }))
+
   return {
     rows,
     /** The page's "as of" date, dateModified and sitemap lastmod. */

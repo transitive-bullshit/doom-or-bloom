@@ -176,7 +176,9 @@ export function splitLocalePath(pathname: string): {
   path: string
 } {
   const [, first = '', ...rest] = pathname.split('/')
+
   if (first !== defaultLocale && isLocale(first))
     return { locale: first, path: `/${rest.join('/')}` }
+
   return { locale: defaultLocale, path: pathname || '/' }
 }

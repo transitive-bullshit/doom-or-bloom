@@ -13,6 +13,7 @@ const zeroWidth = /[​-‍]/u
 /** Estimated rendered width of `text` in the units of `fontSize`. */
 export function textWidth(text: string, fontSize: number, bold = false) {
   let ems = 0
+
   for (const char of text)
     ems += zeroWidth.test(char)
       ? 0
@@ -25,6 +26,7 @@ export function textWidth(text: string, fontSize: number, bold = false) {
             : /\p{Lu}/u.test(char)
               ? 0.67
               : 0.54
+
   return ems * fontSize * (bold ? 1.05 : 1)
 }
 

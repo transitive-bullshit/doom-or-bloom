@@ -12,9 +12,11 @@ import { assessmentRepository, type Evaluator } from './repository'
 export function repository() {
   return assessmentRepository(getPool())
 }
+
 export function budgetStore() {
   return jevBudgetStore(getPool())
 }
+
 export const evaluateAssessment: Evaluator = async (
   assessment,
   input,
@@ -26,10 +28,12 @@ export const evaluateAssessment: Evaluator = async (
   // Fixture mode checks the budget too, so tests can force an exhausted state;
   // only live calls add spend.
   const guard = jevBudgetGuard(budgetStore())
+
   const provider =
     env.provider === 'fixture'
       ? createFixtureProvider()
       : createLiveProvider(assessment.versions.model, { onUsage: guard.add })
+
   try {
     return await runAssessment(
       {
@@ -42,6 +46,7 @@ export const evaluateAssessment: Evaluator = async (
         kind: provider.kind,
         evaluate: async (state, questions, signal, budget, debug, context) => {
           await guard.check()
+
           try {
             const result = await provider.evaluate(
               state,
@@ -51,7 +56,9 @@ export const evaluateAssessment: Evaluator = async (
               true,
               { ...context, assessmentId: assessment.id }
             )
+
             stats.physicalRequestCount += result.attempts
+
             for (const call of result.requests ?? []) {
               if (call.status !== 200)
                 stats.failures.push({
@@ -60,10 +67,12 @@ export const evaluateAssessment: Evaluator = async (
                   attempt: call.attempt
                 })
             }
+
             return { ...result, requests: debug ? result.requests : undefined }
           } catch (err) {
             if (err instanceof EvaluationFailure) {
               stats.physicalRequestCount += err.attempts
+
               for (const call of err.requests ?? []) {
                 if (call.status !== 200)
                   stats.failures.push({
@@ -73,6 +82,7 @@ export const evaluateAssessment: Evaluator = async (
                   })
               }
             }
+
             await guard.failed(err)
             throw err
           }

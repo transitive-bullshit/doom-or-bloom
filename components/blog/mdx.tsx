@@ -28,6 +28,7 @@ import { DataTrend } from './data-trend'
 
 function Anchor({ href = '', children, ...props }: ComponentProps<'a'>) {
   const className = 'underline underline-offset-4'
+
   // Site links keep the reader's language prefix; others open separately.
   if (href.startsWith('/'))
     return (
@@ -35,6 +36,7 @@ function Anchor({ href = '', children, ...props }: ComponentProps<'a'>) {
         {children}
       </Link>
     )
+
   return (
     <a
       {...props}
@@ -133,17 +135,20 @@ export function postComponents({
   // Headings render in document order, so a repeated heading takes the next of
   // its ids. These components are built for one render of one post.
   const seen = new Map<string, number>()
+
   const id = (children: ReactNode) => {
     const heading = textOf(children)
     const index = seen.get(heading) ?? 0
     seen.set(heading, index + 1)
     return headings[heading]?.[index] ?? headingId(heading)
   }
+
   const cite = (key: string, index: number) => {
     const number = citations[key]
     if (!number) throw new Error(`Unknown source [^${key}]`)
     return <Citation key={index} number={number} />
   }
+
   // Text with its citation markers as footnote numbers, and names linked when
   // `linked` tracks them.
   const prose = (children: ReactNode, linked?: Set<string>) =>
@@ -160,7 +165,9 @@ export function postComponents({
           )
         : child
     )
+
   const linkNames = (children: ReactNode) => prose(children, new Set())
+
   return {
     h2: ({ children, ...props }) => (
       <h2 id={id(children)} className='scroll-mt-24' {...props}>

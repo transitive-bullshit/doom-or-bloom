@@ -103,6 +103,7 @@ const publicStatementSchema = z.strictObject({
   /** When we last matched the quote against the linked page. */
   verified: day
 })
+
 export type PublicStatement = z.infer<typeof publicStatementSchema>
 
 export const publicStatementsSchema = z.strictObject({
@@ -111,6 +112,7 @@ export const publicStatementsSchema = z.strictObject({
   summary: z.string(),
   statements: z.array(publicStatementSchema).min(3).max(7)
 })
+
 export type PublicStatements = z.infer<typeof publicStatementsSchema>
 
 /** Quotes stay short enough to read at a glance; 25 words is the target. */
@@ -123,21 +125,29 @@ export function publicStatementProblems(file: PublicStatements) {
   const problems = oneLinerProblems(file.summary).map(
     (problem) => `summary ${problem}`
   )
+
   file.statements.forEach((statement, index) => {
     const at = `statement ${index + 1}`
     const { quote } = statement
+
     if (quote !== quote.trim() || /\s{2}|\n/.test(quote))
       problems.push(`${at} has stray whitespace`)
+
     if (/^[“”"‘’']|[“”"‘’']$/.test(quote))
       problems.push(`${at} wraps its quote in quotation marks`)
+
     if (words(quote) > maxQuoteWords)
       problems.push(`${at} has ${words(quote)} words, over ${maxQuoteWords}`)
+
     if (statement.verified < statement.date.slice(0, 10))
       problems.push(`${at} was verified before it was said`)
+
     const next = file.statements[index + 1]
+
     if (next && next.date > statement.date)
       problems.push(`${at} is older than the one after it; list newest first`)
   })
+
   return problems
 }
 

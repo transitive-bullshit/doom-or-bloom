@@ -47,6 +47,7 @@ export const eclipse = (
   ctx.arc(0, 0, 1, 0, TAU)
   ctx.fillStyle = C.coral
   ctx.fill()
+
   if (mint > 0.001) {
     ctx.save()
     ctx.scale(mint, 1)
@@ -58,6 +59,7 @@ export const eclipse = (
     ctx.fill()
     ctx.restore()
   }
+
   if (lens > 0.001) {
     ctx.beginPath()
     ctx.moveTo(0, -1)
@@ -66,6 +68,7 @@ export const eclipse = (
     ctx.fillStyle = o.lensColor ?? '#f7f5ef'
     ctx.fill()
   }
+
   ctx.restore()
 }
 
@@ -79,6 +82,7 @@ export const wordmark = (
   o: { align?: 'left' | 'center'; reveal?: number; alpha?: number } = {}
 ) => {
   const sans: TextStyle = { size, weight: 800, tracking: -0.045, color }
+
   const serif: TextStyle = {
     family: 'serif',
     italic: true,
@@ -86,6 +90,7 @@ export const wordmark = (
     weight: 400,
     color
   }
+
   const w1 = measure(ctx, 'Doom ', sans)
   const w2 = measure(ctx, 'or', serif)
   const gap = size * 0.2
@@ -93,11 +98,13 @@ export const wordmark = (
   const total = w1 + w2 + gap + w3
   const x0 = o.align === 'center' ? x - total / 2 : x
   const reveal = o.reveal ?? 1
+
   const parts: [string, number, TextStyle, number][] = [
     ['Doom', x0, sans, 0],
     ['or', x0 + w1, serif, 1],
     ['Bloom', x0 + w1 + w2 + gap, sans, 2]
   ]
+
   for (const [str, px, st, i] of parts) {
     const p = clamp(reveal * 3 - i)
     if (p <= 0) continue
@@ -106,12 +113,15 @@ export const wordmark = (
     ctx.beginPath()
     ctx.rect(px - size, y - size * 1.1, 99999, size * 1.45)
     ctx.clip()
+
     text(ctx, str, px, y + (1 - e) * size * 1.1, {
       ...st,
       alpha: (o.alpha ?? 1) * clamp(p * 2)
     })
+
     ctx.restore()
   }
+
   return total
 }
 
@@ -145,6 +155,7 @@ export const drawMap = (ctx: Ctx, o: MapOpts) => {
   ctx.stroke()
   ctx.restore()
   const la = o.labels ?? 1
+
   if (la > 0) {
     text(ctx, 'Doom', g.x - 36, g.y + g.h / 2 + 12, {
       size: 34,
@@ -153,12 +164,14 @@ export const drawMap = (ctx: Ctx, o: MapOpts) => {
       align: 'right',
       alpha: la
     })
+
     text(ctx, 'Bloom', g.x + g.w + 36, g.y + g.h / 2 + 12, {
       size: 34,
       weight: 600,
       color: C.ink,
       alpha: la
     })
+
     text(ctx, 'Civilizational change', g.x + g.w / 2, g.y - 26, {
       size: 22,
       weight: 500,
@@ -167,6 +180,7 @@ export const drawMap = (ctx: Ctx, o: MapOpts) => {
       tracking: 0.01,
       alpha: la
     })
+
     text(ctx, 'Incremental change', g.x + g.w / 2, g.y + g.h + 44, {
       size: 22,
       weight: 500,
@@ -176,18 +190,23 @@ export const drawMap = (ctx: Ctx, o: MapOpts) => {
       alpha: la
     })
   }
+
   const pos = mapPositions(g)
   const items = pos.map((p) => ({ ...p, hi: p.slug === o.highlight }))
   items.sort((a, b) => Number(a.hi) - Number(b.hi))
+
   for (const p of items) {
     const a = o.arrive ? o.arrive(p.i) : 1
     if (a <= 0) continue
+
     const fade = o.highlight
       ? p.hi
         ? 1
         : 1 - (o.dim ?? 0.72)
       : 1 - (o.dim ?? 0)
+
     const s = p.hi ? 1.28 : 1
+
     portrait(ctx, face(p.slug), p.x, p.y, g.d, {
       scale: a * s,
       shadow: 16,
@@ -207,12 +226,14 @@ export const namePill = (
   dark = false
 ) => {
   if (p <= 0) return
+
   const st: TextStyle = {
     size: 28,
     weight: 650 as number,
     tracking: -0.01,
     color: dark ? C.paper : C.ink
   }
+
   const w = measure(ctx, str, st) + 36
   const e = outBack(1.8)(clamp(p))
   ctx.save()
@@ -263,13 +284,16 @@ export const wrap = (ctx: Ctx, str: string, maxW: number, st: TextStyle) => {
   const words = str.split(' ')
   const lines: string[] = []
   let line = ''
+
   for (const w of words) {
     const test = line ? `${line} ${w}` : w
+
     if (ctx.measureText(test).width > maxW && line) {
       lines.push(line)
       line = w
     } else line = test
   }
+
   if (line) lines.push(line)
   ctx.restore()
   return lines

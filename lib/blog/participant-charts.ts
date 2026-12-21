@@ -8,10 +8,12 @@ import { blogDataSchema, minimumGroupSize, type BlogData } from './schema'
 // See docs/BLOG.md#participant-data.
 
 const count = z.int().nonnegative()
+
 // Aggregates are committed publicly, so no group under the minimum may appear
 // with its size: neither a count nor a denominator.
 const atLeastMinimum = (value: number | null) =>
   value === null || value >= minimumGroupSize
+
 const shareStat = z
   .object({
     n: count.nullable(),
@@ -23,17 +25,21 @@ const shareStat = z
     (stat) => atLeastMinimum(stat.n) && atLeastMinimum(stat.count),
     `A share's group sizes must be null or at least ${minimumGroupSize}`
   )
+
 const medianStat = z.object({
   n: count.nullable(),
   median: z.number().nullable(),
   median_ci95: z.tuple([z.number(), z.number()]).nullable()
 })
+
 const iqrStat = z.object({
   n: count.nullable(),
   median: z.number().nullable(),
   iqr: z.tuple([z.number(), z.number()]).nullable()
 })
+
 const bin = shareStat.extend({ bin: z.string() })
+
 const outlookBands = [
   'catastrophe',
   'mainly harm',
@@ -41,12 +47,14 @@ const outlookBands = [
   'leans hopeful',
   'enthusiastic'
 ] as const
+
 const wave = z.object({
   peopleWithResult: count,
   outlook: medianStat.extend({
     byOutlookBand: z.record(z.enum(outlookBands), shareStat)
   })
 })
+
 const fisher = z.object({ hn: shareStat, x: shareStat, fisherP: z.number() })
 const engineGroup = z.object({ outlook: medianStat, scale: medianStat })
 
@@ -119,6 +127,7 @@ export const participantAggregatesSchema = z.object({
     top: z.array(shareStat.extend({ name: z.string(), slug: z.string() }))
   })
 })
+
 export type ParticipantAggregates = z.infer<typeof participantAggregatesSchema>
 
 export const referrersSchema = z.object({
@@ -128,10 +137,12 @@ export const referrersSchema = z.object({
 })
 
 const prefix = 'launch-week-'
+
 const participantSource = (aggregates: ParticipantAggregates) => ({
   asOf: aggregates.asOf,
   provenance: 'participants' as const
 })
+
 const bar = (stat: z.infer<typeof shareStat>, withInterval = false) =>
   stat.share === null || stat.count === null
     ? { share: null }
@@ -142,6 +153,7 @@ const bar = (stat: z.infer<typeof shareStat>, withInterval = false) =>
           stat.ci95[0] !== null &&
           stat.ci95[1] !== null && { ci: [stat.ci95[0], stat.ci95[1]] })
       }
+
 const median = (stat: z.infer<typeof medianStat>) =>
   stat.median === null || stat.n === null
     ? { value: null }
@@ -153,6 +165,7 @@ const median = (stat: z.infer<typeof medianStat>) =>
         }),
         n: stat.n
       }
+
 const middleHalf = (stat: z.infer<typeof iqrStat>) =>
   stat.median === null || stat.n === null
     ? { value: null }
@@ -161,11 +174,14 @@ const middleHalf = (stat: z.infer<typeof iqrStat>) =>
         ...(stat.iqr && { low: stat.iqr[0], high: stat.iqr[1] }),
         n: stat.n
       }
+
 const pValue = (p: number) => (p < 0.001 ? 'p < 0.001' : `p = ${p.toFixed(2)}`)
+
 const waveSeries = [
   { key: 'hn', label: 'Hacker News wave, Sep 25–26', tone: 'coral' },
   { key: 'x', label: 'X wave, Sep 27–28', tone: 'blue' }
 ] as const
+
 const outlookLabels: Record<(typeof outlookBands)[number], string> = {
   catastrophe: 'Expects catastrophe',
   'mainly harm': 'Mainly expects harm',
@@ -173,6 +189,7 @@ const outlookLabels: Record<(typeof outlookBands)[number], string> = {
   'leans hopeful': 'Leans hopeful',
   enthusiastic: 'Enthusiastic'
 }
+
 /** Map position ranges around the five outlook levels (the `horseshoe` bands). */
 const outlookRangeLabels: Record<(typeof outlookBands)[number], string> = {
   catastrophe: 'Doom end (below 0.125)',
@@ -181,11 +198,13 @@ const outlookRangeLabels: Record<(typeof outlookBands)[number], string> = {
   'leans hopeful': 'Toward bloom (0.625–0.875)',
   enthusiastic: 'Bloom end (0.875 and up)'
 }
+
 const sideLabels = [
   'Doom side (below 0.4)',
   'Middle (0.4–0.6)',
   'Bloom side (above 0.6)'
 ]
+
 /**
  * The vertical axis in three bands: the lower half, the top tenth and the
  * band between. Aggregates written before the pipeline counted the middle band
@@ -197,23 +216,29 @@ export function scaleBands(
 ): [string, z.infer<typeof shareStat>][] {
   const { lowerHalf_y_below_0_5: lower, topEdge_y_0_9_or_more: top } =
     map.overall
+
   const middle = map.overall.upperHalf_y_0_5_to_0_9 ?? derivedMiddle()
+
   function derivedMiddle(): z.infer<typeof shareStat> {
     if (lower.count === null || top.count === null)
       throw new Error(
         'The middle scale band needs map.overall.upperHalf_y_0_5_to_0_9: rerun pnpm blog:data'
       )
+
     const count = map.n - lower.count - top.count
+
     return count < minimumGroupSize
       ? { n: map.n, count: null, share: null, ci95: [null, null] }
       : { n: map.n, count, share: round(count / map.n), ci95: [null, null] }
   }
+
   return [
     ['Lower half (below 0.5)', lower],
     ['Upper half, below the top edge (0.5–0.9)', middle],
     ['Top edge (0.9 and up)', top]
   ]
 }
+
 const shortDay = (day: string) =>
   new Intl.DateTimeFormat('en', {
     month: 'short',
@@ -228,6 +253,7 @@ export function participantCharts(
 ): Record<string, BlogData> {
   const { waves, map, pdoom, resonance, closest } = aggregates
   const engine = waves.engineVersion
+
   const charts: Record<string, unknown> = {
     'outlook-by-wave': {
       kind: 'bars',
@@ -486,6 +512,7 @@ export function participantCharts(
       ]
     }
   }
+
   return Object.fromEntries(
     Object.entries(charts)
       .filter(([name]) => publishedCharts.has(name))

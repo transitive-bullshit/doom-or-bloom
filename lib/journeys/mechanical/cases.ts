@@ -4,6 +4,7 @@ import type { Disposition, VectorId } from '@/lib/assessment/schema'
 import type { Prompt } from '@/lib/content/schema'
 import { mechanicalCaseSchema } from './schema'
 import type { MechanicalCase } from './schema'
+
 export type ScriptedReply = {
   key: string
   text: string
@@ -14,6 +15,7 @@ export type ScriptedReply = {
 }
 
 const detailed = [...vectorIds]
+
 function levels(
   worldview: Array<number | null>,
   epistemic: Array<number | null>,
@@ -705,6 +707,7 @@ const familyVectors = {
   action: ['action_posture', 'scope_discipline'],
   scope: ['scope_discipline', 'internal_coherence']
 } satisfies Record<string, VectorId[]>
+
 // Direct map questions express what they ask, not their broad family.
 const promptVectors = {
   'transformation.ultimate': ['capability_trajectory', 'transition_dynamics'],
@@ -724,6 +727,7 @@ export function replyForPrompt(
   prompt: Pick<Prompt, 'id' | 'family'>
 ): ScriptedReply {
   const c = persona.claims
+
   const byFamily = {
     root: persona.opening,
     concretization: c.change,
@@ -744,6 +748,7 @@ export function replyForPrompt(
     action: c.tradeoff,
     scope: c.assumption
   }
+
   const overrides = {
     'risk.misuse': c.misuse,
     'risk.catastrophe': c.catastrophe,
@@ -762,11 +767,15 @@ export function replyForPrompt(
     'placement.more-change': c.change,
     'placement.less-change': `${c.change} ${c.transition}`
   }
+
   const override = lookup(overrides, prompt.id)
+
   if (prompt.id === 'risk.misuse' && !override)
     throw new Error('Missing authored harmful-use answer')
+
   const text = override ?? lookup(byFamily, prompt.family)
   if (!text?.trim()) throw new Error(`No authored answer for ${prompt.id}`)
+
   return {
     key: override ? `prompt:${prompt.id}` : `family:${prompt.family}`,
     text,

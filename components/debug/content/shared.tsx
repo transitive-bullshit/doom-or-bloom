@@ -58,6 +58,7 @@ export function MetadataList({
 }
 
 type GraphNode = { id: string; label: string }
+
 export function RelationshipGraph({
   nodes,
   edges,
@@ -73,6 +74,7 @@ export function RelationshipGraph({
 }) {
   const marker = useId()
   const columns = Math.min(5, nodes.length)
+
   const positions = new Map(
     nodes.map((node, index) => [
       node.id,
@@ -82,6 +84,7 @@ export function RelationshipGraph({
       }
     ])
   )
+
   return (
     <div className='space-y-3' data-slot='relationship-graph'>
       <p className='text-xs text-muted-foreground'>
@@ -110,11 +113,15 @@ export function RelationshipGraph({
         {edges.map((edge) => {
           const from = positions.get(edge.source),
             to = positions.get(edge.target)
+
           if (!from || !to) return null
+
           const dx = to.x - from.x,
             dy = to.y - from.y
+
           if (dx === 0 && dy === 0) return null
           const inset = Math.min(94 / Math.abs(dx), 29 / Math.abs(dy))
+
           return (
             <line
               key={`${edge.source}:${edge.target}:${edge.label}`}
@@ -133,6 +140,7 @@ export function RelationshipGraph({
         })}
         {nodes.map((node) => {
           const point = positions.get(node.id)!
+
           return (
             <a
               key={node.id}

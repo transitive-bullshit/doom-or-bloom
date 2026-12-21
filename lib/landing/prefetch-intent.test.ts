@@ -5,6 +5,7 @@ describe('map prefetch intent', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })
+
   afterEach(() => {
     vi.useRealTimers()
   })
@@ -13,9 +14,11 @@ describe('map prefetch intent', () => {
     const intent = createPrefetchIntent()
     intent.select(['alice', 'alice', 'bob', 'carol', 'dave'])
     vi.advanceTimersByTime(150)
+
     expect(
       ['alice', 'bob', 'carol', 'dave'].filter((key) => intent.isActive(key))
     ).toEqual(['alice', 'bob', 'carol'])
+
     intent.select(['bob', 'carol', 'dave'])
     expect(intent.isActive('alice')).toBe(false)
     expect(intent.isActive('bob')).toBe(true)
@@ -23,6 +26,7 @@ describe('map prefetch intent', () => {
     vi.runAllTimers()
     expect(intent.isActive('dave')).toBe(true)
     intent.clear()
+
     expect(
       ['alice', 'bob', 'carol', 'dave'].some((key) => intent.isActive(key))
     ).toBe(false)
@@ -46,10 +50,12 @@ describe('map prefetch intent', () => {
   it('warms a stable nearby target without postponing on every pointer event', () => {
     const intent = createPrefetchIntent()
     intent.select(['alice'])
+
     for (let i = 0; i < 10; i++) {
       vi.advanceTimersByTime(15)
       intent.select(['alice'])
     }
+
     expect(intent.isActive('alice')).toBe(true)
     intent.select([])
     expect(intent.isActive('alice')).toBe(false)
@@ -101,6 +107,7 @@ describe('map prefetch intent', () => {
       { key: 'alice', x: 100, y: 100, radius: 20 },
       { key: 'bob', x: 200, y: 100, radius: 20 }
     ]
+
     expect(nearbyPortraits(points, 145, 100)).toEqual(['alice', 'bob'])
     expect(nearbyPortraits(points, 165, 100)).toEqual(['bob', 'alice'])
     expect(nearbyPortraits(points, 150, 200)).toEqual([])

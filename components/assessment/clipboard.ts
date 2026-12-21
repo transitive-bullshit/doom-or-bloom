@@ -16,10 +16,12 @@ export async function copyText(text: Promise<string>) {
           )
         })
       ])
+
       return
     } catch {
       /* Fall back to writing the resolved text. */
     }
   }
+
   await navigator.clipboard.writeText(await text)
 }

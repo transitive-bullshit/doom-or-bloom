@@ -36,8 +36,10 @@ export const applyText = (ctx: Ctx, s: TextStyle) => {
 export const measure = (ctx: Ctx, str: string, s: TextStyle) => {
   ctx.save()
   applyText(ctx, { ...s, align: 'left' })
+
   const w =
     ctx.measureText(str).width - (str.length ? (s.tracking ?? 0) * s.size : 0)
+
   ctx.restore()
   return w
 }
@@ -52,11 +54,15 @@ export const text = (
   if ((s.alpha ?? 1) <= 0.001) return
   ctx.save()
   applyText(ctx, { ...s, align: 'left' })
+
   const w =
     ctx.measureText(str).width - (str.length ? (s.tracking ?? 0) * s.size : 0)
+
   const align = s.align ?? 'left'
+
   const dx =
     align === 'center' ? -w / 2 : align === 'right' || align === 'end' ? -w : 0
+
   ctx.globalAlpha *= s.alpha ?? 1
   ctx.fillText(str, x + dx, y)
   ctx.restore()
@@ -77,14 +83,17 @@ export const glyphs = (ctx: Ctx, str: string, s: TextStyle) => {
   const out: Glyph[] = []
   const chars = Array.from(str)
   let prefix = ''
+
   for (let i = 0; i < chars.length; i++) {
     const x = prefix ? ctx.measureText(prefix).width : 0
     prefix += chars[i]
     const w = ctx.measureText(chars[i]!).width - (s.tracking ?? 0) * s.size
     out.push({ ch: chars[i]!, x, w, i })
   }
+
   const width =
     ctx.measureText(str).width - (chars.length ? (s.tracking ?? 0) * s.size : 0)
+
   ctx.restore()
   return { glyphs: out, width }
 }
@@ -97,12 +106,14 @@ export interface Run {
 /** Lay out mixed-style runs on one baseline. Returns run x offsets and width. */
 export const layoutRuns = (ctx: Ctx, runs: Run[], gap = 0) => {
   let x = 0
+
   const placed = runs.map((r) => {
     const w = measure(ctx, r.text, r.style)
     const out = { ...r, x, w }
     x += w + gap
     return out
   })
+
   return { runs: placed, width: x - gap }
 }
 
@@ -140,6 +151,7 @@ export const prismField = (
   ctx.beginPath()
   ctx.roundRect(x, y, w, h, r)
   ctx.clip()
+
   ctx.fillStyle = prismGradient(
     ctx,
     cx - (dx * len) / 2,
@@ -147,6 +159,7 @@ export const prismField = (
     cx + (dx * len) / 2,
     cy + (dy * len) / 2
   )
+
   ctx.fillRect(x, y, w, h)
   const veil = ctx.createLinearGradient(0, y + h, 0, y)
   veil.addColorStop(0, `rgba(188, 177, 255, ${opts.veil ?? 0.5})`)
@@ -199,10 +212,12 @@ export const rrect = (
 ) => {
   ctx.beginPath()
   ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2))
+
   if (fill) {
     ctx.fillStyle = fill
     ctx.fill()
   }
+
   if (stroke) {
     ctx.lineWidth = lineWidth
     ctx.strokeStyle = stroke
@@ -247,17 +262,20 @@ export const portrait = (
   const ringW = (o.ring ?? Math.max(2, d * 0.05)) * scale
   ctx.save()
   ctx.globalAlpha *= o.alpha ?? 1
+
   if (o.shadow) {
     ctx.shadowBlur = o.shadow * scale
     ctx.shadowColor = 'rgba(20, 30, 22, 0.28)'
     ctx.shadowOffsetY = o.shadow * 0.25 * scale
   }
+
   circle(ctx, x, y, r, o.ringColor ?? C.paper)
   ctx.shadowColor = 'transparent'
   ctx.beginPath()
   ctx.arc(x, y, r - ringW, 0, Math.PI * 2)
   ctx.clip()
   if (o.gray) ctx.filter = `grayscale(${o.gray})`
+
   ctx.drawImage(
     img,
     x - r + ringW,
@@ -265,6 +283,7 @@ export const portrait = (
     (r - ringW) * 2,
     (r - ringW) * 2
   )
+
   ctx.restore()
 }
 
@@ -281,9 +300,10 @@ export const fill = (
 /** Parse #rrggbb or rgb()/rgba() into [r, g, b] 0–255. */
 export const parseColor = (c: string): [number, number, number] => {
   if (c.startsWith('#')) {
-    const n = parseInt(c.slice(1), 16)
+    const n = Number.parseInt(c.slice(1), 16)
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
   }
+
   const m = c.match(/[\d.]+/g) ?? ['0', '0', '0']
   return [Number(m[0]), Number(m[1]), Number(m[2])]
 }
@@ -314,10 +334,12 @@ export const rgba = (c: string, a: number) => {
 export const prismAt = (t: number) => {
   const stops = PRISM
   if (t <= 0) return stops[0]![1]
+
   for (let i = 1; i < stops.length; i++) {
     const [o1, c1] = stops[i]!
     const [o0, c0] = stops[i - 1]!
     if (t <= o1) return mixHex(c0, c1, (t - o0) / (o1 - o0))
   }
+
   return stops[stops.length - 1]![1]
 }

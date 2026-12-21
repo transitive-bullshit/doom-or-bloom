@@ -1,6 +1,7 @@
 'use client'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+
 export default function AdminError({ reset }: { reset: () => void }) {
   return (
     <Alert>

@@ -11,6 +11,7 @@ export function applyPublicPdoom(
   if (!result?.experiment || !statement) return result
   const original = result.experiment.pdoom
   if (original?.source === 'public-statement') return result
+
   return {
     ...result,
     experiment: {
@@ -49,13 +50,16 @@ export function restatePublicPdoom(
     journey.finalAssessment?.result,
     ...journey.steps.map((step) => step.result)
   ]
+
   const conflicting = results.some(
     (result) =>
       result?.experiment?.pdoom?.source === 'public-statement' &&
       !isDeepStrictEqual(result.experiment.pdoom.publicStatement, statement)
   )
+
   if (conflicting) return null
   const snapshot = journey.personaSnapshot
+
   return {
     ...journey,
     personaSnapshot:

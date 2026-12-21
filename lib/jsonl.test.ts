@@ -5,9 +5,11 @@ import { afterEach, beforeEach, expect, test } from 'vitest'
 import { readJsonl } from './jsonl'
 
 let directory: string
+
 beforeEach(() => {
   directory = mkdtempSync(join(tmpdir(), 'doom-jsonl-'))
 })
+
 afterEach(() => rmSync(directory, { recursive: true, force: true }))
 
 async function all<T>(file: string) {
@@ -25,16 +27,19 @@ test('reads lines longer than a read chunk, multibyte text, blank lines and a fi
   // Far longer than the 64 KiB read chunk, so lines and characters straddle chunks.
   const long = 'é→🌱'.repeat(50_000)
   const lines = [{ id: 'a', long }, { id: 'b' }, { id: 'c', long }]
+
   writeFileSync(
     file,
     `${JSON.stringify(lines[0])}\n\n${JSON.stringify(lines[1])}\r\n${JSON.stringify(lines[2])}`
   )
+
   expect(await all(file)).toEqual(lines)
 })
 
 test('reads lazily, so a consumer that stops early never parses later lines', async () => {
   const file = join(directory, 'plan.jsonl')
   writeFileSync(file, '{"id":"a"}\n{"id":')
+
   for await (const entry of readJsonl(file)) {
     expect(entry).toEqual({ id: 'a' })
     break

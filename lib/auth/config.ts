@@ -2,7 +2,7 @@ import { reportServerError } from '../server/error-reporting'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { anonymous } from 'better-auth/plugins'
-import { drizzle } from 'drizzle-orm/node-postgres'
+import type { drizzle } from 'drizzle-orm/node-postgres'
 import { APIError } from 'better-auth/api'
 import { claimAnonymousAssessments } from './claim'
 import { authUrls } from './urls'
@@ -28,11 +28,13 @@ export function createAuth(
 ) {
   const secret = process.env.BETTER_AUTH_SECRET
   const { baseURL, origins } = authUrls()
+
   if (!secret || secret.length < 32) {
     throw new Error(
       'Set BETTER_AUTH_SECRET (at least 32 characters) and BETTER_AUTH_URL'
     )
   }
+
   return betterAuth({
     secret,
     baseURL,
@@ -60,12 +62,14 @@ export function createAuth(
               context?.path === '/callback/:id' &&
                 context.params?.id === 'twitter'
             )
+
             // Anonymous starts and X sign-ins both arrive from the browser, so the
             // new owner inherits how this browser first found the site.
             const touch = readFirstTouch(
               context?.headers?.get('cookie') ??
                 context?.request?.headers.get('cookie')
             )
+
             return { data: touch ? { ...user, firstTouch: touch } : user }
           }
         },
@@ -76,6 +80,7 @@ export function createAuth(
               context?.path === '/callback/:id' &&
                 context.params?.id === 'twitter'
             )
+
             return { data: user }
           }
         }
@@ -109,6 +114,7 @@ export function createAuth(
         disableDeleteAnonymousUser: true,
         async onLinkAccount({ anonymousUser, newUser, ctx }) {
           if (newUser.user.isAnonymous) return
+
           try {
             await claimAnonymousAssessments(
               database,
@@ -121,12 +127,15 @@ export function createAuth(
               boundary: 'account_linking',
               application: { effect: 'anonymous_session_preserved' }
             })
+
             // The library creates its destination session before this hook. Do not
             // replace the browser's valid anonymous cookie when the claim fails.
             const context = ctx.context as typeof ctx.context & {
               responseHeaders?: Headers
             }
+
             context.responseHeaders?.delete('set-cookie')
+
             context.responseHeaders?.set(
               'location',
               new URL(
@@ -134,6 +143,7 @@ export function createAuth(
                 ctx.context.baseURL
               ).toString()
             )
+
             throw new APIError('FOUND', {
               message:
                 'Your assessments could not be linked. Your anonymous session is unchanged; try signing in again.'

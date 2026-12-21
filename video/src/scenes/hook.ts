@@ -52,17 +52,20 @@ export const QDOT = { x: 76, y: -12, r: 27 }
 const layout = (ctx: Ctx) => {
   const wD = measure(ctx, 'DOOM', { size: BIG, weight: 900, tracking: -0.045 })
   const wB = measure(ctx, 'BLOOM', { size: BIG, weight: 900, tracking: -0.045 })
+
   const wO = measure(ctx, 'or', {
     family: 'serif',
     italic: true,
     size: OR,
     weight: 400
   })
+
   const qW = 176
   const doom = { x: 205, y: 400, w: wD }
   const or = { x: 960 - wO / 2 + 40, y: 612, w: wO }
   const bloom = { x: 1745 - (wB + qW), y: 925, w: wB }
   const q = { x: bloom.x + wB + 18, y: 925 }
+
   return {
     doom,
     or,
@@ -91,6 +94,7 @@ export function drawHook(ctx: Ctx, s: S) {
   let cx: number
   let cy: number
   let zoom: number
+
   if (b < 14) {
     const p = ramp(b, 13.3, 14, inQuart)
     cx = lerp(L.cDoom.x + 120, L.cDoom.x, p)
@@ -120,12 +124,14 @@ export function drawHook(ctx: Ctx, s: S) {
     // then dive into the "?" dot so the cut lands on the horn entry (beat 20).
     const hold = (bb: number) => {
       const c = ramp(bb, 17.5, 19.55, inOutSine)
+
       return {
         x: lerp(WIDE.x, WIDE.x + 36, c),
         y: lerp(WIDE.y, WIDE.y + 20, c),
         zoom: WIDE.zoom + 0.04 + c * 0.1
       }
     }
+
     if (b < 19.5) {
       const h = hold(b)
       cx = h.x
@@ -144,6 +150,7 @@ export function drawHook(ctx: Ctx, s: S) {
       cy = dot.y - (sy - s.H / 2) / zoom
     }
   }
+
   const sh = [14, 15, 16, 17].reduce(
     (acc, at) => {
       const k = shake(b, at, at === 14 ? 26 : 12, 0.3)
@@ -158,16 +165,19 @@ export function drawHook(ctx: Ctx, s: S) {
     [15, '2'],
     [16, '3']
   ]
+
   for (const [at, n] of numerals) {
     if (b < at || b >= at + 1.05) continue
     const p = ramp(b, at, at + 1, outCubic)
     const a = (1 - ramp(b, at + 0.7, at + 1.02)) * ramp(b, at, at + 0.08)
     ctx.save()
     ctx.globalAlpha = 0.16 * a
+
     ctx.translate(
       s.W / 2 + (n === '2' ? 330 : n === '3' ? -420 : 380) - p * 60,
       s.H / 2 + 330
     )
+
     ctx.scale(1 + p * 0.08, 1 + p * 0.08)
     ctx.font = `900 1150px ${FONT.sans}`
     ctx.textAlign = 'center'
@@ -182,6 +192,7 @@ export function drawHook(ctx: Ctx, s: S) {
 
   const down = 1 + 0.045 * hit(b, 18, 0.45)
   const pop = (at: number) => (1 + 0.07 * hit(b, at, 0.35)) * down
+
   const scaled = (c: { x: number; y: number }, k: number, fn: () => void) => {
     ctx.save()
     ctx.translate(c.x, c.y)
@@ -190,6 +201,7 @@ export function drawHook(ctx: Ctx, s: S) {
     fn()
     ctx.restore()
   }
+
   scaled(L.cDoom, pop(14), () =>
     text(ctx, 'DOOM', L.doom.x, L.doom.y, {
       size: BIG,
@@ -198,6 +210,7 @@ export function drawHook(ctx: Ctx, s: S) {
       color: C.coral
     })
   )
+
   if (b >= 14.8)
     scaled(L.cOr, pop(15), () =>
       text(ctx, 'or', L.or.x, L.or.y, {
@@ -209,6 +222,7 @@ export function drawHook(ctx: Ctx, s: S) {
         alpha: b >= 15 ? 1 : ramp(b, 14.8, 15)
       })
     )
+
   if (b >= 15.8)
     scaled(L.cBloom, pop(16), () =>
       text(ctx, 'BLOOM', L.bloom.x, L.bloom.y, {
@@ -223,13 +237,16 @@ export function drawHook(ctx: Ctx, s: S) {
   // "?" slams in on "hit".
   if (b >= 17) {
     const p = ramp(b, 17, 17.18, outExpo)
+
     scaled({ x: L.q.x + 80, y: L.q.y - 110 }, lerp(1.9, 1, p), () => {
       ctx.globalAlpha = clamp(p * 3)
       questionHook(ctx, L.q.x, L.q.y, 1, C.paper)
     })
+
     const squash = 1 + 0.25 * hit(b, 17.5, 0.2)
     const dp = ramp(b, 17, 17.14, outBack(2.2))
     const beat = 1 + 0.35 * hit(b, 18, 0.3) + 0.2 * hit(b, 19, 0.3)
+
     for (const at of [18, 18.14]) {
       const rp = ramp(b, at, at + 1.3, outQuart)
       if (rp <= 0 || rp >= 1) continue
@@ -242,16 +259,19 @@ export function drawHook(ctx: Ctx, s: S) {
       ctx.stroke()
       ctx.restore()
     }
+
     ctx.save()
     ctx.translate(dot.x, dot.y)
     ctx.scale(dp * squash * beat, (dp / squash) * beat)
     circle(ctx, 0, 0, QDOT.r, C.paper)
     ctx.restore()
   }
+
   ctx.restore()
 
   // Slate counter: 01 · 02 · 03 · GO, a small rhythmic detail.
   let label = ''
+
   for (const [at, l] of [
     [14, '01'],
     [15, '02'],
@@ -259,6 +279,7 @@ export function drawHook(ctx: Ctx, s: S) {
     [17, 'GO']
   ] as [number, string][])
     if (b >= at) label = l
+
   if (label && b < 19.5 && !s.clean) {
     text(ctx, label, 96, 112, {
       family: 'mono',
@@ -267,6 +288,7 @@ export function drawHook(ctx: Ctx, s: S) {
       color: C.paper,
       alpha: 0.6
     })
+
     text(ctx, 'DOOM-OR-BLOOM.COM', s.W - 96, 112, {
       family: 'mono',
       size: 20,
@@ -283,21 +305,25 @@ export function drawHook(ctx: Ctx, s: S) {
   fx.bloom = (0.2 + 0.22 * hit(b, 18, 0.5)) * (1 - ramp(b, 19.7, 19.95))
   fx.bloomThreshold = 0.7
   fx.vignette = 0.32 * (1 - ramp(b, 19.75, 19.98))
+
   fx.ca =
     0.8 +
     14 * hit(b, 14, 0.3) +
     7 * (hit(b, 15, 0.25) + hit(b, 16, 0.25) + hit(b, 17, 0.25)) +
     9 * hit(b, 18, 0.35)
+
   const whipping =
     (b > 14.76 && b < 15.03) ||
     (b > 15.76 && b < 16.03) ||
     (b > 16.76 && b < 17.03)
+
   fx.samples =
     whipping || b > 19.5
       ? 56
       : (b > 13.8 && b < 14.03) || (b > 17.45 && b < 17.85)
         ? 40
         : 12
+
   if (b > 19.55) {
     fx.zoomBlur = Math.sin(ramp(b, 19.6, 20) * Math.PI) * 0.16
     fx.zoomCenter = [0.5, 0.5]

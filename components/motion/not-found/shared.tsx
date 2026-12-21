@@ -16,6 +16,7 @@ export interface NotFoundProps {
 export function NotFoundActions() {
   const t = useTranslations('NotFound')
   const locale = useLocale()
+
   return (
     <ExpandingArrowLink href={getPathname({ href: '/', locale })}>
       {t('home')}

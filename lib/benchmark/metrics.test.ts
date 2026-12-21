@@ -31,9 +31,11 @@ test('P(doom) error is absolute log-odds and 0.7 is about a factor of two', () =
 
 test('bounded P(doom) statements score against the nearest endpoint without a midpoint', () => {
   expect(pdoomError([0.25, 0.3], 0.27)).toBe(0)
+
   expect(pdoomDifference([0.25, 0.3], 0.2)).toBeCloseTo(
     logit(0.25) - logit(0.2)
   )
+
   expect(pdoomDifference([0.25, 0.3], 0.4)).toBeCloseTo(logit(0.3) - logit(0.4))
   expect(pdoomError([0, 1], 0.5)).toBe(0)
   expect(pdoomError([0.25, 0.3], null)).toBeNull()
@@ -48,6 +50,7 @@ test('error summaries skip unplaced values', () => {
       [0.4, null]
     ])
   ).toEqual({ n: 2, mae: expect.closeTo(0.25), bias: expect.closeTo(0.05) })
+
   expect(errorSummary([])).toEqual({ n: 0, mae: null, bias: null })
   expect(mean([1, null, 3])).toBe(2)
   expect(median([4, 1, null, 3])).toBe(3)
@@ -72,10 +75,12 @@ test('bootstrap intervals are deterministic for a seed and bracket the mean', ()
   expect(ci[0]).toBeLessThan(mean(diffs)!)
   expect(ci[1]).toBeGreaterThan(mean(diffs)!)
   expect(ci[1]).toBeLessThan(0.02)
+
   expect(bootstrapCi([0.1, 0.1, 0.1])).toEqual([
     expect.closeTo(0.1),
     expect.closeTo(0.1)
   ])
+
   expect(bootstrapCi([])).toBeNull()
 })
 

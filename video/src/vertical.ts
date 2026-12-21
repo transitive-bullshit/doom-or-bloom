@@ -35,6 +35,7 @@ export function renderVerticalOverlay() {
   // Top: the Eclipse and the hook question.
   softGlow(ctx, w / 2, 250, 170, C.peach, 0.18)
   eclipse(ctx, w / 2, 250, 44, { lensColor: '#f7f5ef' })
+
   const head: TextStyle = {
     size: 86,
     weight: 800,
@@ -42,6 +43,7 @@ export function renderVerticalOverlay() {
     color: C.paper,
     align: 'center'
   }
+
   text(ctx, 'How will AI change', w / 2, 420, head)
   text(ctx, 'our future?', w / 2, 515, head)
 
@@ -58,17 +60,20 @@ export function renderVerticalOverlay() {
     color: C.paper,
     align: 'center'
   })
+
   const url: TextStyle = {
     size: 50,
     weight: 750,
     tracking: -0.02,
     color: C.ink
   }
+
   const pw = measure(ctx, 'doom-or-bloom.com', url) + 100
   const ph = 94
   ctx.save()
   ctx.shadowBlur = 36
   ctx.shadowColor = 'rgba(230, 255, 128, 0.3)'
+
   rrect(
     ctx,
     (w - pw) / 2,
@@ -78,11 +83,14 @@ export function renderVerticalOverlay() {
     ph / 2,
     prismGradient(ctx, (w - pw) / 2, 0, (w + pw) / 2, 0)
   )
+
   ctx.restore()
+
   text(ctx, 'doom-or-bloom.com', w / 2, 1408 + ph / 2 + 17, {
     ...url,
     align: 'center'
   })
+
   text(ctx, 'FREE  ·  OPEN SOURCE  ·  NO SIGN-UP', w / 2, 1580, {
     family: 'mono',
     size: 24,
@@ -91,5 +99,6 @@ export function renderVerticalOverlay() {
     color: '#b8b7ad',
     align: 'center'
   })
+
   return { png: canvas.toDataURL('image/png'), ...VERTICAL }
 }

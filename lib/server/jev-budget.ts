@@ -4,6 +4,7 @@ import { APIError } from '@typesafe-ai/sdk'
 // TypeSafe is prepaid with auto-recharge and has no monthly cap, so this is the
 // only hard limit. Raising it is a deliberate environment change plus redeploy.
 const defaultJevBudgetUsd = { monthly: 150, daily: 50 } as const
+
 const jevBudgetVariables = {
   monthly: 'JEV_MONTHLY_BUDGET_USD',
   daily: 'JEV_DAILY_BUDGET_USD'
@@ -26,6 +27,7 @@ export type JevUsage = {
   output_tokens: number
   requests: number
 }
+
 export type BudgetPeriod = 'day' | 'month'
 export type JevBudgetLimits = Record<BudgetPeriod, number>
 export type BudgetBlock = 'budget_exhausted' | 'provider_out_of_credits'
@@ -39,16 +41,19 @@ function parseBudgetUsd(value: string | undefined) {
   if (value === undefined || value.trim() === '') return undefined
   return /^\d+(?:\.\d+)?$/.test(value.trim()) ? Number(value) : null
 }
+
 export function jevBudgetLimits(
   env: Record<string, string | undefined> = process.env
 ): JevBudgetLimits & { invalid: string[] } {
   const invalid: string[] = []
+
   const read = (period: 'monthly' | 'daily') => {
     const parsed = parseBudgetUsd(env[jevBudgetVariables[period]])
     if (parsed === null) invalid.push(jevBudgetVariables[period])
     // An invalid value keeps the default ceiling rather than removing it.
     return usdToNano(parsed ?? defaultJevBudgetUsd[period])
   }
+
   return { month: read('monthly'), day: read('daily'), invalid }
 }
 
@@ -69,20 +74,24 @@ export type BudgetSpend = {
   spent: Record<BudgetPeriod, number>
   outOfCreditsAt: Date | null
 }
+
 export type JevBudgetState = {
   blocked: BudgetBlock | null
   spentUsd: Record<BudgetPeriod, number>
   limitUsd: Record<BudgetPeriod, number>
 }
+
 export function budgetState(
   { spent, outOfCreditsAt }: BudgetSpend,
   limits: JevBudgetLimits,
   now: Date
 ): JevBudgetState {
   const over = spent.month >= limits.month || spent.day >= limits.day
+
   const held =
     outOfCreditsAt !== null &&
     now.getTime() - outOfCreditsAt.getTime() < providerHoldMs
+
   return {
     blocked: over
       ? 'budget_exhausted'
@@ -122,32 +131,39 @@ export class JevBudgetExhausted extends Error {
 // (October 2026); match the status and structured codes, never free text.
 const billingCode =
   /billing|credit|balance|insufficient_(?:funds|quota)|payment_required/i
+
 function structuredCodes(body: unknown) {
   const record = (value: unknown) =>
     value && typeof value === 'object' && !Array.isArray(value)
       ? (value as Record<string, unknown>)
       : undefined
+
   const root = record(body)
   const nested = [root, record(root?.detail), record(root?.error)]
+
   return nested.flatMap((value) =>
     ['error_type', 'type', 'code']
       .map((key) => value?.[key])
       .filter((code): code is string => typeof code === 'string')
   )
 }
+
 export function providerErrorType(error: APIError) {
   return structuredCodes(error.body).find((code) =>
     /^[A-Za-z][\w.-]{0,59}$/.test(code)
   )
 }
+
 export function isProviderOutOfCredits(error: unknown, depth = 0): boolean {
   if (!(error instanceof Error) || depth > 4) return false
+
   if (
     error instanceof APIError &&
     (error.status === 402 ||
       structuredCodes(error.body).some((code) => billingCode.test(code)))
   )
     return true
+
   return isProviderOutOfCredits(error.cause, depth + 1)
 }
 

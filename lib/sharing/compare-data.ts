@@ -8,6 +8,7 @@ import type { PublicShareLink } from './share-links'
 /** A share link's public comparison data: no answers, no assessment ID. */
 export function shareLinkComparison(link: PublicShareLink): ComparedWorldview {
   const token = link.card.pdoomToken
+
   return {
     kind: 'snapshot',
     name: link.name,
@@ -29,10 +30,12 @@ export function personaComparison(person: {
   result: Result
 }): ComparedWorldview {
   const result = presentResult(person.result)
+
   const pdoom =
     result.experiment?.evidenceRevision === result.evidenceRevision
       ? result.experiment.pdoom
       : null
+
   return {
     kind: 'persona',
     name: person.name,

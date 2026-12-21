@@ -8,6 +8,7 @@ import { repository } from './server'
 /** Resolves null for malformed, unknown, private or deleted assessments. */
 export const findPublished = cache(async (id: string) => {
   if (!z.uuid().safeParse(id).success) return null
+
   return repository()
     .publicLoad(id)
     .catch((err: unknown) => {

@@ -78,7 +78,9 @@ export const cardFonts = [
 export function cardFontFamilies(locale: CatalogCode): string[] {
   const own = (font: (typeof cardFonts)[number]) =>
     (font.locales as readonly string[]).includes(locale)
+
   if (!cardFonts.some(own)) return []
+
   return [
     ...cardFonts.filter(own),
     ...cardFonts.filter((font) => !own(font))

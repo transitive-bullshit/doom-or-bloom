@@ -37,6 +37,7 @@ export const experimentInputSchema = z.object({
     })
   )
 })
+
 export type ExperimentInput = z.infer<typeof experimentInputSchema>
 
 /** Stored claims for an axis without a supported level. */
@@ -135,6 +136,7 @@ export const hinges = [
 export function experimentCandidates(input: ExperimentInput) {
   const passages: ExperimentQuote[] = []
   const probabilities: ExperimentQuote[] = []
+
   input.completeParticipantEvidence.forEach((answer, index) => {
     // Sentences end at . ! ? before a space, or at 。！？ and the Devanagari
     // danda, which need no space after them.
@@ -148,6 +150,7 @@ export function experimentCandidates(input: ExperimentInput) {
         // The minimum length is for excerpts only: a bare "30%" is the most
         // direct answer to the P(doom) question and must still be read.
         if (text.length >= 8) passages.push(quote)
+
         for (const match of text.matchAll(statedPercentPattern)) {
           const token = match[0].trim()
           if (percentValues(token).some((v) => v > 100)) continue
@@ -160,6 +163,7 @@ export function experimentCandidates(input: ExperimentInput) {
       }
     }
   })
+
   // Spread bounded passage candidates across the entire history, rather than
   // silently dropping later corrections. Full answers remain authoritative.
   const sample = <T>(items: T[], max: number) =>
@@ -169,6 +173,7 @@ export function experimentCandidates(input: ExperimentInput) {
           { length: max },
           (_, i) => items[Math.round((i * (items.length - 1)) / (max - 1))]!
         )
+
   return {
     passages: Object.fromEntries(
       sample(passages, 160).map((quote, i) => [`p${i}`, quote])
@@ -178,6 +183,7 @@ export function experimentCandidates(input: ExperimentInput) {
     )
   }
 }
+
 export type ExperimentCandidates = ReturnType<typeof experimentCandidates>
 
 // Runtime assessments pass includeExcerpts = false but still ask for a stated
@@ -203,6 +209,7 @@ export function experimentQuestions(
       )
     }
   })
+
   const questions: Record<string, Question> = {
     ...Object.fromEntries(
       Object.entries(experimentalAxes).flatMap(([id, axis]) => [
@@ -258,11 +265,13 @@ export function experimentQuestions(
       }
     }
   }
+
   if (includeStatedPdoom)
     questions['experiment:pdoom'] = select(
       'the participant’s current stated numerical probability of AI causing human extinction or comparably irreversible civilization-scale catastrophe. Select the probability token, not a date, job-loss percentage, evaluator confidence, ordinary harm rate, another person’s estimate, or probability of a capability milestone. A conditional estimate is allowed only with its condition retained in the passage. Do not convert a qualitative claim into a number',
       'probabilities'
     )
+
   if (includeExcerpts)
     Object.assign(questions, {
       'experiment:pdoom:evidence': select(
@@ -280,6 +289,7 @@ export function experimentQuestions(
         hinges.map((h) => [`experiment:hinge:${h.id}`, select(h.meaning)])
       )
     })
+
   return questions
 }
 
@@ -290,12 +300,14 @@ export function experimentVerificationCandidates(
   answers: Record<string, ModelAnswer>
 ): ExperimentCandidates {
   const selected: ExperimentCandidates = { passages: {}, probabilities: {} }
+
   for (const verifiedId of Object.keys(
     experimentVerificationQuestions(candidates, answers)
   )) {
     const id = verifiedId.slice(0, -':verified'.length)
     const answer = answers[id]
     if (answer?.type !== 'choice') continue
+
     if (id === 'experiment:pdoom') {
       selected.probabilities[answer.choice] =
         candidates.probabilities[answer.choice]!
@@ -303,6 +315,7 @@ export function experimentVerificationCandidates(
       selected.passages[answer.choice] = candidates.passages[answer.choice]!
     }
   }
+
   return selected
 }
 
@@ -317,6 +330,7 @@ export function experimentVerificationQuestions(
     Object.keys(experimentQuestions(candidates)).flatMap((id) => {
       const answer = answers[id]
       const pool = id === 'experiment:pdoom' ? 'probabilities' : 'passages'
+
       if (
         id === 'experiment:influence' ||
         id === 'experiment:transformation' ||
@@ -326,16 +340,20 @@ export function experimentVerificationQuestions(
         !candidates[pool][answer.choice]
       )
         return []
+
       const axisMeaning =
         id === 'experiment:influence:evidence'
           ? 'a belief about whether human choices can affect the long-run AI trajectory and to what extent. Low influence or fatalism also qualifies. A policy preference alone does not establish its efficacy'
           : id === 'experiment:transformation:evidence'
             ? 'an expectation about the magnitude of AI’s societal impact. Any magnitude, from modest improvements to economic restructuring, abundance or extinction, qualifies. A current capability or an imagined possibility alone does not establish an expectation'
             : null
+
       const milestone = milestones.find(
         (m) => id === `experiment:milestone:${m.id}`
       )
+
       const hinge = hinges.find((h) => id === `experiment:hinge:${h.id}`)
+
       const meaning =
         axisMeaning ??
         (milestone
@@ -345,6 +363,7 @@ export function experimentVerificationQuestions(
             : id === 'experiment:pdoom:evidence'
               ? `evidence relevant to estimating their belief about AI-caused extinction or comparably irreversible civilization-scale catastrophe, compatible with this broad interpretation: ${answers['experiment:pdoom:band']?.type === 'choice' ? (doomBands[answers['experiment:pdoom:band'].choice as keyof typeof doomBands]?.label ?? 'No supported likelihood') : 'No supported likelihood'}. Preserve any necessary scenario or condition in the selected excerpt; reject a conditional forecast presented without its condition. The likelihood may be inferred indirectly from expected outcomes, risk dismissal, confidence in safeguards or a substantive focus on a benign future. Verify that the excerpt supports the interpretation in the full transcript, not that it explicitly states a likelihood or exact percentage. This is their belief, not whether it is correct or well reasoned`
               : 'their own current stated numerical probability of AI causing human extinction or comparably irreversible civilization-scale catastrophe. The selected probability token must describe that outcome, not job loss, capabilities or evaluator confidence. Preserve the stated condition for a conditional estimate')
+
       return [
         [
           `${id}:verified`,
@@ -379,13 +398,16 @@ export function buildWorldviewExperiment(
   ) => {
     const answer = answers[`experiment:${id}`]
     const verification = answers[`experiment:${id}:verified`]
+
     if (
       answer?.type !== 'choice' ||
       verification?.type !== 'noul' ||
       verification.noul < 0.75
     )
       return null
+
     const quote = candidates[pool][answer.choice]
+
     if (
       !quote ||
       !input.completeParticipantEvidence.some(
@@ -393,47 +415,58 @@ export function buildWorldviewExperiment(
       )
     )
       return null
+
     return quote
   }
+
   const axisEvidence = {
     influence: selected('influence:evidence'),
     transformation: selected('transformation:evidence')
   }
+
   const axis = (id: keyof typeof experimentalAxes): Component => {
     const definition = experimentalAxes[id]
     const answer = answers[`experiment:${id}`]
     const empty = emptyComponent(id, definition.label)
     if (answer?.type !== 'choice') return empty
+
     const distribution = Object.fromEntries(
       definition.levels.map((_, i) => [
         String(i),
         answer.probabilities[String(i)] ?? 0
       ])
     )
+
     const mass = Object.values(distribution).reduce((a, b) => a + b, 0)
     const unknown = answer.probabilities.explicitly_unknown ?? 0
     const missing = answer.probabilities.not_expressed ?? 0
+
     // A whole-interview estimate does not depend on selecting one perfect quote.
     // Keep truly absent topics unplaced; expressed uncertainty is a valid result.
     if (mass + unknown < 0.2 || !input.completeParticipantEvidence.length)
       return { ...empty, distribution: answer.probabilities }
+
     const unsettled = unknown >= 0.5
     const tentative = mass < 0.75 || missing >= 0.25
+
     const conditional = Object.fromEntries(
       Object.entries(distribution).map(([k, v]) => [
         k,
         mass > 0 ? v / mass : 0.2
       ])
     )
+
     const directional = Object.entries(conditional).reduce(
       (sum, [k, p]) => sum + (Number(k) / 4) * p,
       0
     )
+
     // The map's scale is placed between and within the levels.
     const position =
       id === 'transformation'
         ? mapPosition(answers, 'transformation', directional)
         : directional
+
     // Weak directional evidence shrinks toward the center of the open range.
     // Explicit indecision uses a reference point, never a claim of moderation.
     const value = unsettled
@@ -441,6 +474,7 @@ export function buildWorldviewExperiment(
       : tentative
         ? position * mass + 0.5 * (1 - mass)
         : position
+
     return {
       ...empty,
       value,
@@ -479,11 +513,14 @@ export function buildWorldviewExperiment(
   const bandAnswer = answers['experiment:pdoom:band']
   const basisAnswer = answers['experiment:pdoom:basis']
   const basis = basisAnswer?.type === 'choice' ? basisAnswer.choice : 'absent'
+
   const distribution =
     bandAnswer?.type === 'choice' ? bandAnswer.probabilities : {}
+
   // Band probabilities are interpretations of THEIR belief; the evaluator's
   // confidence is never itself used as the catastrophe probability.
   const inferred = inferPdoom(distribution)
+
   const inferredDoom =
     inferred &&
     inferred.mass > 0.5 &&
@@ -510,11 +547,14 @@ export function buildWorldviewExperiment(
           token: pdoomToken(inferred.estimate)
         }
       : null
+
   const stated = statedDoom && { ...statedDoom, source: 'stated' as const }
+
   if (stated?.bounds)
     Object.assign(stated, {
       estimate: (stated.bounds[0] + stated.bounds[1]) / 2
     })
+
   return {
     version: experimentVersion,
     model,
@@ -530,6 +570,7 @@ export function buildWorldviewExperiment(
     }),
     hinges: hinges.flatMap((h) => {
       const evidence = selected(`hinge:${h.id}`)
+
       return evidence
         ? [{ id: h.id, label: h.label, question: h.question, evidence }]
         : []

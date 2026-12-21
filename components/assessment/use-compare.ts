@@ -25,21 +25,25 @@ export type CompareState =
 export function useCompare(assessmentId: string, enabled: boolean) {
   const [state, setState] = useState<CompareState>({ status: 'none' })
   const [shown, setShown] = useState(true)
+
   useEffect(() => {
     if (!enabled) return
     const saved = readCompareTarget(assessmentId)
     if (!saved) return
     const { target } = saved
     let active = true
+
     queueMicrotask(() => {
       if (!active) return
       setShown(saved.shown)
       setState({ status: 'loading', target })
     })
+
     const url =
       target.kind === 'persona'
         ? `/api/personas/${target.slug}/comparison`
         : `/api/share-links/${target.id}`
+
     void fetch(url, { credentials: 'omit' })
       .then(async (response) => {
         if (!active) return
@@ -52,14 +56,17 @@ export function useCompare(assessmentId: string, enabled: boolean) {
         // A network failure is not a revoked link: show nothing this time.
         if (active) setState({ status: 'none' })
       })
+
     return () => {
       active = false
     }
   }, [assessmentId, enabled])
+
   const show = (next: boolean) => {
     if (state.status === 'none') return
     setShown(next)
     writeCompareTarget(assessmentId, state.target, next)
   }
+
   return { ...state, shown, show }
 }

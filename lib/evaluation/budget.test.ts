@@ -19,11 +19,13 @@ test('credentials alone never authorize a paid evaluation', () => {
     ['--allow-paid', '--max-requests=1', '--max-requests=2']
   ])
     expect(() => paidRequestBudget(args)).toThrow('Paid evaluation is disabled')
+
   expect(paidRequestBudget(['--allow-paid', '--max-requests=3'])).toBe(3)
 })
 
 test('the whole run shares a physical ceiling, including retries and stages', async () => {
   const granted: number[] = []
+
   const source: Provider = {
     kind: 'fixture',
     evaluate: async (_state, _questions, _signal, budget) => {
@@ -31,6 +33,7 @@ test('the whole run shares a physical ceiling, including retries and stages', as
       return success(Math.min(2, budget!))
     }
   }
+
   const run = budgetedProvider(source, 3)
   await run.provider.evaluate({}, {})
   await run.provider.evaluate({}, {})
@@ -41,6 +44,7 @@ test('the whole run shares a physical ceiling, including retries and stages', as
 
 test('unknown failure cost is reserved before any further calls', async () => {
   let calls = 0
+
   const run = budgetedProvider(
     {
       kind: 'fixture',
@@ -51,9 +55,11 @@ test('unknown failure cost is reserved before any further calls', async () => {
     },
     4
   )
+
   await expect(run.provider.evaluate({}, {})).rejects.toThrow(
     'Transport failed'
   )
+
   await expect(run.provider.evaluate({}, {})).rejects.toThrow('exhausted')
   expect(calls).toBe(1)
   expect(run.report().usedOrReserved).toBe(4)
@@ -61,9 +67,11 @@ test('unknown failure cost is reserved before any further calls', async () => {
 
 test('concurrent stages cannot both spend a reserved budget', async () => {
   let release!: () => void
+
   const pending = new Promise<void>((resolve) => {
     release = resolve
   })
+
   const run = budgetedProvider(
     {
       kind: 'fixture',
@@ -74,6 +82,7 @@ test('concurrent stages cannot both spend a reserved budget', async () => {
     },
     2
   )
+
   const first = run.provider.evaluate({}, {})
   await expect(run.provider.evaluate({}, {})).rejects.toThrow('exhausted')
   release()

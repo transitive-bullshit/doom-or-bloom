@@ -14,6 +14,7 @@ export function selectPresentation(
     const component = components.find((c) => c.vector === condition.vector)
     if (!condition.assessed) return component?.value == null
     if (component?.value == null) return false
+
     return (
       (condition.min === undefined ||
         (conservative ? component.range[0] : component.value) >=
@@ -22,6 +23,7 @@ export function selectPresentation(
         (conservative ? component.range[1] : component.value) <= condition.max)
     )
   }
+
   const eligibleFindings = bundle.findings
     .filter(
       (finding) =>
@@ -39,13 +41,16 @@ export function selectPresentation(
               ?.evidenceIds.length ?? 0) > 0)
       )
     )
+
   const isWorldview = (finding: Bundle['findings'][number]) =>
     finding.conditions.some((c) => worldviewIds.some((id) => id === c.vector))
+
   // Reserve room for both what the participant expects and how they reason.
   // Within each group, retain authored order and all evidence/range gates.
   const reasoning = eligibleFindings.find((finding) => !isWorldview(finding))
   const worldview = eligibleFindings.find(isWorldview)
   const selected = [reasoning, worldview, ...eligibleFindings]
+
   const findings = selected
     .filter(
       (finding, index): finding is Bundle['findings'][number] =>
@@ -65,10 +70,12 @@ export function selectPresentation(
         )
       ]
     }))
+
   const topicPresent = (vector: string) => {
     const component = components.find((c) => c.vector === vector)
     return Boolean(component?.evidenceIds.length)
   }
+
   const openTopics = (resource: Bundle['resources'][number]) =>
     resource.conditions.filter(
       (c) =>
@@ -80,6 +87,7 @@ export function selectPresentation(
             (item) => item.vector === c.vector && item.kind !== 'reference'
           ))
     ).length
+
   const relevance = (resource: Bundle['resources'][number]) =>
     resource.conditions.length +
     resource.conditions.filter(
@@ -87,8 +95,10 @@ export function selectPresentation(
     ).length /
       4 +
     resource.priority
+
   const groups = new Set<string>()
   const topics = new Set<string>()
+
   const resources = bundle.resources
     .filter(
       (resource) =>
@@ -111,11 +121,13 @@ export function selectPresentation(
       const coveredTopics = resource.conditions
         .filter((c) => c.basis === 'topic')
         .map((c) => c.vector)
+
       if (
         groups.has(resource.purposeGroup) ||
         coveredTopics.some((topic) => topics.has(topic))
       )
         return false
+
       groups.add(resource.purposeGroup)
       for (const topic of coveredTopics) topics.add(topic)
       return true
@@ -129,5 +141,6 @@ export function selectPresentation(
       question,
       effort
     }))
+
   return { findings, resources }
 }

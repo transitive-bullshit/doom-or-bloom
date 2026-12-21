@@ -34,6 +34,7 @@ import { inspectionDatabaseUrl } from './inspection-env'
 
 const usage =
   'Usage: pnpm blog:data (--production | --out=<file> | --charts-only)'
+
 const { values } = parseArgs({
   options: {
     production: { type: 'boolean', default: false },
@@ -41,7 +42,9 @@ const { values } = parseArgs({
     'charts-only': { type: 'boolean', default: false }
   }
 })
+
 const modes = [values.production, Boolean(values.out), values['charts-only']]
+
 if (modes.filter(Boolean).length !== 1) {
   console.error(usage)
   process.exit(1)
@@ -49,6 +52,7 @@ if (modes.filter(Boolean).length !== 1) {
 
 const aggregatesFile = 'content/blog/aggregates/participants.json'
 const referrersFile = 'content/blog/aggregates/referrers.json'
+
 const readJson = (file: string): unknown =>
   JSON.parse(readFileSync(file, 'utf8'))
 
@@ -57,12 +61,15 @@ function writeCharts() {
     participantAggregatesSchema.parse(readJson(aggregatesFile)),
     referrersSchema.parse(readJson(referrersFile))
   )
+
   const files = Object.entries(charts).map(([name, chart]) => {
     const file = path.join('content/blog/data', name)
     writeFileSync(file, `${JSON.stringify(chart, null, 2)}\n`)
     return file
   })
+
   execFileSync('pnpm', ['exec', 'oxfmt', ...files], { stdio: 'ignore' })
+
   console.log(
     `Wrote ${files.length} chart files. Translations of changed charts are now stale: run pnpm l10n:translate --scope=blog --only-stale per locale.`
   )
@@ -77,17 +84,21 @@ if (values['charts-only']) {
 globalThis.fetch = () => {
   throw new Error('blog:data makes no network requests')
 }
+
 const target = values.production ? 'production' : 'local'
 const url = new URL(inspectionDatabaseUrl(target))
+
 url.searchParams.set(
   'options',
   '-c default_transaction_read_only=on -c statement_timeout=60000'
 )
+
 const pool = new Pool({
   connectionString: url.toString(),
   max: 8,
   application_name: 'doom-or-bloom-blog-data'
 })
+
 // The site owner's own account holds launch testing, not participants.
 const ownerHandle = new URL(siteCreator.url).pathname.slice(1)
 
@@ -95,6 +106,7 @@ const levelOf = (distribution: Record<string, number> | undefined) => {
   const levels = Object.entries(distribution ?? {}).filter(([key]) =>
     /^\d+$/u.test(key)
   )
+
   return levels.length
     ? Number(levels.toSorted((a, b) => b[1] - a[1])[0]![0])
     : null
@@ -103,14 +115,18 @@ const levelOf = (distribution: Record<string, number> | undefined) => {
 function features(raw: Result) {
   const result = presentResult(raw)
   const point = resultPoint(result)
+
   const experiment =
     result.experiment?.evidenceRevision === result.evidenceRevision
       ? result.experiment
       : undefined
+
   const pdoom = experiment?.pdoom
+
   const outlook = result.components.find(
     (component) => component.vector === 'outlook_orientation'
   )
+
   return {
     engine: result.versions.assessment,
     x: point.x,
@@ -134,34 +150,41 @@ function features(raw: Result) {
 // category leaves this process.
 function scaleCategory(text: string) {
   const t = text.toLowerCase()
+
   if (
     /\b(complete(ly)?|entirely|totally|fundamental(ly)?|everything|unrecognizabl|transform)/u.test(
       t
     )
   )
     return 'completely'
+
   if (
     /\b(a lot|lots|massive(ly)?|huge(ly)?|enormous(ly)?|significant(ly)?|major|drastic(ally)?|dramatic(ally)?|substantial(ly)?|big)\b/u.test(
       t
     )
   )
     return 'a lot'
+
   if (
     /\b(a little|little|slight(ly)?|minor|not much|incremental|some|moderate(ly)?|marginal)\b/u.test(
       t
     )
   )
     return 'a little'
+
   if (/\b(don'?t know|no idea|unsure|not sure|idk|hard to say)\b/u.test(t))
     return 'unsure'
+
   return 'other'
 }
 
 async function extract() {
   const repository = personaRepository(pool)
   const comparisons = await repository.selectedComparisons()
+
   const personas = (await repository.selectedSummaries(false)).map((row) => {
     const placed = features(row.result)
+
     return {
       name: row.metadata.name,
       slug: row.metadata.slug,
@@ -189,8 +212,10 @@ async function extract() {
       order by a.created_at, a.id`,
     [ownerHandle]
   )
+
   const index = new Map(meta.map((row, i) => [row.id, i]))
   const owners = new Map<string, number>()
+
   for (const row of meta)
     if (!owners.has(row.owner_id)) owners.set(row.owner_id, owners.size)
 
@@ -203,14 +228,17 @@ async function extract() {
       where a.origin = 'participant' and s.has_result
       order by s.assessment_id, s.revision`
   )
+
   const firstResult = new Map(
     firsts.map((row) => [row.assessment_id, row.first_result_at])
   )
 
   const participants: Record<string, unknown>[] = []
   const batches: string[][] = []
+
   for (let i = 0; i < meta.length; i += 50)
     batches.push(meta.slice(i, i + 50).map((row) => row.id))
+
   await pMap(
     batches,
     async (batch) => {
@@ -228,23 +256,29 @@ async function extract() {
           where a.id = any($1::uuid[])`,
         [batch]
       )
+
       for (const row of rows) {
         const info = meta[index.get(row.id)!]!
         const promptOf = new Map(row.prompts.map((p) => [p.id, p.promptId]))
+
         const answers = row.answers.map((answer) => ({
           promptId: promptOf.get(answer.promptInstanceId) ?? null,
           words: answer.text.trim().split(/\s+/u).filter(Boolean).length,
           text: answer.text
         }))
+
         const scale = answers.find(
           (answer) => answer.promptId === 'transformation.ultimate'
         )
+
         const parsed =
           row.has_result && row.result
             ? resultSchema.safeParse(row.result)
             : null
+
         const result = parsed?.success ? parsed.data : null
         const first = firstResult.get(row.id)
+
         participants.push({
           i: index.get(row.id),
           owner: owners.get(info.owner_id),
@@ -287,6 +321,7 @@ async function extract() {
        join assessments a on a.id = f.assessment_id and a.origin = 'participant'
       order by f.created_at`
   )
+
   return {
     extractedAt: new Date().toISOString(),
     personas,
@@ -321,43 +356,52 @@ async function analyze(rows: unknown, out: string) {
     ],
     { stdio: ['pipe', 'inherit', 'inherit'] }
   )
+
   const done = new Promise<void>((resolve, reject) => {
     child.on('error', reject)
+
     child.on('exit', (code) =>
       code === 0 ? resolve() : reject(new Error(`Analysis exited with ${code}`))
     )
   })
+
   child.stdin.end(JSON.stringify(rows))
   await done
 }
 
 try {
   const rows = await extract()
+
   if (values.out) await analyze(rows, path.resolve(values.out))
   else {
     // Validate before replacing the committed aggregates.
     const directory = mkdtempSync(path.join(tmpdir(), 'blog-data-'))
+
     try {
       const file = path.join(directory, 'participants.json')
       await analyze(rows, file)
       const aggregates = readJson(file)
       participantAggregatesSchema.parse(aggregates)
       writeFileSync(aggregatesFile, `${JSON.stringify(aggregates, null, 2)}\n`)
+
       execFileSync('pnpm', ['exec', 'oxfmt', aggregatesFile], {
         stdio: 'ignore'
       })
     } finally {
       rmSync(directory, { recursive: true, force: true })
     }
+
     writeCharts()
   }
 } catch (err) {
   // Database and parser messages can quote data; report only their codes.
   const code =
     err && typeof err === 'object' && 'code' in err ? String(err.code) : null
+
   console.error(
     `blog:data failed (${code ?? (err instanceof Error ? err.message : 'unknown error')}).`
   )
+
   process.exitCode = 1
 } finally {
   await pool.end()

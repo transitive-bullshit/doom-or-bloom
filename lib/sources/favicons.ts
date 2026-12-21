@@ -5,10 +5,12 @@ import previews from '@/lib/sharing/resource-previews.json'
 // from third-party hosts at runtime.
 
 type Preview = { icon?: string; iconKind?: 'publisher' | 'monogram' }
+
 const catalog = previews as Record<string, Preview>
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, '')
 
 const siteIcons = new Map<string, string>()
+
 for (const [url, { icon, iconKind }] of Object.entries(catalog))
   if (icon && iconKind !== 'monogram' && !siteIcons.has(host(url)))
     siteIcons.set(host(url), icon)

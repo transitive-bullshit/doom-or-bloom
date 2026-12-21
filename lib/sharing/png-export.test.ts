@@ -28,10 +28,13 @@ test('Takumi exports graph and card layouts at twice their logical dimensions', 
       svg: '<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="900"><rect width="1360" height="900" fill="white"/></svg>'
     })
   )
+
   expect(map.status).toBe(200)
+
   expect(
     await sharp(Buffer.from(await map.arrayBuffer())).metadata()
   ).toMatchObject({ width: 2720, height: 1612, format: 'png' })
+
   const card = await exportCard(
     request('share-card', {
       horizontal: 0.5,
@@ -42,7 +45,9 @@ test('Takumi exports graph and card layouts at twice their logical dimensions', 
       closestPersonaIds: people.slice(0, 3).map(({ id }) => id)
     })
   )
+
   expect(card.status).toBe(200)
+
   expect(
     await sharp(Buffer.from(await card.arrayBuffer())).metadata()
   ).toMatchObject({ width: 2400, height: 1260, format: 'png' })
@@ -63,7 +68,9 @@ test('native rendering produces decodable PNGs for Hindi, Japanese, Thai and Chi
         closestPersonaIds: people.slice(0, 3).map(({ id }) => id)
       })
     )
+
     expect(card.status).toBe(200)
+
     expect(
       await sharp(Buffer.from(await card.arrayBuffer())).metadata()
     ).toMatchObject({ width: 2400, height: 1260, format: 'png' })
@@ -86,6 +93,7 @@ test('share card shows real matched portraits and only the requested metrics', a
     status: 400,
     error: { wrapper: 'LimitError', type: 'Error', code: 'unexpected_error' }
   })
+
   const matches = await Promise.all(
     people.slice(0, 3).map(async ({ id, name, avatar }) => ({
       id,
@@ -93,6 +101,7 @@ test('share card shows real matched portraits and only the requested metrics', a
       portrait: await loadSocialPortrait(avatar)
     }))
   )
+
   const data = cardSchema.parse({
     horizontal: 0.5,
     vertical: 0.5,
@@ -103,16 +112,20 @@ test('share card shows real matched portraits and only the requested metrics', a
     pdoom: 0.18,
     pdoomToken: '≈18%'
   })
+
   const html = renderToStaticMarkup(
     ShareCard({ t: englishTranslator(), data, matches })
   )
+
   for (const person of matches) {
     expect(html).toContain(person.name)
     expect(html).toContain(person.portrait)
   }
+
   expect(html).toContain('My AI Worldview')
   expect(html).toContain('P(doom) estimate')
   expect(html).toContain('~18%')
+
   for (const removed of [
     'DOOM OR BLOOM',
     'More of my worldview',
@@ -123,6 +136,7 @@ test('share card shows real matched portraits and only the requested metrics', a
     'Estimated range:'
   ])
     expect(html).not.toContain(removed)
+
   expect(
     (
       await exportCard(
@@ -143,9 +157,11 @@ test('the share card renders in the participant’s language', async () => {
     provisional: false,
     pdoomToken: 'Unclear'
   })
+
   const html = renderToStaticMarkup(
     ShareCard({ t: testTranslator('es'), data })
   )
+
   for (const text of [
     'Mi visión de la IA',
     'Estimación de P(doom)',
@@ -155,7 +171,9 @@ test('the share card renders in the participant’s language', async () => {
     'Área discontinua: rango de interpretación'
   ])
     expect(html).toContain(text)
+
   expect(html).not.toContain('My AI Worldview')
+
   const card = await exportCard(
     new Request('http://localhost/api/share-card?locale=es', {
       method: 'POST',
@@ -163,7 +181,9 @@ test('the share card renders in the participant’s language', async () => {
       body: JSON.stringify(data)
     })
   )
+
   expect(card.status).toBe(200)
+
   expect(
     await sharp(Buffer.from(await card.arrayBuffer())).metadata()
   ).toMatchObject({ width: 2400, height: 1260, format: 'png' })

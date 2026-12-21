@@ -31,6 +31,7 @@ export function englishTranslator<
  */
 export async function translatorFor(locale: Locale): Promise<Translator> {
   const catalog = (await import(`../messages/${locale}.json`)).default
+
   return createTranslator({
     locale,
     messages: catalog as Messages

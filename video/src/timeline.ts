@@ -58,6 +58,7 @@ const scenes: Entry[] = [
 export function drawFrame(ctx: Ctx, t: number, fx: Fx, clean = false) {
   const b = beatAtTime(t)
   const s: S = { t, b, fx, W, H, clean }
+
   for (const sc of scenes) {
     if (b >= sc.from && b < sc.to) {
       ctx.save()

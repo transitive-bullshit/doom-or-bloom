@@ -15,7 +15,9 @@ const person = (id: string) => ({
   name: id,
   avatar: `/personas/${id}.jpg`
 })
+
 const everyone = curatedPeople.map(({ id }) => person(id))
+
 const statement = (
   overrides: Partial<(typeof publicPdoomStatements)[string]> = {}
 ) => ({
@@ -36,11 +38,13 @@ describe('the curated table', () => {
       'concerned-pioneer': publicPdoomStatements['concerned-pioneer']!,
       'katja-grace': statement({ token: '≈50%', estimate: 0.5 })
     })
+
     // Curated order, not input or numeric order.
     expect(rows.map((row) => row.slug)).toEqual([
       'concerned-pioneer',
       'katja-grace'
     ])
+
     expect(rows[0]).toEqual({
       slug: 'concerned-pioneer',
       name: 'concerned-pioneer',
@@ -57,6 +61,7 @@ describe('the curated table', () => {
         published: '2025-01-10'
       }
     })
+
     // A note written for another source gives way to the statement's outcome.
     expect(rows[1]).toMatchObject({
       token: '≈50%',
@@ -68,6 +73,7 @@ describe('the curated table', () => {
   test('shows each statement’s exact quote whole, or none at all', () => {
     const words = (count: number) =>
       Array.from({ length: count }, (_, index) => `word${index}`).join(' ')
+
     const rows = hubRows(
       [
         person('concerned-pioneer'),
@@ -83,6 +89,7 @@ describe('the curated table', () => {
         'takeoff-forecaster': statement({ quote: "I'd say it's 'rough'" })
       }
     )
+
     expect(
       Object.fromEntries(rows.map((row) => [row.slug, row.quote]))
     ).toEqual({
@@ -99,11 +106,14 @@ describe('the curated table', () => {
     const stated = hubRows(everyone).filter((row) => row.token)
     const quoted = stated.filter((row) => row.quote)
     const straight = (text?: string | null) => text?.trim().replaceAll('’', "'")
+
     expect(quoted.map((row) => straight(row.quote))).toEqual(
       quoted.map((row) => straight(publicPdoomStatements[row.slug]!.quote))
     )
+
     for (const { quote } of quoted)
       expect(quote!.split(/\s+/).length).toBeLessThan(quoteWordLimit)
+
     // Every curated number has its quote except Dario Amodei's, whose source
     // records the number without his exact words.
     expect(stated.filter((row) => !row.quote).map((row) => row.slug)).toEqual([
@@ -116,6 +126,7 @@ describe('the curated table', () => {
       everyone.filter(({ id }) => id !== 'concerned-pioneer'),
       { 'concerned-pioneer': statement(), 'kevin-roose': statement() }
     )
+
     expect(rows.filter((row) => row.token)).toHaveLength(1)
     expect(rows.map((row) => row.slug)).not.toContain('concerned-pioneer')
   })
@@ -123,13 +134,16 @@ describe('the curated table', () => {
   test('shows refusals as short exact quotes after the numbers', () => {
     const rows = hubRows(everyone)
     const declined = rows.filter((row) => !row.token)
+
     expect(declined.map((row) => row.name)).toEqual([
       'control-alarmist',
       'scientist-ai-advocate',
       'scientific-steward',
       'cautious-builder'
     ])
+
     expect(rows.slice(-declined.length)).toEqual(declined)
+
     for (const row of declined) {
       expect(row.quote!.split(/\s+/).length).toBeLessThan(15)
       expect(row.source.url).toMatch(/^https:\/\//)
@@ -141,12 +155,14 @@ describe('the curated table', () => {
       const current = publicPdoomStatements[entry.id]
       return 'note' in entry && current && entry.note?.url !== current.url
     })
+
     expect(stale.map(({ id }) => id)).toEqual([])
   })
 
   test('is dated by its newest cited statement or source, not the render time', () => {
     const latest = (people: ReturnType<typeof person>[], statements = {}) =>
       hubContent(people, statements).asOf
+
     // A newer statement moves the date; a person without a profile does not.
     expect(
       latest([person('concerned-pioneer'), person('katja-grace')], {
@@ -154,6 +170,7 @@ describe('the curated table', () => {
         'kevin-roose': statement({ publishedAt: '2032-01-01' })
       })
     ).toBe('2031-05-04')
+
     // Sources with only a year count from 1 January, never later.
     expect(latest([], {})).toBe(
       `${Math.max(
@@ -162,13 +179,16 @@ describe('the curated table', () => {
         )
       )}-01-01`
     )
+
     // The live hub: its curated statements' dates and its sources' years.
     const { asOf } = hubContent(everyone)
+
     const dated = curatedPeople.flatMap(({ id }) =>
       'declined' in curatedPeople.find((entry) => entry.id === id)!
         ? []
         : (publicPdoomStatements[id]?.publishedAt ?? [])
     )
+
     const years = [
       ...curatedPeople.flatMap((entry) =>
         'declined' in entry ? [entry.declined.source.year] : []
@@ -177,6 +197,7 @@ describe('the curated table', () => {
         ({ year }) => year
       )
     ].filter((year) => year !== undefined)
+
     expect(asOf).toBe(
       [...dated, `${Math.max(...years)}-01-01`].toSorted().at(-1)
     )
@@ -188,6 +209,7 @@ describe('the curated table', () => {
         url: 'https://x.com/ylecun/status/2046577402264870958'
       })
     })
+
     expect(row!.source.by).toBe('world-model-optimist on X')
   })
 })
@@ -201,28 +223,36 @@ describe('citations', () => {
       scenarios: cited,
       footnotes
     } = hubContent(everyone)
+
     expect(footnotes.map((note) => note.number)).toEqual(
       footnotes.map((_, index) => index + 1)
     )
+
     // The table cites first, then the survey beside it, then the scenarios in
     // reading order. Rows from one source share its number: Andrew McAfee
     // and Ed Zitron answered in the same debate.
     const tableSources = [...new Set(rows.map((row) => row.source.url))]
     expect(tableSources.length).toBeLessThan(rows.length)
+
     expect(rows.map((row) => row.citation.number)).toEqual(
       rows.map((row) => tableSources.indexOf(row.source.url) + 1)
     )
+
     const shared = rows.filter((row) => !row.citation.id)
     expect(shared.map((row) => row.slug)).toEqual(['bubble-critic'])
     const after = tableSources.length
+
     expect(survey.filter((part) => 'number' in part)).toEqual([
       { number: after + 1, id: `cite-${after + 1}` }
     ])
+
     expect(footnotes[after]).toMatchObject(surveySources['espai-2024'])
+
     expect(intro.find((part) => 'number' in part)).toEqual({
       number: after + 2,
       id: `cite-${after + 2}`
     })
+
     // A repeated source keeps its number, and only its first marker is an anchor.
     const markers = cited
       .flatMap((scenario) => [
@@ -231,14 +261,18 @@ describe('citations', () => {
         ...scenario.disagreement
       ])
       .filter((part) => 'number' in part)
+
     const carlsmith = footnotes.find(
       (note) => note.url === scenarioSources['power-seeking-ai'].url
     )!
+
     const uses = markers.filter((part) => part.number === carlsmith.number)
     expect(uses.length).toBeGreaterThan(1)
+
     expect(uses.filter((part) => part.id)).toEqual([
       { number: carlsmith.number, id: `cite-${carlsmith.number}` }
     ])
+
     expect(new Set(footnotes.map((note) => note.url)).size).toBe(
       footnotes.length
     )
@@ -253,14 +287,17 @@ describe('citations', () => {
         scenario.disagreement
       ])
     ]
+
     const keys = new Set(
       prose.flatMap((text) =>
         segments(text).flatMap((part) => ('cite' in part ? [part.cite] : []))
       )
     )
+
     expect([...keys].toSorted()).toEqual(
       Object.keys(scenarioSources).toSorted()
     )
+
     expect(scenarios).toHaveLength(6)
   })
 })
@@ -280,22 +317,28 @@ describe('profile links', () => {
       name: 'Nate Soares'
     }
   ].map((entry) => ({ ...entry, avatar: '/personas/x.jpg' }))
+
   const content = hubContent(published)
+
   const slugs = (parts: object[]) =>
     parts.flatMap((part) => ('slug' in part ? [part.slug] : []))
 
   test('link the first mention in each paragraph of published people only', () => {
     // Toby Ord has no profile; Noah Smith does.
     expect(slugs(content.intro)).toEqual(['noahpinion'])
+
     const misuse = content.scenarios.find(
       ({ id }) => id === 'mass-casualty-misuse'
     )!
+
     expect(slugs(misuse.summary)).toEqual(['darioamodei'])
+
     expect(misuse.proponents.map(({ name }) => slugs(name))).toEqual([
       ['darioamodei'],
       ['noahpinion'],
       []
     ])
+
     expect(slugs(hubContent([]).intro)).toEqual([])
   })
 
@@ -303,6 +346,7 @@ describe('profile links', () => {
     const book = content.footnotes.find(
       (note) => note.url === scenarioSources['if-anyone-builds-it'].url
     )!
+
     expect(slugs(book.byline)).toEqual(['esyudkowsky', 'so8res'])
     expect(book.byline.map(({ text }) => text).join('')).toBe(book.by)
     const [start] = content.readings
@@ -324,6 +368,7 @@ describe('sources and readings', () => {
       expect(source.year).toBeLessThanOrEqual(new Date().getFullYear())
       expect(new URL(source.url).protocol).toBe('https:')
     }
+
     for (const { readings } of readingGroups)
       for (const reading of readings)
         expect(reading.description).toMatch(/[.!?]$/)
@@ -331,11 +376,13 @@ describe('sources and readings', () => {
 
   test('show a committed local favicon for every page the hub links', async () => {
     const icons = hubSourceUrls().map((url) => ({ url, icon: sourceIcon(url) }))
+
     expect(
       icons.filter(
         ({ icon }) => !/^\/resource-previews\/[\w-]+\.webp$/.test(icon ?? '')
       )
     ).toEqual([])
+
     await Promise.all(icons.map(({ icon }) => access(`public${icon}`)))
   })
 })

@@ -19,6 +19,7 @@ export function DataRanges({
   mention?: ProfileMentions
 }) {
   const chart = rangeDataSchema.parse(data)
+
   return (
     <figure
       data-slot='blog-data-ranges'

@@ -11,6 +11,7 @@ export async function claimAnonymousAssessments(
   anonymousToken: string
 ) {
   if (anonymousId === authenticatedId) return
+
   await database.transaction(async (tx) => {
     // Match creation/fork's owner lock; deterministic ordering prevents two claims
     // from acquiring user rows in opposite orders.
@@ -20,13 +21,18 @@ export async function claimAnonymousAssessments(
       .where(inArray(user.id, [anonymousId, authenticatedId]))
       .orderBy(user.id)
       .for('update')
+
     const source = owners.find((row) => row.id === anonymousId)
     const target = owners.find((row) => row.id === authenticatedId)
+
     if (!target || target.isAnonymous)
       throw new Error('Claim requires an authenticated account')
+
     if (!source) return // The same successful claim may be observed again.
+
     if (!source.isAnonymous)
       throw new Error('Only anonymous ownership can be claimed')
+
     // Better Auth may resolve the anonymous session from its cookie cache.
     // Claim only from a session the database still holds, as without it.
     const [live] = await tx
@@ -39,15 +45,18 @@ export async function claimAnonymousAssessments(
           gt(session.expiresAt, sql`now()`)
         )
       )
+
     if (!live) return
     // Keep whichever origin is older: the anonymous browser usually found the
     // site first, but an existing account may predate it.
     const firstTouch = earliestFirstTouch(target.firstTouch, source.firstTouch)
+
     if (firstTouch && firstTouch.at !== parseFirstTouch(target.firstTouch)?.at)
       await tx
         .update(user)
         .set({ firstTouch })
         .where(eq(user.id, authenticatedId))
+
     await tx
       .update(assessments)
       .set({
@@ -62,6 +71,7 @@ export async function claimAnonymousAssessments(
           eq(assessments.origin, 'participant')
         )
       )
+
     await tx.delete(session).where(eq(session.userId, anonymousId))
     // Restrict FKs make any overlooked owned records roll back the entire claim.
     await tx.delete(user).where(eq(user.id, anonymousId))

@@ -33,6 +33,7 @@ export function HeaderAccount() {
     clientSnapshot,
     serverSnapshot
   )
+
   const { data: session, isPending } = authClient.useSession()
   const t = useTranslations('Header')
   const locale = useLocale()
@@ -40,8 +41,10 @@ export function HeaderAccount() {
   const [failedImage, setFailedImage] = useState<string | null>(null)
   const user = session?.user
   const image = profileImageUrl(user?.image)
+
   async function signOut() {
     setBusy(true)
+
     try {
       await api('/api/auth/sign-out', { method: 'POST', body: '{}' })
       window.location.assign(getPathname({ href: '/assessments', locale }))
@@ -50,12 +53,14 @@ export function HeaderAccount() {
       setBusy(false)
     }
   }
+
   if (!hydrated || isPending || !user || user.isAnonymous)
     return (
       <div className='hidden sm:ml-2 sm:block'>
         <WorldviewCta size='sm' />
       </div>
     )
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

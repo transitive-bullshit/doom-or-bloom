@@ -27,14 +27,18 @@ import type { SimilarWorldviewList } from './similar-worldviews'
 const runtime = () =>
   Boolean(process.env.VERCEL) &&
   process.env.NEXT_PHASE !== 'phase-production-build'
+
 let warned = false
+
 function snapshot() {
   if (process.env.NODE_ENV !== 'production') return null
   const found = readCatalogSnapshot(process.cwd(), snapshotDatabaseKey())
+
   if (!found && runtime() && !warned) {
     warned = true
     reportServerError('catalog_snapshot_unavailable', undefined, {}, 'warn')
   }
+
   return found
 }
 
@@ -43,6 +47,7 @@ function snapshot() {
 // shows as database wake-ups.
 function logCatalogRead(read: string, key: Record<string, unknown> = {}) {
   if (!runtime()) return
+
   console.info(
     JSON.stringify({
       event: 'catalog_postgres_read',
@@ -56,8 +61,10 @@ function logCatalogRead(read: string, key: Record<string, unknown> = {}) {
 
 const loadSummaries = cache(async (featuredOnly: boolean) => {
   const catalog = snapshot()
+
   if (catalog)
     return featuredOnly ? catalog.featuredSummaries : catalog.summaries
+
   logCatalogRead('summaries', { featuredOnly })
   return personaRepository(getPool()).selectedSummaries(featuredOnly)
 })
@@ -75,6 +82,7 @@ export const loadPersona = cache(async (slug: string) => {
   const row = await loadProfile(slug)
   if (!row) return null
   const profile = parsePublicProfile(row)
+
   return {
     person: exampleFromSummary(profile),
     assessment: { answers: profile.answers }
@@ -82,6 +90,7 @@ export const loadPersona = cache(async (slug: string) => {
 })
 export const loadPersonaPaths = async () => {
   const catalog = snapshot()
+
   return catalog
     ? catalog.slugs.map((username) => ({ username }))
     : personaRepository(getPool()).selectedSlugs()
@@ -97,9 +106,11 @@ export const loadPersonaAssessment = cache(async (id: string) => {
   const row = (await loadSummaries(false)).find((row) => row.metadata.id === id)
   if (!row) return null
   logCatalogRead('journey', { slug: row.metadata.slug })
+
   const journey = await personaRepository(getPool()).selectedJourney(
     row.metadata.slug
   )
+
   return journey ? personaAssessment(journeySchema.parse(journey)) : null
 })
 export const loadExamples = cache(async (featuredOnly = true) => {
@@ -112,6 +123,7 @@ function exampleFromSummary(
   >[number]
 ) {
   const { order: _order, ...metadata } = row.metadata
+
   return {
     ...metadata,
     assessmentId: row.assessmentId,
@@ -130,9 +142,12 @@ function exampleFromSummary(
 
 const comparisons = async (featuredOnly: boolean) => {
   const catalog = snapshot()
+
   if (catalog)
     return featuredOnly ? catalog.comparisons.featured : catalog.comparisons.all
+
   logCatalogRead('comparisons', { featuredOnly })
+
   try {
     return await personaRepository(getPool()).selectedComparisons(featuredOnly)
   } catch (err) {
@@ -166,8 +181,10 @@ export async function loadSimilarWorldviews(
   const others = (await comparisons(false)).filter(
     (other) => other.id !== person.id
   )
+
   const closest = closestPersonas(person.result, others, limit)
   const basis = closest.length ? 'worldview' : 'positions'
+
   return {
     basis,
     people: (closest.length

@@ -7,6 +7,7 @@ import {
   AdminAssessmentTable,
   AdminPagination
 } from '@/components/admin/common'
+
 export default async function Page({
   searchParams
 }: {
@@ -15,6 +16,7 @@ export default async function Page({
   await requireLocalAdmin()
   const filters = adminFilters(await searchParams)
   const result = await listAssessments(filters)
+
   return (
     <>
       <AdminHeading

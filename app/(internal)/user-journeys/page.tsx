@@ -11,6 +11,7 @@ export default async function UserJourneysPage() {
   await connection()
   if (!localDebugAvailable()) notFound()
   const bundle = loadBundle()
+
   return (
     <JourneysInspector
       personas={[...personas, fixedUserPersona]}

@@ -14,6 +14,7 @@ function useLocalTimeReady() {
 
 export function AdminTimeZone() {
   const ready = useLocalTimeReady()
+
   return (
     <span>
       {ready
@@ -32,6 +33,7 @@ export function AdminDate({
 }) {
   const ready = useLocalTimeReady()
   const date = new Date(value)
+
   return (
     <>
       <time dateTime={date.toISOString()}>

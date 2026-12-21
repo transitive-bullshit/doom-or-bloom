@@ -58,6 +58,7 @@ const surfaces = {
     'Persona'
   ]
 } as const satisfies Record<string, readonly Namespace[]>
+
 export type Surface = keyof typeof surfaces
 
 export function clientMessages(messages: Messages, surface?: Surface) {

@@ -13,6 +13,7 @@ const statement = (date: string, quote = 'AI will change how we work.') => ({
   url: 'https://example.com/interview',
   verified: '2026-10-02'
 })
+
 const file = (overrides: Partial<PublicStatements> = {}): PublicStatements => ({
   slug: 'example',
   summary:
@@ -45,6 +46,7 @@ it('requires newest first, whatever the date precision', () => {
 
 it('keeps quotes short and free of our own quotation marks', () => {
   const long = Array.from({ length: 31 }, () => 'word').join(' ')
+
   const problems = publicStatementProblems(
     file({
       statements: [
@@ -54,6 +56,7 @@ it('keeps quotes short and free of our own quotation marks', () => {
       ]
     })
   )
+
   expect(problems).toContain('statement 1 has 31 words, over 30')
   expect(problems).toContain('statement 2 wraps its quote in quotation marks')
 })
@@ -75,6 +78,7 @@ it('needs three to seven sourced statements', () => {
       file({ statements: [statement('2026-01'), statement('2025-01')] })
     ).success
   ).toBe(false)
+
   expect(
     publicStatementsSchema.safeParse(
       file({
@@ -82,6 +86,7 @@ it('needs three to seven sourced statements', () => {
       })
     ).success
   ).toBe(true)
+
   expect(
     publicStatementsSchema.safeParse(
       file({
@@ -97,5 +102,6 @@ it('passes every committed profile', () => {
       (problem) => `${statements.slug}: ${problem}`
     )
   )
+
   expect(problems).toEqual([])
 })

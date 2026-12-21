@@ -41,10 +41,12 @@ export async function generateMetadata({
   const { id } = await params
   const link = await findShareLink(id)
   if (!link) notFound()
+
   const [locale, t] = await Promise.all([
     getLocale(),
     getTranslations('Snapshot')
   ])
+
   return {
     ...pageMetadata({
       locale,
@@ -71,16 +73,21 @@ export default async function Page({
   const { id } = await params
   const link = await findShareLink(id)
   if (!link) notFound()
+
   const [locale, root, t] = await Promise.all([
     getLocale(),
     getTranslations(),
     getTranslations('Snapshot')
   ])
+
   const people = await loadPersonaComparisons()
+
   const closest = link.card.closestPersonaIds.flatMap((personaId) =>
     people.filter((person) => person.id === personaId)
   )
+
   const token = link.card.pdoomToken
+
   return (
     <AssessmentPage className='content-column flex flex-col gap-6 pt-6 pb-14'>
       <header className='flex flex-col gap-1'>

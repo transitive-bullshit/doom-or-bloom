@@ -17,6 +17,7 @@ export const revalidate = 172800
 export function generateStaticParams() {
   return repository().publishedParticipantPaths()
 }
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -27,12 +28,14 @@ export async function GET(
   if (!saved) return new Response(null, { status: 404 })
   const t = await translatorFor(defaultLocale)
   const card = await publicShareCard(saved, t)
+
   const bytes = await renderShareCard(t, card.data, {
     devicePixelRatio: 1,
     locale: defaultLocale,
     title: card.title,
     simulated: card.simulated
   })
+
   return new Response(new Uint8Array(bytes), {
     headers: { 'Content-Type': 'image/png' }
   })

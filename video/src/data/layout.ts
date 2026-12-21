@@ -16,27 +16,34 @@ export function separatePortraits(
     x: clamp(box.x, 0, width),
     y: clamp(box.y, 0, height)
   }))
+
   for (let pass = 0; pass < passes; pass++) {
     const shifts = positions.map(() => ({ x: 0, y: 0 }))
+
     for (let i = 0; i < positions.length; i++) {
       const a = positions[i]!
+
       for (let j = i + 1; j < positions.length; j++) {
         const b = positions[j]!
+
         const overlapX = Math.max(
           0,
           Math.min(a.x + a.width / 2, b.x + b.width / 2) -
             Math.max(a.x - a.width / 2, b.x - b.width / 2)
         )
+
         const overlapY = Math.max(
           0,
           Math.min(a.y + a.height / 2, b.y + b.height / 2) -
             Math.max(a.y - a.height / 2, b.y - b.height / 2)
         )
+
         if (
           overlapX * overlapY <=
           0.25 * Math.min(a.width * a.height, b.width * b.height)
         )
           continue
+
         const dx = b.x - a.x
         const dy = b.y - a.y
         const distance = Math.hypot(dx, dy)
@@ -49,6 +56,7 @@ export function separatePortraits(
         shifts[j]!.y += y * step
       }
     }
+
     positions.forEach((position, i) => {
       const shift = shifts[i]!
       const scale = Math.min(1, step / (Math.hypot(shift.x, shift.y) || 1))
@@ -56,6 +64,7 @@ export function separatePortraits(
       position.y = clamp(position.y + shift.y * scale, 0, height)
     })
   }
+
   return positions
 }
 
@@ -81,19 +90,23 @@ export function mapPositions(g: MapGeom = MAP) {
   const hit = cache.get(key)
   if (hit) return hit
   const sorted = [...personas].sort((a, b) => a.x - b.x)
+
   const boxes = sorted.map((p) => ({
     x: p.x * g.w,
     y: (1 - p.y) * g.h,
     width: g.d + 6,
     height: g.d + 6
   }))
+
   const pos = separatePortraits(boxes, g.w, g.h, 6, 7)
+
   const out = sorted.map((p, i) => ({
     slug: p.slug,
     x: g.x + pos[i]!.x,
     y: g.y + pos[i]!.y,
     i
   }))
+
   cache.set(key, out)
   return out
 }

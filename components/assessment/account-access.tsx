@@ -21,6 +21,7 @@ export function AccountAccess({
   const t = useTranslations('Library')
   const locale = useLocale()
   const [busy, setBusy] = useState(false)
+
   const [error, setError] = useState<string | null>(
     authError === 'claim'
       ? t('claimError')
@@ -28,9 +29,11 @@ export function AccountAccess({
         ? t('signinError')
         : null
   )
+
   async function act() {
     setBusy(true)
     setError(null)
+
     try {
       const result = await api<{ url: string }>('/api/auth/sign-in/social', {
         method: 'POST',
@@ -44,12 +47,14 @@ export function AccountAccess({
           })
         })
       })
+
       window.location.assign(result.url)
     } catch {
       setError(t('signinUnavailable'))
       setBusy(false)
     }
   }
+
   return (
     <div className='flex flex-col items-start gap-3'>
       <div

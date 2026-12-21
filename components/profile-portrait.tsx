@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 export function ProfilePortrait({ src, alt }: { src: string; alt: string }) {
   const [loaded, setLoaded] = useState(false)
+
   return (
     <span
       data-slot='profile-portrait'

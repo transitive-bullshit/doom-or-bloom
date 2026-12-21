@@ -23,6 +23,7 @@ export function DataTrend({
   text?: ChartText
 }) {
   const chart = trendDataSchema.parse(data)
+
   return (
     <ChartFigure
       slot='blog-data-trend'
@@ -65,6 +66,7 @@ export function DataTrend({
                     const point = series.points.find(
                       (entry) => entry.date === date
                     )
+
                     return (
                       <td key={series.key}>
                         {point &&

@@ -12,6 +12,7 @@ import { restoreLocalInteraction } from './transport'
 test('conversation preserves question order, earlier replies and exact accepted text without exposing a draft', () => {
   let state = createAssessment('conversation')
   const first = currentPrompt(state)
+
   state.interactionHistory = [
     {
       requestId: 'earlier',
@@ -20,6 +21,7 @@ test('conversation preserves question order, earlier replies and exact accepted 
       disposition: 'needs_clarification'
     }
   ]
+
   state = acceptAnswer(state, {
     id: `${first.id}:a`,
     promptInstanceId: first.id,
@@ -29,6 +31,7 @@ test('conversation preserves question order, earlier replies and exact accepted 
     hasConviction: false,
     substantive: true
   })
+
   state = issuePrompt(state, {
     promptId: 'horizon.general',
     text: 'When might this happen?',
@@ -36,16 +39,20 @@ test('conversation preserves question order, earlier replies and exact accepted 
     variant: 'original',
     sourceEvidenceIds: []
   })
+
   state.draft = 'Still writing; not submitted.'
   const turns = conversationTurns(state)
+
   expect(turns.map((turn) => turn.question)).toEqual([
     first.text,
     'When might this happen?'
   ])
+
   expect(turns[0]!.replies.map((reply) => reply.text)).toEqual([
     'My first try.',
     'The complete answer.\nIncluding another line.'
   ])
+
   expect(turns[1]!.replies).toEqual([])
   expect(JSON.stringify(turns)).not.toContain(state.draft)
   expect(state.answers).toHaveLength(1)
@@ -54,8 +61,10 @@ test('conversation preserves question order, earlier replies and exact accepted 
 test('local conversation retains more than twenty earlier replies and retries do not duplicate them', () => {
   let state = createAssessment('earlier-replies')
   const prompt = currentPrompt(state)
+
   for (let i = 0; i < 25; i++) {
     const id = `navigation-${i}`
+
     const next = {
       ...state,
       attempts: [
@@ -70,12 +79,14 @@ test('local conversation retains more than twenty earlier replies and retries do
         }
       ]
     }
+
     state = restoreLocalInteraction(
       state,
       next,
       { type: 'answer', text: `Reply ${i}` },
       id
     )
+
     state = restoreLocalInteraction(
       state,
       state,
@@ -83,10 +94,13 @@ test('local conversation retains more than twenty earlier replies and retries do
       id
     )
   }
+
   expect(assessmentSchema.parse(state).interactionHistory).toHaveLength(25)
+
   expect(conversationTurns(state)[0]!.replies.map(({ text }) => text)).toEqual(
     Array.from({ length: 25 }, (_, i) => `Reply ${i}`)
   )
+
   expect(state.answers).toEqual([])
   expect(state.evidence).toEqual([])
 })

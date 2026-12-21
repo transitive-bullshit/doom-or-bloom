@@ -20,9 +20,12 @@ import { AssessmentPage } from '@/components/assessment/assessment-page'
 import { SurfaceMessages } from '@/components/surface-messages'
 import { AuthoredTextProvider } from '@/components/assessment/authored-text'
 import { authoredText, recoveryCopy } from '@/lib/content/l10n-loader'
+
 export const dynamic = 'force-dynamic'
+
 export async function generateMetadata() {
   const t = await getTranslations('AssessmentPages')
+
   return {
     title: t('interviewTitle'),
     robots: { index: false, follow: false }
@@ -39,6 +42,7 @@ export default async function Page({
   const locale = await getLocale()
   const session = await authorizedSession(await headers())
   if (!session) redirect({ href: '/assessments', locale })
+
   const initial = await loadAssessmentOrDraft(
     session.user.id,
     id.data,
@@ -47,14 +51,18 @@ export default async function Page({
     if (err instanceof AssessmentError && err.status === 404) notFound()
     throw err
   })
+
   const env = serverEnv()
   const bundle = loadBundle(initial.assessment.versions.content)
+
   // A new answer would be blocked by the Jev budget: say so before they write.
   const [personas, budgetBlock] = await Promise.all([
     loadPersonaComparisons(),
     participantBudgetBlocked(budgetStore())
   ])
+
   const t = await getTranslations('AssessmentPages')
+
   return (
     <PageTransition>
       <AssessmentPage>

@@ -18,6 +18,7 @@ export function blogSourceUrls(
           const { data } = matter(
             readFileSync(path.join(directory, file), 'utf8')
           )
+
           const { sources = {} } = postFrontmatterSchema.parse(data)
           return Object.values(sources).map(({ url }) => url)
         })

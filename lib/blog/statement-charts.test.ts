@@ -13,6 +13,7 @@ import { blogDataSchema, mapDataSchema, quotesDataSchema } from './schema'
 // simulated thought leaders two at a time (docs/BLOG.md#data-components).
 
 const dataDirectory = path.join(blogDirectory, 'data')
+
 const charts = readdirSync(dataDirectory)
   .filter((file) => file.endsWith('.json'))
   .map((file) => ({
@@ -21,6 +22,7 @@ const charts = readdirSync(dataDirectory)
       JSON.parse(readFileSync(path.join(dataDirectory, file), 'utf8'))
     )
   }))
+
 const quoteCharts = charts.flatMap(({ file, chart }) =>
   chart.kind === 'quotes' ? [{ file, chart }] : []
 )
@@ -78,19 +80,24 @@ describe('quotes charts', () => {
 
   it('quote both people in every row, from public statements', () => {
     expect(ok(quotes)).toBe(true)
+
     expect(
       ok({ ...quotes, rows: [{ ...row, quotes: { a: row.quotes.a } }] })
     ).toBe(false)
+
     expect(
       ok({
         ...quotes,
         rows: [{ ...row, quotes: { ...row.quotes, c: row.quotes.a } }]
       })
     ).toBe(false)
+
     expect(ok({ ...quotes, provenance: 'simulated-users' })).toBe(false)
+
     expect(
       ok({ ...quotes, people: [quotes.people[0], quotes.people[0]] })
     ).toBe(false)
+
     expect(
       ok({
         ...quotes,
@@ -106,10 +113,12 @@ describe('quotes charts', () => {
 
   it('reuse verified quotes exactly, and date the ones checked for a post', () => {
     expect(quoteCharts.length).toBeGreaterThan(0)
+
     for (const { file, chart } of quoteCharts)
       for (const entry of chart.rows)
         for (const [key, quote] of Object.entries(entry.quotes)) {
           const where = { file, row: entry.label, key }
+
           // A checked quote was matched after it was said; one without a
           // check date must be one we already verified, from the same page.
           const ok = quote.checked
@@ -119,6 +128,7 @@ describe('quotes charts', () => {
                   statement.url === quote.href &&
                   statement.quote === quote.quote
               )
+
           expect({ ...where, ok }).toEqual({ ...where, ok: true })
         }
   })
@@ -127,6 +137,7 @@ describe('quotes charts', () => {
     const names = new Set(
       personas.map((persona) => persona.proxy.split(' · ')[0])
     )
+
     for (const { file, chart } of quoteCharts)
       for (const person of chart.people)
         expect({
@@ -141,15 +152,19 @@ describe('quotes charts', () => {
       const strings = dataStrings(chart)
       const paths = strings.map(([at]) => at)
       expect(paths).toContain('.rows[0].label')
+
       expect(paths).toContain(
         '.rows[0].quotes.' + chart.people[0].key + '.venue'
       )
+
       expect(paths.some((at) => at.endsWith('.quote'))).toBe(false)
       expect(paths.some((at) => at.endsWith('.name'))).toBe(false)
+
       const translated = translateData(
         chart,
         new Map(strings.map(([at, text]) => [at, `«${text}»`]))
       )
+
       expect(dataTranslationProblems(chart, translated)).toEqual([])
     }
   })
@@ -169,6 +184,7 @@ describe('map pairs', () => {
     ],
     pairs: [{ key: 'a-b', label: 'A vs B', points: ['a', 'b'], note: 'Apart' }]
   }
+
   const ok = (data: unknown) => mapDataSchema.safeParse(data).success
   const pair = map.pairs[0]!
 
@@ -178,6 +194,7 @@ describe('map pairs', () => {
     expect(ok({ ...map, pairs: [{ ...pair, points: ['a', 'a'] }] })).toBe(false)
     expect(ok({ ...map, pairs: [pair, pair] })).toBe(false)
     expect(ok({ ...map, hint: undefined })).toBe(false)
+
     expect(
       ok({ ...map, points: [map.points[0], { ...map.points[1], key: 'a' }] })
     ).toBe(false)
@@ -186,13 +203,16 @@ describe('map pairs', () => {
   it('place every committed pair from simulated profiles', () => {
     for (const { file, chart } of charts) {
       if (chart.kind !== 'map' || !chart.pairs) continue
+
       expect({ file, provenance: chart.provenance }).toEqual({
         file,
         provenance: 'simulated-users'
       })
+
       const names = new Set(
         personas.map((persona) => persona.proxy.split(' · ')[0])
       )
+
       for (const point of chart.points)
         expect({
           file,

@@ -37,4 +37,5 @@ export const publicPages = [
   path: string
   translated: boolean
 }[]
+
 export type PublicPageKey = (typeof publicPages)[number]['key']

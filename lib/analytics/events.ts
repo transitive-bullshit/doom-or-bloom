@@ -15,6 +15,7 @@ import {
   shareTargets
 } from '@/lib/sharing/share-caption'
 import { alignmentBuckets } from '@/lib/sharing/compare'
+
 const eventNames = [
   'assessment_started',
   'answer_classified',
@@ -40,7 +41,9 @@ const eventNames = [
   'self_placement_skipped',
   'result_feedback_submitted'
 ] as const
+
 export type EventName = (typeof eventNames)[number]
+
 const eventSchema = z.object({
   name: z.enum(eventNames),
   assessmentId: z.uuid(),
@@ -120,15 +123,20 @@ const eventSchema = z.object({
     interview_locale: touch.locale
   })
 })
+
 export type Event = z.infer<typeof eventSchema>
 export type EventProperties = Event['properties']
 export type Catalog = { prompts: Record<string, string>; resources: string[] }
+
 export function sanitizeEvent(raw: unknown, catalog: Catalog): Event | null {
   const result = eventSchema.safeParse(raw)
   if (!result.success) return null
+
   const event = result.data,
     p = event.properties
+
   if (p.prompt_id && !(p.prompt_id in catalog.prompts)) return null
+
   if (
     p.prompt_family &&
     ![...Object.values(catalog.prompts), 'clarification'].includes(
@@ -136,9 +144,11 @@ export function sanitizeEvent(raw: unknown, catalog: Catalog): Event | null {
     )
   )
     return null
+
   if (p.resource_id && !catalog.resources.includes(p.resource_id)) return null
   return event
 }
+
 export function makeEvent(
   state: Assessment,
   name: EventName,
@@ -147,8 +157,10 @@ export function makeEvent(
   const covered = Object.values(state.coverage).filter(
     (v) => v === 'assessed'
   ).length
+
   const x = state.result?.horizontal,
     y = state.result?.vertical
+
   return {
     name,
     assessmentId: state.id,
@@ -184,6 +196,7 @@ export function makeEvent(
     }
   }
 }
+
 export function transitionEvents(
   previous: Assessment,
   next: Assessment,
@@ -191,6 +204,7 @@ export function transitionEvents(
   requestId: string
 ) {
   const events: Event[] = []
+
   const add = (
     name: EventName,
     marker: string,
@@ -200,15 +214,19 @@ export function transitionEvents(
     if (next.eventMarkers.includes(key)) return
     next.eventMarkers.push(key)
     const extras: Partial<EventProperties> = { ...properties }
+
     if (['retry', 'skip', 'stop', 'dismiss'].includes(operation.type))
       extras.recovery_action = operation.type as
         | 'retry'
         | 'skip'
         | 'stop'
         | 'dismiss'
+
     events.push(makeEvent(next, name, extras))
   }
+
   const attempt = next.attempts.find((a) => a.id === requestId)
+
   if (operation.type === 'answer' && attempt) {
     const props: Partial<EventProperties> = {
       disposition: attempt.disposition,
@@ -225,27 +243,35 @@ export function transitionEvents(
       prompt_id: currentPrompt(previous).promptId,
       prompt_family: currentPrompt(previous).family
     }
+
     add('answer_classified', requestId, props)
+
     if (attempt.disposition !== 'usable' && next.status !== 'capped')
       add('answer_recovery_shown', requestId, props)
   }
+
   if (next.answers.length > 0) add('assessment_started', 'once')
   if (eligible(next)) add('results_unlocked', 'once')
+
   if (next.prompts.length > previous.prompts.length)
     add('question_routed', String(next.prompts.length), {
       prompt_id: currentPrompt(next).promptId,
       prompt_family: currentPrompt(next).family
     })
+
   if (!previous.recovery.paperclipShown && next.recovery.paperclipShown)
     add('paperclip_interlude_shown', 'once')
+
   if (operation.type === 'clarify')
     add('clarification_started', String(next.prompts.length), {
       vector: operation.vector
     })
+
   if (next.result && ['results', 'capped'].includes(next.status)) {
     add('results_viewed', String(next.result.evidenceRevision), {
       provisional: next.result.provisional
     })
+
     if (
       operation.type === 'answer' &&
       currentPrompt(previous).target &&
@@ -256,11 +282,14 @@ export function transitionEvents(
         vector: currentPrompt(previous).target
       })
   }
+
   if (next.status === 'capped')
     add('assessment_capped', 'once', { completion_reason: 'cap' })
+
   if (next.status === 'results' || (next.status === 'capped' && eligible(next)))
     add('assessment_completed', 'once', {
       completion_reason: next.status === 'capped' ? 'cap' : 'voluntary'
     })
+
   return events
 }

@@ -32,10 +32,12 @@ export function usePersistentAssessment(initial: OwnedAssessment) {
   const state = useRef(initial.assessment)
   const inFlight = useRef(false)
   const endpoint = `/api/assessments/${initial.assessment.id}`
+
   const persist = useCallback(
     (value: Assessment) => {
       state.current = value
       setRecord((previous) => ({ ...previous, assessment: value }))
+
       try {
         writeDraft(value.id, currentPrompt(value).id, value.draft)
       } catch {
@@ -44,30 +46,35 @@ export function usePersistentAssessment(initial: OwnedAssessment) {
     },
     [t]
   )
+
   const refresh = useCallback(async () => {
     const next = await api<OwnedAssessment>(endpoint)
     const assessment = assessmentSchema.parse(next.assessment)
     const saved = readPending(assessment.id)
     const op = next.operation
     const promptId = currentPrompt(assessment).id
+
     let draft =
       readDraft(assessment.id, promptId) ||
       (state.current.id === assessment.id &&
       currentPrompt(state.current).id === promptId
         ? state.current.draft
         : '')
+
     if (
       saved &&
       op?.requestKey === saved.requestKey &&
       op.status === 'succeeded'
     ) {
       draft = ''
+
       try {
         writePending(null, assessment.id)
         writeDraft(assessment.id, currentPrompt(assessment).id, '')
       } catch {
         /* State is already committed. */
       }
+
       setUncertain(null)
     } else if (
       saved &&
@@ -79,8 +86,10 @@ export function usePersistentAssessment(initial: OwnedAssessment) {
       } catch {
         /* A terminal operation is safe to rediscover. */
       }
+
       setUncertain(null)
     } else if (saved) setUncertain(saved)
+
     if (
       !draft &&
       op &&
@@ -89,25 +98,32 @@ export function usePersistentAssessment(initial: OwnedAssessment) {
       op.baseRevision === assessment.revision
     )
       draft = op.action.text
+
     const value = { ...assessment, draft }
     state.current = value
     setRecord({ ...next, assessment: value })
     return next
   }, [endpoint])
+
   useEffect(() => {
     queueMicrotask(() => {
       void api('/api/auth/get-session').catch(() => {})
+
       void refresh().catch((err) =>
         setNotice(userErrorMessage(root, err, t('loadFailed')))
       )
     })
   }, [refresh, root, t])
+
   const processing = record.operation?.status === 'running'
+
   useEffect(() => {
     if (!processing) return
+
     const timer = setInterval(() => {
       void refresh().catch(() => setNotice(t('connection')))
     }, 1500)
+
     return () => clearInterval(timer)
   }, [processing, refresh, t])
 
@@ -115,6 +131,7 @@ export function usePersistentAssessment(initial: OwnedAssessment) {
     if (inFlight.current || processing) return
     const before = state.current
     const previous = record.operation
+
     const input: Submission = uncertain ?? {
       assessmentId: before.id,
       expectedRevision: before.revision,
@@ -123,6 +140,7 @@ export function usePersistentAssessment(initial: OwnedAssessment) {
       retryOf: explicitRetry && previous ? previous.id : undefined,
       debug: true
     }
+
     if (
       uncertain &&
       JSON.stringify(uncertain.operation) !== JSON.stringify(operation)
@@ -130,22 +148,27 @@ export function usePersistentAssessment(initial: OwnedAssessment) {
       setNotice(t('confirmPrevious'))
       return
     }
+
     inFlight.current = true
     setSending(true)
     setNotice('')
     setUncertain(input)
+
     try {
       writePending(input, before.id)
     } catch {
       setNotice(t('keepTabOpen'))
     }
+
     try {
       const result = await api<OperationOutcome>(endpoint, {
         method: 'POST',
         body: JSON.stringify(input)
       })
+
       setRecord((previous) => ({ ...previous, operation: result.operation }))
       if (result.operation.status === 'running') return
+
       if (result.debug && result.provider) {
         await saveDebugOperation(before.id, {
           trace: result.debug,
@@ -155,32 +178,40 @@ export function usePersistentAssessment(initial: OwnedAssessment) {
           createdAt: new Date().toISOString()
         }).catch(() => setNotice(t('debugSaveFailed')))
       }
+
       try {
         writePending(null, before.id)
       } catch {
         /* Terminal state is on the server. */
       }
+
       setUncertain(null)
+
       if (result.operation.status === 'succeeded' && result.assessment) {
         const next = assessmentSchema.parse(result.assessment)
+
         if (next.revision >= state.current.revision) {
           persist({ ...next, draft: '' })
+
           transitionEvents(before, next, operation, input.requestKey).forEach(
             emitEvent
           )
         }
       }
+
       // Terminal failures are explained by the persistent operation alert,
       // including after reload. Keep notices for connection/storage problems.
       await refresh()
     } catch (err) {
       setNotice(userErrorMessage(root, err, t('unconfirmed')))
+
       if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
         try {
           writePending(null, before.id)
         } catch {
           /* Request was rejected before acceptance. */
         }
+
         setUncertain(null)
         await refresh().catch(() => {})
       }
@@ -190,6 +221,7 @@ export function usePersistentAssessment(initial: OwnedAssessment) {
       setSending(false)
     }
   }
+
   return {
     record,
     state: record.assessment,

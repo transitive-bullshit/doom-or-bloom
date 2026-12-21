@@ -44,10 +44,12 @@ export function LandscapePlot({
   const [hovered, setHovered] = useState<string | null>(null)
   const active = points.find((point) => point.key === (hovered ?? selected))!
   const corner = highlightQuadrant(points)
+
   const select = (key: string) => {
     setSelected(key)
     setHovered(null)
   }
+
   return (
     <div className='flex flex-col gap-3'>
       <p
@@ -83,6 +85,7 @@ export function LandscapePlot({
           {points.map((point, index) => {
             const isActive = point.key === active.key
             const left = point.side === 'left'
+
             return (
               <button
                 key={point.key}

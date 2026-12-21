@@ -31,6 +31,7 @@ const reference = (x: number, y: number, pdoom: number, hash: string) => ({
     samples: [{ x: x + 0.1, y, pdoom, wouldAnswer: true }]
   }
 })
+
 const store: ReferenceStore = {
   schemaVersion: 1,
   description: 'test',
@@ -73,6 +74,7 @@ const step = (
   },
   shownFrom
 })
+
 const record = (
   persona: string,
   style: AnswerStyle,
@@ -96,6 +98,7 @@ const record = (
     stopReason: 'test'
   }
 })
+
 const plan = { id: 'test', set: 'core', maxAnswers: 4, versions }
 
 // Automatic result at answer 4 with a stated 10% (vs 20%: about 2.25× off).
@@ -105,11 +108,13 @@ const unsure = record('casual-unsure', 'terse', [
   step(3, { x: 0.45 }),
   step(4, { x: 0.3, y: 0.7, pdoom: 0.1, pdoomSource: 'stated' }, 'automatic')
 ])
+
 // No automatic result: the last available result is scored (P(doom) 45%).
 const doomer = record('casual-doomer', 'brief', [
   step(1, null),
   step(2, { x: 0.2, y: 0.8, pdoom: 0.45, pdoomSource: 'inferred' })
 ])
+
 const failed = record('casual-doomer', 'terse', [], { failed: true })
 
 test('the scored result is the automatic one, else the last one available', () => {
@@ -120,6 +125,7 @@ test('the scored result is the automatic one, else the last one available', () =
 
 test('a run is scored against the consensus by style and group', () => {
   const score = scoreRun(plan, [unsure, doomer, failed], store)
+
   expect(score.overall).toMatchObject({
     interviews: 3,
     failed: 1,
@@ -141,22 +147,27 @@ test('a run is scored against the consensus by style and group', () => {
       within2x: 1
     }
   })
+
   expect(Object.keys(score.byStyle).sort()).toEqual(['brief', 'terse'])
   expect(score.byStyle.terse).toMatchObject({ interviews: 2, failed: 1 })
   expect(score.byGroup.casual!.interviews).toBe(3)
+
   // After answer 1 only casual-unsure had a result, 0.5 from its reference.
   expect(score.byAnswer[0]).toMatchObject({
     answers: 1,
     n: 1,
     x: expect.closeTo(0.5)
   })
+
   expect(score.byAnswer.map((point) => point.answers)).toEqual([1, 2, 3, 4])
   expect(score.byReference.r2!.x.mae).toBeCloseTo(0.1)
   expect(score.byReference.r4!.pdoom.n).toBe(0)
+
   expect(score.references).toMatchObject({
     missing: [],
     stale: ['casual-doomer r2', 'casual-doomer r3']
   })
+
   expect(score.retest.x).toBeNull()
   expect(renderScore(score)).toContain('| style: terse | 2 (1 failed) |')
 })
@@ -169,6 +180,7 @@ test('range-only public statements remain in shown, error and paired metrics', (
       'automatic'
     )
   ])
+
   const outside = record('casual-doomer', 'brief', [
     step(
       1,
@@ -176,7 +188,9 @@ test('range-only public statements remain in shown, error and paired metrics', (
       'automatic'
     )
   ])
+
   const score = scoreRun(plan, [range, outside], store)
+
   expect(score.overall.pdoom).toMatchObject({
     shown: 2,
     stated: 2,
@@ -185,6 +199,7 @@ test('range-only public statements remain in shown, error and paired metrics', (
     bias: expect.closeTo((logit(0.3) - logit(0.5)) / 2),
     within2x: 1
   })
+
   expect(score.byAnswer[0]!.within2x).toBe(1)
   const compared = compareRuns([range], [range], store)
   expect(compared.overall.pdoom).toMatchObject({ n: 1, a: 0, b: 0 })
@@ -201,6 +216,7 @@ test('repeated interviews report retest variability', () => {
         repeat
       }
     )
+
   const score = scoreRun(
     plan,
     [
@@ -211,11 +227,13 @@ test('repeated interviews report retest variability', () => {
     ],
     store
   )
+
   expect(score.retest.x).toMatchObject({
     personas: 2,
     withinSd: expect.closeTo(Math.sqrt(0.005)),
     maxRange: expect.closeTo(0.1)
   })
+
   expect(score.retest.pdoom).toMatchObject({ withinSd: 0 })
 })
 
@@ -223,11 +241,14 @@ test('two runs are compared pairwise with a seeded bootstrap interval', () => {
   const better = record('casual-unsure', 'terse', [
     step(1, { x: 0.4, y: 0.6, pdoom: 0.2 }, 'automatic')
   ])
+
   const extra = record('casual-doomer', 'detailed', [
     step(1, { x: 0.1 }, 'automatic')
   ])
+
   const comparison = compareRuns([unsure, doomer], [better, extra], store)
   expect(comparison.unpaired).toBe(2)
+
   expect(comparison.overall).toMatchObject({
     pairs: 1,
     x: {
@@ -242,13 +263,16 @@ test('two runs are compared pairwise with a seeded bootstrap interval', () => {
     within2x: { a: 0, b: 1 },
     withoutResult: { a: 0, b: 0 }
   })
+
   expect(comparison.overall.x.ci).toEqual([
     expect.closeTo(-0.1),
     expect.closeTo(-0.1)
   ])
+
   expect(compareRuns([unsure, doomer], [better, extra], store)).toEqual(
     comparison
   )
+
   expect(renderComparison(comparison, { a: 'base', b: 'next' })).toContain(
     '| overall | x | 0.100 | 0.000 | 1 | -0.100 |'
   )

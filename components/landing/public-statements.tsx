@@ -27,9 +27,11 @@ export function PublicStatements({
 }) {
   const t = useTranslations('Persona')
   const tag = languageTag(useLocale())
+
   const verified = statements.statements
     .map((statement) => statement.verified)
     .toSorted()[0]!
+
   return (
     <section
       data-slot='public-statements'

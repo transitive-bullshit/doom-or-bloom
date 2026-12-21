@@ -9,11 +9,13 @@ import {
 } from './catalog-snapshot'
 
 const roots: string[] = []
+
 const root = () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'catalog-snapshot-'))
   roots.push(dir)
   return dir
 }
+
 afterEach(() => {
   for (const dir of roots.splice(0))
     rmSync(dir, { recursive: true, force: true })
@@ -27,6 +29,7 @@ const summary = (slug: string) =>
     recordedSources: [],
     result: { horizontal: { value: 0.5 } }
   }) as unknown as CatalogSnapshotInput['summaries'][number]
+
 const profile = (slug: string) => ({
   slug,
   assessmentId: `assessment-${slug}`,
@@ -36,6 +39,7 @@ const profile = (slug: string) => ({
   result: { horizontal: { value: 0.5 } },
   answers: [{ id: 'a1', promptId: 'p1', question: 'Q?', answer: 'A.' }]
 })
+
 const input: CatalogSnapshotInput = {
   summaries: [summary('featured'), summary('other')],
   featuredSlugs: ['featured'],
@@ -89,13 +93,16 @@ test('a snapshot reads back for its own database only', () => {
 test('a rewrite replaces the whole snapshot', () => {
   const dir = root()
   writeCatalogSnapshot(dir, input, 'db-a')
+
   writeCatalogSnapshot(
     dir,
     { ...input, profiles: [profile('featured')] },
     'db-c'
   )
+
   const snapshot = readCatalogSnapshot(dir, 'db-c')!
   expect(snapshot.slugs).toEqual(['featured'])
+
   expect(readdirSync(path.join(dir, 'catalog-snapshot', 'profiles'))).toEqual([
     'featured.json.gz'
   ])

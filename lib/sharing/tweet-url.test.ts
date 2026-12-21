@@ -9,6 +9,7 @@ test('recognizes tweet permalinks without treating profiles or lookalike hosts a
     'https://x.com/i/web/status/2098811563415150910'
   ])
     expect(tweetIdFromUrl(url)).toBe('2098811563415150910')
+
   for (const url of [
     'https://x.com/sama',
     'https://x.com/sama/status/not-a-post',

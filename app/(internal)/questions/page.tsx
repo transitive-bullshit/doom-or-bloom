@@ -8,6 +8,7 @@ export default async function QuestionsPage() {
   await connection()
   if (!localDebugAvailable()) notFound()
   const bundle = loadBundle()
+
   return (
     <QuestionsInspector
       prompts={bundle.prompts}

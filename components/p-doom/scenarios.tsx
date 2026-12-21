@@ -24,6 +24,7 @@ export function Scenarios({
   lang: string
 }) {
   const t = useTranslations('PdoomHub')
+
   return (
     <div lang='en' className='flex flex-col gap-10'>
       <p>

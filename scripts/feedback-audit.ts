@@ -17,10 +17,12 @@ import { inspectionDatabaseUrl } from './inspection-env'
 
 const usage =
   'Usage: pnpm feedback:audit [--production] [--since=2026-10-01] [--sample=40] [--seed=1]'
+
 function fail(message: string): never {
   console.error(`${message}\n${usage}`)
   process.exit(1)
 }
+
 const { values } = (() => {
   try {
     return parseArgs({
@@ -35,11 +37,15 @@ const { values } = (() => {
     return fail(err instanceof Error ? err.message : 'Invalid options')
   }
 })()
+
 const sample = Number(values.sample)
 const seed = Number(values.seed)
+
 if (!Number.isInteger(sample) || sample < 0 || sample > 500)
   fail('--sample must be an integer from 0 to 500')
+
 if (!Number.isInteger(seed)) fail('--seed must be an integer')
+
 if (values.since && Number.isNaN(Date.parse(values.since)))
   fail('--since must be a date, e.g. 2026-10-01')
 
@@ -49,6 +55,7 @@ globalThis.fetch = () => {
 }
 
 const target = values.production ? 'production' : 'local'
+
 const url = (() => {
   try {
     return new URL(inspectionDatabaseUrl(target))
@@ -57,18 +64,22 @@ const url = (() => {
     return fail(err instanceof Error ? err.message : 'Invalid configuration')
   }
 })()
+
 url.searchParams.set(
   'options',
   '-c default_transaction_read_only=on -c statement_timeout=15000'
 )
+
 const pool = new Pool({
   connectionString: url.toString(),
   max: 1,
   connectionTimeoutMillis: 10_000,
   application_name: 'doom-or-bloom-feedback-audit'
 })
+
 try {
   const rows = await loadFeedback(pool, values.since ?? null)
+
   const records = rows.map((row) => {
     try {
       return feedbackRecord(row)
@@ -76,19 +87,25 @@ try {
       throw new Error(`Feedback ${row.id} does not match the current contract`)
     }
   })
+
   const audit = auditFeedback(records, { sample, seed })
+
   const directory = path.resolve(
     'eval/runs/feedback-audit',
     `${new Date().toISOString().replace(/[:.]/g, '-')}-${target}`
   )
+
   mkdirSync(directory, { recursive: true, mode: 0o700 })
+
   const write = (name: string, content: string) =>
     writeFileSync(path.join(directory, name), content, { mode: 0o600 })
+
   const title = `Feedback audit (${target}${values.since ? ` since ${values.since}` : ''})`
   write('summary.json', `${JSON.stringify(audit.summary, null, 2)}\n`)
   write('summary.md', renderSummary(audit.summary, title))
   write('disagreements.md', renderDisagreements(audit.sample))
   const { feedback, agreement, selfPlacement, disagreements } = audit.summary
+
   console.log(
     [
       `${title}: ${feedback.rows} feedback entries on ${feedback.ratedResults} rated results (${feedback.assessments} assessments).`,
@@ -101,6 +118,7 @@ try {
   // Database and parser messages can quote data; report only their codes.
   const code =
     err && typeof err === 'object' && 'code' in err ? String(err.code) : null
+
   console.error(
     code === '42P01'
       ? `The ${target} database has no assessment_feedback table yet; apply the migrations first.`
@@ -108,6 +126,7 @@ try {
         ? err.message
         : `Feedback audit failed (${code ?? (err instanceof Error ? err.name : 'unknown error')}).`
   )
+
   process.exitCode = 1
 } finally {
   await pool.end()

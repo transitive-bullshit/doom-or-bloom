@@ -15,10 +15,12 @@ test('preview auth uses exact deployment and branch hosts, not production', () =
     ...preview,
     BETTER_AUTH_URL: 'https://production.example'
   })
+
   expect(config.origins).toEqual([
     `https://${preview.VERCEL_URL}`,
     `https://${preview.VERCEL_BRANCH_URL}`
   ])
+
   expect(config.baseURL).toEqual({
     allowedHosts: [preview.VERCEL_URL, preview.VERCEL_BRANCH_URL],
     protocol: 'https',
@@ -42,6 +44,7 @@ test('preview branch alias is optional and duplicate hosts are deduplicated', ()
   expect(
     authUrls({ ...preview, VERCEL_BRANCH_URL: undefined }).origins
   ).toEqual([`https://${preview.VERCEL_URL}`])
+
   expect(
     authUrls({ ...preview, VERCEL_BRANCH_URL: preview.VERCEL_URL }).origins
   ).toEqual([`https://${preview.VERCEL_URL}`])
@@ -58,6 +61,7 @@ test('production and development keep their explicit auth URL', () => {
     origins: ['https://app.example'],
     baseURL: 'https://app.example'
   })
+
   expect(() => authUrls({ VERCEL_ENV: 'production' })).toThrow(
     'BETTER_AUTH_URL'
   )
@@ -65,11 +69,13 @@ test('production and development keep their explicit auth URL', () => {
 
 test('preview mutation guard accepts configured origins and rejects spoofed or absent origins', () => {
   for (const [key, value] of Object.entries(preview)) vi.stubEnv(key, value)
+
   for (const origin of authUrls().origins) {
     expect(hasTrustedOrigin(new Request(origin, { headers: { origin } }))).toBe(
       true
     )
   }
+
   for (const origin of [
     'https://unrelated.vercel.app',
     'https://production.example',
@@ -84,6 +90,7 @@ test('preview mutation guard accepts configured origins and rejects spoofed or a
       )
     ).toBe(false)
   }
+
   expect(hasTrustedOrigin(new Request(`https://${preview.VERCEL_URL}`))).toBe(
     false
   )

@@ -22,6 +22,7 @@ describe('shareCaption', () => {
     expect(shareCaption({ risk: { source: 'inferred', token: '≈8%' } })).toBe(
       'Doom or Bloom reads my P(doom) as ~8%\n\nWhere do you land?'
     )
+
     expect(
       shareCaption({ risk: { source: 'inferred', token: '<1%' } })
     ).toContain('as under 1%')
@@ -36,6 +37,7 @@ describe('shareCaption', () => {
     ).toBe(
       'Just mapped my AI worldview. It lands closest to Tyler Cowen\n\nWhere do you land?'
     )
+
     expect(shareCaption({})).toBe(
       'Just mapped my AI worldview in about 3 minutes\n\nWhere do you land?'
     )
@@ -43,6 +45,7 @@ describe('shareCaption', () => {
 
   it('is one whole message per language', () => {
     const t = testTranslator('es')
+
     expect(
       caption(t, {
         risk: { source: 'inferred', token: '<1%' },
@@ -51,6 +54,7 @@ describe('shareCaption', () => {
     ).toBe(
       'Doom or Bloom estima mi P(doom) en menos del 1% y mi visión de la IA se parece más a la de Andrej Karpathy\n\n¿Dónde te ubicas?'
     )
+
     expect(caption(t, {})).toBe(
       'Acabo de mapear mi visión de la IA en unos 3 minutos\n\n¿Dónde te ubicas?'
     )
@@ -61,8 +65,10 @@ describe('shareCaption', () => {
       risk: { source: 'stated', token: 'somewhere between 10% and 20%' },
       closest: 'Jürgen Schmidhuber'
     })
+
     // X counts a link as 23 characters; Bluesky counts the whole URL.
     expect(caption.length + 25).toBeLessThanOrEqual(280)
+
     expect(
       caption.length +
         2 +
@@ -76,6 +82,7 @@ describe('share links', () => {
     expect(shareUrl('https://www.doom-or-bloom.com/', 'copy_link')).toBe(
       'https://www.doom-or-bloom.com/?ref=share-copy-link'
     )
+
     expect(
       shareUrl('https://www.doom-or-bloom.com/public/assessments/abc', 'x')
     ).toBe('https://www.doom-or-bloom.com/public/assessments/abc?ref=share-x')
@@ -83,12 +90,15 @@ describe('share links', () => {
 
   it('builds each composer URL', () => {
     const link = 'https://www.doom-or-bloom.com/?ref=share-x'
+
     expect(intentUrl('x', 'Hi', link)).toBe(
       `https://x.com/intent/post?text=Hi&url=${encodeURIComponent(link)}`
     )
+
     expect(intentUrl('bluesky', 'Hi', link)).toContain(
       encodeURIComponent(`Hi\n\n${link}`)
     )
+
     expect(intentUrl('linkedin', 'Hi', link)).not.toContain('Hi')
   })
 })

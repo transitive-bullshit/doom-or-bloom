@@ -51,6 +51,7 @@ export async function loadFeedback(
      order by f.created_at, f.id`,
     [since]
   )
+
   return rows
 }
 
@@ -99,10 +100,13 @@ const doomContext =
 export function feedbackRecord(row: FeedbackRow): FeedbackRecord {
   const state = assessmentSchema.parse(row.snapshot)
   const result = row.has_result ? state.result : null
+
   const agreement =
     row.kind === 'agreement' ? agreementPayloadSchema.parse(row.payload) : null
+
   const recomputed = result ? shownResult(result) : null
   const recorded = agreement?.shown
+
   const candidates = experimentCandidates({
     completeParticipantEvidence: state.answers.map((answer) => ({
       id: answer.id,
@@ -112,6 +116,7 @@ export function feedbackRecord(row: FeedbackRow): FeedbackRecord {
     })),
     activeSupport: []
   })
+
   return {
     id: row.id,
     assessmentId: row.assessment_id,
@@ -144,6 +149,7 @@ export function feedbackRecord(row: FeedbackRow): FeedbackRecord {
     // Like conversationTurns: rejected replies first, then the accepted answer.
     transcript: state.prompts.map((prompt) => {
       const answer = state.answers.find((a) => a.promptInstanceId === prompt.id)
+
       return {
         question: answer?.promptText ?? prompt.text,
         replies: [
@@ -171,6 +177,7 @@ export function feedbackRecord(row: FeedbackRow): FeedbackRecord {
 
 const lengthBucket = (words: number[]) => {
   const typical = median(words)
+
   return typical === null
     ? 'no accepted answers'
     : typical < 10
@@ -204,6 +211,7 @@ const disagreementGap = 0.25
 function agreementRate(records: FeedbackRecord[]) {
   const ratings = records.flatMap((r) => (r.agreement ? [r.agreement] : []))
   const notQuite = ratings.filter((a) => a.rating === 'not_quite').length
+
   return {
     n: ratings.length,
     yes: ratings.length - notQuite,
@@ -218,8 +226,10 @@ function breakdown<T>(
   summarize: (records: FeedbackRecord[]) => T
 ) {
   const groups = new Map<string, FeedbackRecord[]>()
+
   for (const record of records)
     groups.set(key(record), [...(groups.get(key(record)) ?? []), record])
+
   return Object.fromEntries(
     [...groups]
       .sort(([a], [b]) => a.localeCompare(b))
@@ -232,7 +242,9 @@ function placementErrors(records: FeedbackRecord[], axis: 'x' | 'y') {
     const gap = r.selfPlacement ? placementGap(r.selfPlacement, axis) : null
     return gap === null ? [] : [gap]
   })
+
   const absolute = gaps.map(Math.abs)
+
   return {
     n: gaps.length,
     // Signed: positive means the answers placed them higher than they did.
@@ -252,21 +264,28 @@ export function auditFeedback(
 ) {
   const bucket = (r: FeedbackRecord) => lengthBucket(r.answerWords)
   const region = (r: FeedbackRecord) => outlookRegion(r.shown?.x ?? null)
+
   const notQuite = records.flatMap((r) =>
     r.agreement?.rating === 'not_quite' ? [r.agreement] : []
   )
+
   // One entry per rated result, however many kinds of feedback it received.
   const results = new Map<string, FeedbackRecord[]>()
+
   for (const record of records) {
     const key = `${record.assessmentId}:${record.evidenceRevision}`
     results.set(key, [...(results.get(key) ?? []), record])
   }
+
   const displayed = (group: FeedbackRecord[]) =>
     group.find((r) => r.shown?.recordedAtRating)?.shown ?? group[0]!.shown
+
   const stated = [...results.values()].filter((g) => g[0]!.statedPdoom.length)
+
   const shownVsStated = stated.map((group) => {
     const statement = group[0]!.statedPdoom.at(-1)!
     const shown = displayed(group)?.pdoom ?? null
+
     return {
       shown,
       source: displayed(group)?.pdoomSource ?? null,
@@ -276,6 +295,7 @@ export function auditFeedback(
           : Math.abs(logit(shown) - logit((statement.low + statement.high) / 2))
     }
   })
+
   const disagreements = [...results.values()].filter((group) =>
     group.some(
       (r) =>
@@ -288,7 +308,9 @@ export function auditFeedback(
           ))
     )
   )
+
   const random = seededRandom(seed)
+
   for (let i = disagreements.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1))
     ;[disagreements[i], disagreements[j]] = [
@@ -296,6 +318,7 @@ export function auditFeedback(
       disagreements[i]!
     ]
   }
+
   const summary = {
     feedback: {
       rows: records.length,
@@ -344,6 +367,7 @@ export function auditFeedback(
       sampled: Math.min(sample, disagreements.length)
     }
   }
+
   return {
     summary,
     sample: disagreements
@@ -351,14 +375,18 @@ export function auditFeedback(
       .map((group) => ({ records: group, shown: displayed(group) }))
   }
 }
+
 export type FeedbackAudit = ReturnType<typeof auditFeedback>
 
 const f = (value: number | null, digits = 2) =>
   value === null ? '–' : value.toFixed(digits)
+
 const count = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`
+
 const pct = (value: number | null) =>
   value === null ? '–' : `${Math.round(value * 100)}%`
+
 const table = (headers: string[], rows: Array<Array<string | number>>) =>
   [
     `| ${headers.join(' | ')} |`,
@@ -382,6 +410,7 @@ export function renderSummary(
         pct(r.rate)
       ])
     )
+
   const errors = (name: string, e: ReturnType<typeof placementErrors>) => [
     name,
     e.n,
@@ -390,7 +419,9 @@ export function renderSummary(
     f(e.medianAbsolute),
     pct(e.beyond02)
   ]
+
   const { feedback, agreement, aspects, selfPlacement, statedPdoom } = summary
+
   return [
     `# ${title}`,
     '',
@@ -459,6 +490,7 @@ export function renderDisagreements(sample: FeedbackAudit['sample']) {
     'Private participant text: keep this file local and do not paste it into external services.',
     ...sample.flatMap(({ records: group, shown }, i) => {
       const first = group[0]!
+
       return [
         '',
         `## ${i + 1}. Assessment ${first.assessmentId}, evidence revision ${first.evidenceRevision}`,

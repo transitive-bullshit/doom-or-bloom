@@ -29,8 +29,10 @@ const { values } = parseArgs({
 
 const since = values['changed-since']
 const cutoff = since === undefined ? null : new Date(since)
+
 if (cutoff && !Number.isFinite(cutoff.getTime()))
   throw new Error(`--changed-since needs an ISO date or time, not "${since}"`)
+
 if (cutoff && values.url?.length)
   throw new Error('Use either --url or --changed-since, not both')
 
@@ -41,18 +43,23 @@ async function sitemap() {
 }
 
 const key = await fetch(indexNowKeyLocation)
+
 if (!key.ok || (await key.text()).trim() !== indexNowKey)
   throw new Error(`${indexNowKeyLocation} does not serve the IndexNow key yet`)
+
 const urls = values.url?.length
   ? values.url
   : cutoff
     ? changedSince(await sitemap(), cutoff).map(({ url }) => url)
     : (await sitemap()).map(({ url }) => url)
+
 const payloads = indexNowPayloads(urls)
 const count = payloads.reduce((sum, payload) => sum + payload.urlList.length, 0)
 const scope = cutoff ? ` changed since ${cutoff.toISOString()}` : ''
+
 for (const payload of payloads)
   for (const url of payload.urlList) console.log(url)
+
 if (count === 0) {
   console.log(`No URLs${scope} to submit.`)
 } else if (values['dry-run']) {
@@ -62,6 +69,7 @@ if (count === 0) {
 } else {
   const results = await submitToIndexNow(urls)
   console.log(`Submitted ${count} URLs${scope}:`)
+
   for (const { endpoint, status } of results) {
     const { accepted, meaning } = indexNowStatus(status)
     console.log(`  ${endpoint}: HTTP ${status} (${meaning})`)

@@ -14,11 +14,14 @@ export function hubCsv(
   statements: typeof publicPdoomStatements = publicPdoomStatements
 ) {
   const { rows, asOf } = hubContent(people, statements)
+
   const bySlug = new Map(
     people.map((person) => [person.slug, statements[person.id]])
   )
+
   const records = rows.map((row) => {
     const statement = row.token === null ? undefined : bySlug.get(row.slug)
+
     return [
       row.name,
       row.token === null ? 'no_number' : 'stated',
@@ -36,6 +39,7 @@ export function hubCsv(
       asOf
     ]
   })
+
   return (
     [
       [

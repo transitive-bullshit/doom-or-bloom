@@ -6,6 +6,7 @@ import { diagnosticContext } from '../server/diagnostic-context'
 const { handler } = vi.hoisted(() => ({
   handler: vi.fn<(request: Request) => Promise<Response>>()
 }))
+
 vi.mock('./server', () => ({ getAuth: () => ({ handler }) }))
 vi.mock('./origin', () => ({ hasTrustedOrigin: () => false }))
 
@@ -14,15 +15,18 @@ test('auth logging returns the exact redirect and cookies and keeps the origin g
     status: 302,
     headers: { location: '/assessments', 'set-cookie': 'session=private' }
   })
+
   handler.mockImplementationOnce(async () => {
     expect(diagnosticContext()?.route).toBe('/api/auth/[...all]')
     return response
   })
+
   expect(
     await GET(
       new Request('https://example.com/api/auth/callback/twitter?code=secret')
     )
   ).toBe(response)
+
   expect(
     (
       await POST(
@@ -30,6 +34,7 @@ test('auth logging returns the exact redirect and cookies and keeps the origin g
       )
     ).status
   ).toBe(403)
+
   expect(handler).toHaveBeenCalledTimes(1)
   expect(diagnosticContext()).toBeUndefined()
 })
@@ -39,11 +44,14 @@ test('auth errors retain response and exception identity without logging OAuth v
     { event: 'auth_request_failed', severity: 'warn' },
     { event: 'auth_request_failed', severity: 'error' }
   )
+
   const response = new Response('private-body', { status: 401 })
   handler.mockResolvedValueOnce(response)
+
   const request = new Request(
     'https://example.com/api/auth/callback/twitter?code=private-code'
   )
+
   expect(await GET(request)).toBe(response)
   const error = new Error('private-secret')
   handler.mockRejectedValueOnce(error)

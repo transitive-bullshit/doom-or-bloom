@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { questionSchema, vectorSchema } from '@/lib/assessment/schema'
+
 const templateIds = [
   'presence',
   'horizon',
@@ -24,7 +25,9 @@ export const questionTemplatesSchema = z.strictObject({
   status: z.enum(['draft', 'reviewed']),
   questions: z.record(z.enum(templateIds), questionSchema)
 })
+
 export type QuestionTemplates = z.infer<typeof questionTemplatesSchema>
+
 const id = z
   .string()
   .regex(/^[a-z0-9][a-z0-9._-]+$/)
@@ -59,7 +62,9 @@ export const promptSchema = z.strictObject({
   // gap between a self-placement and its result offers `placement` prompts.
   trigger: z.enum(['split_outlook', 'placement']).optional()
 })
+
 export type Prompt = z.infer<typeof promptSchema>
+
 export const rubricSchema = z.strictObject({
   version: z.string(),
   status: z.enum(['draft', 'reviewed']),
@@ -98,7 +103,9 @@ export const rubricSchema = z.strictObject({
     levels: z.array(z.string()).min(2).max(6)
   })
 })
+
 export type Rubric = z.infer<typeof rubricSchema>
+
 export const referenceSchema = z.strictObject({
   id,
   kind: z.enum(['entity', 'event', 'publication']),
@@ -121,7 +128,9 @@ export const referenceSchema = z.strictObject({
     )
     .min(1)
 })
+
 export type Reference = z.infer<typeof referenceSchema> & { summary: string }
+
 const conditionSchema = z.strictObject({
   vector: vectorSchema,
   min: z.number().min(0).max(1).optional(),
