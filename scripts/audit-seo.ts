@@ -71,10 +71,10 @@ for (const path of paths) {
   const meta = Object.fromEntries(
     $('head meta')
       .toArray()
-      .map((element) => [
-        $(element).attr('name') ?? $(element).attr('property'),
-        $(element).attr('content')
-      ])
+      .flatMap<[string, string | undefined]>((element) => {
+        const name = $(element).attr('name') ?? $(element).attr('property')
+        return name === undefined ? [] : [[name, $(element).attr('content')]]
+      })
   )
 
   pages.push({
@@ -113,10 +113,10 @@ const images = []
 for (const url of new Set(
   pages
     .flatMap((p) => [p.meta['og:image'], p.meta['twitter:image']])
-    .filter(Boolean)
+    .filter((url): url is string => Boolean(url))
 )) {
   const response = await fetchPage(
-    url!
+    url
       .replace('https://doom-or-bloom.com', origin)
       .replace('https://www.doom-or-bloom.com', origin)
   )
