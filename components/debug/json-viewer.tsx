@@ -106,7 +106,7 @@ function JsonNode({
       property === 'answers' && isJevAnswerRecord(value)
         ? orderAnswerEntries(value, answerOrder)
         : object
-          ? Object.entries(value).filter(
+          ? Object.entries(value as Record<string, unknown>).filter(
               ([, child]) => array || child !== undefined
             )
           : [],

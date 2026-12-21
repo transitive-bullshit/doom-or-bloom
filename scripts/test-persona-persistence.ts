@@ -383,12 +383,16 @@ try {
   })
 
   const failureOperation = (
-    await pool.query(
+    await pool.query<{
+      status: string
+      diagnostics: { pendingAnswer?: unknown }
+    }>(
       'SELECT status, diagnostics FROM assessment_operations WHERE assessment_id = $1',
       [failureRun.id]
     )
   ).rows[0]
 
+  assert.ok(failureOperation)
   assert.equal(failureOperation.status, 'failed')
 
   assert.equal(
@@ -424,11 +428,11 @@ try {
 
   assert.equal(
     (
-      await pool.query(
+      await pool.query<{ status: string }>(
         'SELECT status FROM assessment_operations WHERE assessment_id = $1',
         [expiredRun.id]
       )
-    ).rows[0].status,
+    ).rows[0]?.status,
     'interrupted'
   )
 

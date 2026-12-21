@@ -55,7 +55,7 @@ function failure(response: Response, phase: string, logs: string[]) {
   })
 
   expect(response.headers.get('X-Request-ID')).toBeTruthy()
-  return JSON.parse(raw)
+  return JSON.parse(raw) as { error: { cause: { code: string }; code: string } }
 }
 
 test('retired client-authoritative assessment API cannot run inference', async () => {

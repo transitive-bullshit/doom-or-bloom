@@ -53,14 +53,16 @@ const captureDirectory = argument('captures')
 const only = argument('url')
 const refresh = process.argv.includes('--refresh')
 
-const resources: Array<{
+type Resource = {
   url: string
   title?: string
   summary?: string
   question?: string
-}> = JSON.parse(
+}
+
+const resources = JSON.parse(
   await readFile('content/releases/0.4.0-draft/resources.json', 'utf8')
-)
+) as Resource[]
 
 const localStore = createLocalJourneyStore(process.cwd())
 const live = (await localStore.list()).find((run) => run.mode === 'live')
@@ -76,18 +78,18 @@ for (const personaId of live?.personaIds ?? []) {
 
 for (const persona of personas) resources.push(...persona.sources)
 
-const previous: Record<string, Preview> = JSON.parse(
+const previous = JSON.parse(
   await readFile('lib/sharing/resource-previews.json', 'utf8').catch(() => '{}')
-)
+) as Record<string, Preview>
 
-const overrides: Record<
-  string,
-  { image?: string; preferScreenshot?: boolean; note: string }
-> = JSON.parse(
+const overrides = JSON.parse(
   await readFile('lib/sharing/resource-preview-overrides.json', 'utf8').catch(
     () => '{}'
   )
-)
+) as Record<
+  string,
+  { image?: string; preferScreenshot?: boolean; note: string }
+>
 
 const unique = new Map(
   resources

@@ -20,13 +20,13 @@ export function generateMetadata() {
   return publicPageMetadata('about')
 }
 
-const external = (href: string, rel = 'noopener noreferrer') =>
+const external = (href: string) =>
   function ExternalLink(chunks: ReactNode) {
     return (
       <a
         className='underline underline-offset-4'
         href={href}
-        rel={rel.includes('noreferrer') ? rel : `${rel} noreferrer`}
+        rel='noopener noreferrer'
         target='_blank'
       >
         {chunks}

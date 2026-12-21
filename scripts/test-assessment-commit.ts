@@ -116,12 +116,12 @@ try {
     if (mode === 'before') assert.deepEqual(after, before)
     else assert.equal(after.revision, 1)
 
-    const snapshots = await pool.query(
+    const snapshots = await pool.query<{ count: string }>(
       'SELECT count(*) AS count FROM assessment_snapshots WHERE assessment_id=$1',
       [id]
     )
 
-    assert.equal(Number(snapshots.rows[0].count), mode === 'before' ? 1 : 2)
+    assert.equal(Number(snapshots.rows[0]?.count), mode === 'before' ? 1 : 2)
   }
 
   assert.equal(calls, 2)

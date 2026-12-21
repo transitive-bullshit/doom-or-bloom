@@ -1,3 +1,4 @@
+import type { Participant } from './participant'
 import { expectDiagnostics } from '@/tests/helpers/diagnostics'
 import { expect, test } from 'vitest'
 import { createOpenAIParticipant, participantRequest } from './participant'
@@ -272,9 +273,7 @@ test('a failed shared interpretation resumes the saved answer without generating
 
   const participant = {
     model: 'test-participant',
-    async generate(
-      input: Parameters<import('./participant').Participant['generate']>[0]
-    ) {
+    async generate(input: Parameters<Participant['generate']>[0]) {
       return {
         promptInstanceId: input.prompt.id,
         request: participantRequest(input),

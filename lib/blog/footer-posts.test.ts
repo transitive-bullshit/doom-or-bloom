@@ -5,7 +5,11 @@ import { footerPosts } from './footer-posts'
 import { blogPost, isTranslated, postTranslation } from './posts'
 
 const footer = (locale: string) =>
-  JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')).Footer.posts
+  (
+    JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8')) as {
+      Footer: { posts: Record<string, string> }
+    }
+  ).Footer.posts
 
 describe('footer posts', () => {
   it('names published posts and knows which are translated', () => {

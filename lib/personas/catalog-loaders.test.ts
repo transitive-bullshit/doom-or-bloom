@@ -152,10 +152,11 @@ test('a deployment without its snapshot warns once and reads Postgres', async ()
   await data.loadPersonaComparisons()
   expect(repository.selectedProfile).toHaveBeenCalledOnce()
 
-  expect(reads.mock.calls.map(([line]) => JSON.parse(line).read)).toEqual([
-    'profile',
-    'comparisons'
-  ])
+  expect(
+    reads.mock.calls.map(
+      ([line]) => (JSON.parse(line) as { read: string }).read
+    )
+  ).toEqual(['profile', 'comparisons'])
 })
 
 test('an unavailable comparison catalog is logged and left empty', async () => {

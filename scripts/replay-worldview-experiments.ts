@@ -60,7 +60,7 @@ const file = 'eval/development/worldview-experiments.json'
 
 const previous = await readFile(file, 'utf8')
   .then((text) => experimentReplaySchema.parse(JSON.parse(text)))
-  .catch((err) => {
+  .catch((err: unknown) => {
     if (err instanceof Error && 'code' in err && err.code === 'ENOENT')
       return null
 
