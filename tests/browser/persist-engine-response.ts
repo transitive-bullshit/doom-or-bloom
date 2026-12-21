@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Pool } from 'pg'
+import { z } from 'zod'
 import { databaseUrl } from '../../lib/db/config'
 import { submitSchema } from '../../lib/assessments/contracts'
 import { assessmentRepository } from '../../lib/assessments/repository'
@@ -14,7 +15,15 @@ assert.ok(new URL(connectionString).pathname.endsWith('_test'))
 const pool = new Pool({ connectionString })
 
 try {
-  const input = JSON.parse(readFileSync(0, 'utf8'))
+  const input = z
+    .object({
+      ownerId: z.string(),
+      submission: z.unknown(),
+      response: z.unknown(),
+      draft: z.unknown().optional()
+    })
+    .parse(JSON.parse(readFileSync(0, 'utf8')))
+
   const submission = submitSchema.parse(input.submission)
   const response = input.response as AssessmentResponse
   response.assessment = assessmentSchema.parse(response.assessment)

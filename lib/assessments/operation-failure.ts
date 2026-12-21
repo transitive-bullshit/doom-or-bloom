@@ -20,8 +20,11 @@ export function operationFailureCategory(
   if (category !== 'evaluation_failed' || !Array.isArray(diagnostics))
     return category
 
-  const lastCall = diagnostics.findLast(
-    (entry) => entry && typeof entry === 'object' && 'status' in entry
+  const entries: readonly unknown[] = diagnostics
+
+  const lastCall = entries.findLast(
+    (entry): entry is { status: unknown } =>
+      entry !== null && typeof entry === 'object' && 'status' in entry
   )
 
   return lastCall?.status === 403

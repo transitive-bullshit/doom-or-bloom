@@ -109,7 +109,7 @@ export function usePersistentAssessment(initial: OwnedAssessment) {
     queueMicrotask(() => {
       void api('/api/auth/get-session').catch(() => {})
 
-      void refresh().catch((err) =>
+      void refresh().catch((err: unknown) =>
         setNotice(userErrorMessage(root, err, t('loadFailed')))
       )
     })

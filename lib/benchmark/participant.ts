@@ -39,7 +39,10 @@ export function participantTurnRequest(turn: ParticipantTurn): OpenAIRequest {
       'The participant instructions changed; update the terse style in lib/benchmark/participant.ts'
     )
 
-  const input = JSON.parse(request.input)
+  const input = JSON.parse(request.input) as {
+    background: { responseStyle?: string }
+  }
+
   input.background.responseStyle = 'terse'
 
   return {

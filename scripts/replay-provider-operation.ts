@@ -61,16 +61,31 @@ const pool = new Pool({
   connectionTimeoutMillis: 10_000
 })
 
-const row = await pool
-  .query(
-    `select o.id, o.assessment_id, o.action, o.request_key, o.diagnostics,
+type ReplayRow = {
+  id: string
+  assessment_id: string
+  action: unknown
+  request_key: string
+  diagnostics: unknown
+  created_at: Date
+  payload: unknown
+}
+
+const row = await (async () => {
+  try {
+    const result = await pool.query<ReplayRow>(
+      `select o.id, o.assessment_id, o.action, o.request_key, o.diagnostics,
      o.created_at, s.payload from assessment_operations o
    join assessment_snapshots s on s.id = o.base_snapshot_id
    where o.id = $1`,
-    [values.operation]
-  )
-  .then((result) => result.rows[0])
-  .finally(() => pool.end())
+      [values.operation]
+    )
+
+    return result.rows[0]
+  } finally {
+    await pool.end()
+  }
+})()
 
 assert.ok(row, 'Operation not found')
 const assessment = assessmentSchema.parse(row.payload)

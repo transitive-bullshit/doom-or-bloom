@@ -264,7 +264,7 @@ export function createLiveProvider(
         } catch (err) {
           // The SDK wraps fetch exceptions. Preserve our locally authored
           // budget reason instead of reporting it as a transport cancellation.
-          const failure = requestBudget.signal.aborted
+          const failure: unknown = requestBudget.signal.aborted
             ? requestBudget.signal.reason
             : err
 
@@ -297,7 +297,10 @@ export function createLiveProvider(
 
       const evaluation: Evaluation = {
         model,
-        answers: Object.assign({}, ...results.map((result) => result.answers)),
+        answers: Object.assign(
+          {} as Evaluation['answers'],
+          ...results.map((result) => result.answers)
+        ) as Evaluation['answers'],
         usage: {
           input_tokens: results.reduce(
             (sum, result) => sum + result.usage.input_tokens,

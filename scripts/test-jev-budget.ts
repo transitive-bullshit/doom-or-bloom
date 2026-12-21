@@ -4,6 +4,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Pool } from 'pg'
+import { z } from 'zod'
+import type { Question } from '../lib/assessment/schema'
 import { databaseUrl } from '../lib/db/config'
 
 const connectionString = databaseUrl(process.env.TEST_DATABASE_URL)
@@ -23,7 +25,9 @@ for (const level of ['error', 'warn'] as const) {
 
   console[level] = (...args: unknown[]) => {
     try {
-      logs.push(JSON.parse(String(args[0])))
+      logs.push(
+        z.record(z.string(), z.unknown()).parse(JSON.parse(String(args[0])))
+      )
     } catch {
       original(...args)
     }
@@ -42,8 +46,6 @@ const { evaluateAssessment } = await import('../lib/assessments/server')
 const { fixtureAnswer } = await import('../lib/server/provider')
 const { versions } = await import('../lib/assessment/schema')
 const { getPool } = await import('../lib/db')
-
-type Question = import('../lib/assessment/schema').Question
 
 const pool = new Pool({ connectionString, max: 10 })
 const store = jevBudgetStore(pool)
@@ -208,14 +210,23 @@ try {
     debug
   })
 
-  const savedOperation = async (operationId: string) =>
-    (
-      await pool.query(
+  const savedOperation = async (operationId: string) => {
+    const [saved] = (
+      await pool.query<{
+        status: string
+        action: { text?: string }
+        failure_category: string | null
+        diagnostics: Array<{ status?: number }>
+      }>(
         `SELECT status, action, failure_category, diagnostics
          FROM assessment_operations WHERE id = $1`,
         [operationId]
       )
-    ).rows[0]
+    ).rows
+
+    assert.ok(saved)
+    return saved
+  }
 
   const credits = await repo.submit(owner, submission(), evaluateAssessment)
   assert.equal(credits.operation.status, 'failed')

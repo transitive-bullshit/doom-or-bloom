@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises'
+import { z } from 'zod'
 import { loadBundle } from '../lib/content/loader'
 import { createAssessment } from '../lib/assessment/state'
 import { assessmentSchema, epistemicIds } from '../lib/assessment/schema'
@@ -22,12 +23,29 @@ async function main() {
   const markdown = await readFile(path, 'utf8')
   const match = /```json\n([\s\S]*?)\n```/.exec(markdown)
   if (!match) throw new Error('Report JSON appendix missing')
-  const appendix = JSON.parse(match[1]!)
+
+  const appendix = z
+    .looseObject({
+      assessmentId: z.string().optional(),
+      diagnosticTrace: z
+        .object({
+          operations: z
+            .array(
+              z.object({
+                assessment: z.record(z.string(), z.unknown()).optional()
+              })
+            )
+            .optional()
+        })
+        .optional(),
+      result: z.object({ evidenceRevision: z.number() })
+    })
+    .parse(JSON.parse(match[1]!))
 
   // Version-2 reports include complete snapshots; older reports only contain
   // the explicitly exported subset. Never spread report metadata into state.
   const recorded = appendix.diagnosticTrace?.operations?.findLast(
-    (operation: { assessment?: unknown }) => operation.assessment
+    (operation) => operation.assessment
   )?.assessment
 
   const base =
@@ -35,7 +53,7 @@ async function main() {
     createAssessment(appendix.assessmentId ?? 'private-report-audit')
 
   const source = Object.fromEntries(
-    Object.keys(base).map((key) => [key, appendix[key] ?? base[key]])
+    Object.entries(base).map(([key, value]) => [key, appendix[key] ?? value])
   )
 
   const state = assessmentSchema.parse({

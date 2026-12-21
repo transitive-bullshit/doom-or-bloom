@@ -5,6 +5,7 @@ import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
 import { chromium, expect, request } from '@playwright/test'
 import { Pool } from 'pg'
+import { z } from 'zod'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { migrate } from 'drizzle-orm/node-postgres/migrator'
 import { seedPersonas } from '../lib/personas/seed'
@@ -182,23 +183,28 @@ try {
         async () =>
           Number(
             (
-              await pool!.query(
+              await pool!.query<{ count: string }>(
                 "SELECT count(*) FROM pg_stat_activity WHERE datname=$1 AND wait_event='advisory'",
                 [name]
               )
-            ).rows[0].count
+            ).rows[0]?.count
           ),
         { timeout: 20_000 }
       )
       .toBe(1)
 
     const accepted = (
-      await pool.query(
+      await pool.query<{
+        id: string
+        action: { text?: unknown }
+        status: string
+      }>(
         'SELECT id, action, status FROM assessment_operations WHERE assessment_id=$1',
         [id]
       )
     ).rows[0]
 
+    assert.ok(accepted)
     assert.equal(accepted.action.text, answer)
     assert.equal(accepted.status, 'running')
     await stop()
@@ -212,8 +218,12 @@ try {
     await pool.query('DROP FUNCTION hold_recovery_commit()')
 
     assert.equal(
-      (await pool.query('SELECT revision FROM assessments WHERE id=$1', [id]))
-        .rows[0].revision,
+      (
+        await pool.query<{ revision: number }>(
+          'SELECT revision FROM assessments WHERE id=$1',
+          [id]
+        )
+      ).rows[0]?.revision,
       0
     )
 
@@ -241,28 +251,31 @@ try {
       .poll(
         async () =>
           (
-            await pool!.query('SELECT revision FROM assessments WHERE id=$1', [
-              id
-            ])
-          ).rows[0].revision
+            await pool!.query<{ revision: number }>(
+              'SELECT revision FROM assessments WHERE id=$1',
+              [id]
+            )
+          ).rows[0]?.revision
       )
       .toBe(1)
 
     const operations = (
-      await pool.query(
+      await pool.query<{ id: string; status: string; retry_of: string | null }>(
         'SELECT id,status,retry_of FROM assessment_operations WHERE assessment_id=$1 ORDER BY created_at',
         [id]
       )
     ).rows
 
     assert.equal(operations.length, 2)
-    assert.equal(operations[0].status, 'interrupted')
-    assert.equal(operations[1].status, 'succeeded')
-    assert.equal(operations[1].retry_of, accepted.id)
+    assert.equal(operations[0]?.status, 'interrupted')
+    assert.equal(operations[1]?.status, 'succeeded')
+    assert.equal(operations[1]?.retry_of, accepted.id)
 
-    const data = await (
-      await page.request.get(`${origin}/api/assessments/${id}`)
-    ).json()
+    const data = z
+      .object({ assessment: z.object({ answers: z.array(z.unknown()) }) })
+      .parse(
+        await (await page.request.get(`${origin}/api/assessments/${id}`)).json()
+      )
 
     assert.equal(data.assessment.answers.length, 1)
 

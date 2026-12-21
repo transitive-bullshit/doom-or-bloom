@@ -21,8 +21,10 @@ function levels(
   epistemic: Array<number | null>,
   catastrophic: number | null
 ) {
-  return Object.fromEntries([
-    ...vectorIds.map((id, i) => [id, [...worldview, ...epistemic][i] ?? null]),
+  return Object.fromEntries<number | null>([
+    ...vectorIds.map(
+      (id, i) => [id, [...worldview, ...epistemic][i] ?? null] as const
+    ),
     ['catastrophic_risk', catastrophic]
   ])
 }
