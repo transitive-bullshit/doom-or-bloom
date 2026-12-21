@@ -5,7 +5,7 @@ import { expect, test } from './fixtures'
 // The Spanish interface, results, sharing and page bodies, and the authored
 // questions and rubric levels from content/l10n.
 
-const json = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
+const json = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'))
 
 const rubric = json('content/rubrics/0.1.0-draft/rubric.json') as {
   dimensions: { id: string; levels: string[] }[]

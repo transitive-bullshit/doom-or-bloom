@@ -1,3 +1,4 @@
+import type { AssessmentResponse } from '../../lib/assessment/schema'
 import { gunzipSync } from 'node:zlib'
 import { Pool } from 'pg'
 import { execFileSync } from 'node:child_process'
@@ -325,19 +326,21 @@ async function capturePostHog(context: BrowserContext, baseURL: string) {
 
 // The real engine with fixture judgments, run outside the server; no inference.
 async function revealResult(page: Page) {
-  await mockEvaluation(page, async (input) =>
-    JSON.parse(
-      execFileSync(
-        process.execPath,
-        [
-          '--conditions=react-server',
-          '--import',
-          'tsx',
-          'tests/browser/early-engine.ts'
-        ],
-        { input: JSON.stringify(input), encoding: 'utf8' }
-      )
-    )
+  await mockEvaluation(
+    page,
+    async (input) =>
+      JSON.parse(
+        execFileSync(
+          process.execPath,
+          [
+            '--conditions=react-server',
+            '--import',
+            'tsx',
+            'tests/browser/early-engine.ts'
+          ],
+          { input: JSON.stringify(input), encoding: 'utf8' }
+        )
+      ) as AssessmentResponse
   )
 
   await expect(page).toHaveURL(/\/assessments\/[a-f0-9-]+$/)

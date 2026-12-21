@@ -30,7 +30,7 @@ async function structuredData(page: Page): Promise<Node[]> {
     .allTextContents()
 
   return scripts.flatMap((text) => {
-    const document = JSON.parse(text)
+    const document = JSON.parse(text) as Node & { '@graph'?: Node[] }
     return document['@graph'] ?? [document]
   })
 }

@@ -464,10 +464,11 @@ test('debug sorting and field help remain usable across desktop, mobile and them
     response
       .locator('[data-json-depth="2"] > button')
       .evaluateAll((buttons) =>
-        buttons.map((button) =>
-          JSON.parse(
-            button.querySelector('[data-json-token="key"]')!.textContent!
-          )
+        buttons.map(
+          (button) =>
+            JSON.parse(
+              button.querySelector('[data-json-token="key"]')!.textContent!
+            ) as unknown
         )
       )
 

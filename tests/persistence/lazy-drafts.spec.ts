@@ -105,15 +105,20 @@ test('unsubmitted drafts survive history and reload without database rows; first
     await expect
       .poll(
         async () =>
-          (await (await page.request.get(`/api/assessments/${id}`)).json())
-            .assessment.revision
+          (
+            (await (
+              await page.request.get(`/api/assessments/${id}`)
+            ).json()) as { assessment: { revision: number } }
+          ).assessment.revision
       )
       .toBe(1)
 
     expect(
-      (await (await page.request.get('/api/assessments')).json()).map(
-        (item: { id: string }) => item.id
-      )
+      (
+        (await (await page.request.get('/api/assessments')).json()) as {
+          id: string
+        }[]
+      ).map((item: { id: string }) => item.id)
     ).toEqual([id])
 
     expect(
