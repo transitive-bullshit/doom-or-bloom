@@ -1,0 +1,71 @@
+{
+  "kind": "quotes",
+  "title": "Bernie Sanders and David Sacks, in their own words",
+  "asOf": "2026-12-07",
+  "provenance": "public-statements",
+  "people": [
+    {
+      "key": "sanders",
+      "name": "Bernie Sanders",
+      "avatar": "/personas/sanders.jpg"
+    },
+    {
+      "key": "sacks",
+      "name": "David Sacks",
+      "avatar": "/personas/sacks.jpg"
+    }
+  ],
+  "rows": [
+    {
+      "label": "On a pause",
+      "quotes": {
+        "sanders": {
+          "quote": "We need an immediate PAUSE on advanced AI development, and a permanent BAN on superintelligence",
+          "venue": "Post on X",
+          "date": "2026-09-03",
+          "href": "https://x.com/BernieSanders/status/2095542398084415952"
+        },
+        "sacks": {
+          "quote": "A pause would not make America safer. It would hand the frontier to China.",
+          "venue": "Post on X",
+          "date": "2026-09-19",
+          "href": "https://x.com/DavidSacks/status/2101420421992353865"
+        }
+      }
+    },
+    {
+      "label": "On jobs",
+      "quotes": {
+        "sanders": {
+          "quote": "Left unchecked, Artificial Intelligence and robotics threatens the jobs, privacy rights and mental health of every man, woman and child in America",
+          "venue": "Statement, American AI Sovereign Wealth Fund Act",
+          "date": "2026-06-18",
+          "href": "https://www.sanders.senate.gov/press-releases/news-sanders-introduces-legislation-to-create-7-trillion-ai-sovereign-wealth-fund/"
+        },
+        "sacks": {
+          "quote": "This means that apocalyptic predictions of job loss are as overhyped as AGI itself.",
+          "venue": "Post on X",
+          "date": "2025-08-09",
+          "href": "https://x.com/DavidSacks/status/1954244614304739360"
+        }
+      }
+    },
+    {
+      "label": "On power in a few hands",
+      "quotes": {
+        "sanders": {
+          "quote": "The American people must have the ability to slow it down and make sure that AI benefits humanity, not just the richest people on the planet.",
+          "venue": "Statement, American AI Sovereign Wealth Fund Act",
+          "date": "2026-06-18",
+          "href": "https://www.sanders.senate.gov/press-releases/news-sanders-introduces-legislation-to-create-7-trillion-ai-sovereign-wealth-fund/"
+        },
+        "sacks": {
+          "quote": "Keeping innovation decentralized and accessible is the key to avoiding an unsafe and dystopian future where advanced AI capabilities are centralized and controlled by only a few hands.",
+          "venue": "Post on X",
+          "date": "2026-09-03",
+          "href": "https://x.com/DavidSacks/status/2095529332164735140"
+        }
+      }
+    }
+  ]
+}
