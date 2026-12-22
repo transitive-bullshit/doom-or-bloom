@@ -16,7 +16,8 @@ import {
 import { PairPlot } from './pair-plot'
 
 // The result map's geometry and Prism field, with aggregate points instead of
-// one subject.
+// one subject. Unlike that map, blog charts draw the scale linearly: posts
+// describe score halves and equal cells (docs/PRODUCT.md).
 const plot = { left: 76, top: 40, width: 528, height: 268 }
 const px = (value: number) => plot.left + value * plot.width
 const py = (value: number) => plot.top + (1 - value) * plot.height

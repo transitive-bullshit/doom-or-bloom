@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { separatePortraits } from '@/lib/landing/portrait-layout'
+import { mapHeight } from '@/lib/assessment/map-height'
 import { portraitFlights, springEasing } from '@/lib/landing/portrait-entrance'
 
 type Point = { outlook: number | null; transformation: number | null }
@@ -112,7 +113,7 @@ export function usePortraitLayout(
       const boxes = portraits.map((node, i) => ({
         ...sizes.get(node)!,
         x: points[i]!.outlook! * chartSize.width,
-        y: (1 - points[i]!.transformation!) * chartSize.height
+        y: (1 - mapHeight(points[i]!.transformation!)) * chartSize.height
       }))
 
       const positions = separatePortraits(

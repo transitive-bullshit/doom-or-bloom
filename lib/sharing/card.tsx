@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Translator } from '@/i18n/translator'
 import { PrismField } from '@/components/worldview/prism-field'
+import { mapHeight } from '@/lib/assessment/map-height'
 import { unclearToken } from '@/lib/assessment/present-result'
 import { pillWidth } from './text-fit'
 
@@ -69,7 +70,8 @@ export function Plot({
     height = 284
 
   const px = (value: number) => left + value * width
-  const py = (value: number) => top + (1 - value) * height
+  const py = (score: number) => top + (1 - mapHeight(score)) * height
+  const middle = top + height / 2
   const point = x != null && y != null
 
   const label =
@@ -128,7 +130,7 @@ export function Plot({
       </text>
       <text
         x='38'
-        y={py(0.5) + 5}
+        y={middle + 5}
         textAnchor='middle'
         fill={colors.text}
         fontSize='16'
@@ -137,7 +139,7 @@ export function Plot({
       </text>
       <text
         x='651'
-        y={py(0.5) + 5}
+        y={middle + 5}
         textAnchor='middle'
         fill={colors.text}
         fontSize='16'
@@ -188,7 +190,7 @@ export function Plot({
           x={px(xr[0])}
           y={py(yr[1])}
           width={Math.max(2, (xr[1] - xr[0]) * width)}
-          height={Math.max(2, (yr[1] - yr[0]) * height)}
+          height={Math.max(2, py(yr[0]) - py(yr[1]))}
           rx='4'
           fill='url(#range)'
           stroke='#25392b'
@@ -244,7 +246,7 @@ export function Plot({
             </>
           )}
           <g
-            transform={`translate(${Math.max(left + labelWidth / 2 + 6, Math.min(px(1) - labelWidth / 2 - 6, px(x)))},${y > 0.9 ? py(y) + (portrait ? 44 : 32) : py(y) - (portrait ? 44 : 29)})`}
+            transform={`translate(${Math.max(left + labelWidth / 2 + 6, Math.min(px(1) - labelWidth / 2 - 6, px(x)))},${mapHeight(y) > 0.9 ? py(y) + (portrait ? 44 : 32) : py(y) - (portrait ? 44 : 29)})`}
           >
             <rect
               x={-labelWidth / 2}
@@ -276,7 +278,7 @@ export function Plot({
 }
 
 /** Bump when ShareCard's rendered output changes, so crawlers refetch public previews. */
-export const shareCardRevision = 1
+export const shareCardRevision = 2
 
 export function ShareCard({
   t,

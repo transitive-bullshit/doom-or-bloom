@@ -18,6 +18,7 @@ import { fitFontSize, pillWidth, textWidth } from '@/lib/sharing/text-fit'
 import { cn } from 'cn'
 import type { Component } from '@/lib/assessment/schema'
 import type { experimentalAxes } from '@/lib/assessment/worldview-experiment'
+import { mapHeight, scoreAtMapHeight } from '@/lib/assessment/map-height'
 import { claimText } from '@/lib/assessment/display-text'
 import { useAuthoredText } from './authored-text'
 
@@ -72,7 +73,9 @@ export function Map({
   const id = useId().replaceAll(':', '')
   const plot = { left: 76, top: 40, width: 528, height: 268 }
   const px = (value: number) => plot.left + value * plot.width
-  const py = (value: number) => plot.top + (1 - value) * plot.height
+  const py = (score: number) => plot.top + (1 - mapHeight(score)) * plot.height
+
+  const middle = plot.top + plot.height / 2
   const point = !pick && x.value !== null && y.value !== null
 
   const place = (event: PointerEvent<SVGSVGElement>) => {
@@ -87,7 +90,7 @@ export function Map({
 
     pick({
       x: clamp((local.x - plot.left) / plot.width),
-      y: clamp(1 - (local.y - plot.top) / plot.height)
+      y: scoreAtMapHeight(1 - (local.y - plot.top) / plot.height)
     })
   }
 
@@ -244,7 +247,7 @@ export function Map({
         <text
           className='prism-pole'
           x='36'
-          y={py(0.5)}
+          y={middle}
           dominantBaseline='middle'
           textAnchor='middle'
           fill='var(--map-text)'
@@ -255,7 +258,7 @@ export function Map({
         <text
           className='prism-pole'
           x='644'
-          y={py(0.5)}
+          y={middle}
           dominantBaseline='middle'
           textAnchor='middle'
           fill='var(--map-text)'
@@ -268,7 +271,7 @@ export function Map({
             <text
               className='prism-axis-label'
               x='36'
-              y={py(0.5) + 18}
+              y={middle + 18}
               dominantBaseline='middle'
               textAnchor='middle'
               fill='var(--map-muted)'
@@ -280,7 +283,7 @@ export function Map({
             <text
               className='prism-axis-label'
               x='644'
-              y={py(0.5) + 18}
+              y={middle + 18}
               dominantBaseline='middle'
               textAnchor='middle'
               fill='var(--map-muted)'
@@ -317,7 +320,7 @@ export function Map({
             x={px(x.range[0])}
             y={py(y.range[1])}
             width={Math.max(2, (x.range[1] - x.range[0]) * plot.width)}
-            height={Math.max(2, (y.range[1] - y.range[0]) * plot.height)}
+            height={Math.max(2, py(y.range[0]) - py(y.range[1]))}
             rx='4'
             fill={`url(#${id}-missing)`}
             stroke='var(--prism-range-ink)'
@@ -335,7 +338,7 @@ export function Map({
           const size = 11 * labelScale
           const width = pillWidth(other.label, size, { minimum: 48 })
           const height = 21 * labelScale
-          const below = other.y > 0.15
+          const below = mapHeight(other.y) > 0.15
           const offset = (other.avatar ? 15 : 9) + height / 2 + 4
 
           return (
@@ -424,7 +427,9 @@ export function Map({
             />
             <text
               x={px(guess.x)}
-              y={guess.y < 0.15 ? py(guess.y) - 16 : py(guess.y) + 22}
+              y={
+                mapHeight(guess.y) < 0.15 ? py(guess.y) - 16 : py(guess.y) + 22
+              }
               textAnchor='middle'
               fill='var(--map-text)'
               fontSize='11'
@@ -484,7 +489,7 @@ export function Map({
                   strokeWidth='3'
                 />
                 <g
-                  transform={`translate(${Math.max(plot.left + pointWidth / 2, Math.min(plot.left + plot.width - pointWidth / 2, px(x.value!)))},${y.value! > 0.85 ? py(y.value!) + 36 : py(y.value!) - 29})`}
+                  transform={`translate(${Math.max(plot.left + pointWidth / 2, Math.min(plot.left + plot.width - pointWidth / 2, px(x.value!)))},${mapHeight(y.value!) > 0.85 ? py(y.value!) + 36 : py(y.value!) - 29})`}
                 >
                   <rect
                     x={-pointWidth / 2}

@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import sharp from 'sharp'
 import { expect, test } from 'vitest'
 import { people } from '@/components/landing/people'
+import { mapHeight } from '@/lib/assessment/map-height'
 import { presentResult } from '@/lib/assessment/present-result'
 import type { JourneySuite } from '@/lib/journeys/schema'
 import { loadSocialPortrait } from './portraits'
@@ -72,17 +73,22 @@ test('featured people become portraits and everyone else a dot', () => {
 
   expect(layout.dots).toEqual([
     { x: 1089, y: 535 },
-    { x: 834, y: 315 }
+    { x: 834, y: 95 + (1 - mapHeight(0.5)) * 440 }
   ])
 })
 
 test('portrait art direction preserves saved points and horizontal outlook', () => {
   const points = [
-    { slug: 'garymarcus', outlook: 0, transformation: 1, portrait: 'marcus' },
     {
-      slug: 'geoffreyhinton',
+      slug: 'realdonaldtrump',
       outlook: 1,
       transformation: 0,
+      portrait: 'trump'
+    },
+    {
+      slug: 'geoffreyhinton',
+      outlook: 0,
+      transformation: 1,
       portrait: 'hinton'
     }
   ]
@@ -91,8 +97,8 @@ test('portrait art direction preserves saved points and horizontal outlook', () 
   const layout = siteSocialLayout(points)
 
   expect(layout.portraits).toEqual([
-    { x: 579, y: 185.8, portrait: 'marcus' },
-    { x: 1089, y: 535, portrait: 'hinton' }
+    { x: 1089, y: 475, portrait: 'trump' },
+    { x: 579, y: 95, portrait: 'hinton' }
   ])
 
   expect(points).toEqual(saved)

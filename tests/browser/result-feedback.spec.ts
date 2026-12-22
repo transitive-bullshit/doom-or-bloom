@@ -21,6 +21,15 @@ test('participants place themselves before the reveal and can say whether the re
   const reveal = page.getByRole('button', { name: 'Show where I landed' })
   await expect(reveal).toBeDisabled()
   await expect(page.getByRole('img', { name: /^Doom–Bloom:/ })).toHaveCount(0)
+  // The scale slider follows the curved map, but keys still reach every score.
+  const scale = page.getByRole('slider').nth(1)
+  await scale.press('Home')
+  await expect(scale).toHaveAttribute('aria-valuetext', /^0 out of 100/)
+  await scale.press('ArrowRight')
+  await scale.press('ArrowUp')
+  await expect(scale).toHaveAttribute('aria-valuetext', /^2 out of 100/)
+  await scale.press('ArrowDown')
+  await expect(scale).toHaveAttribute('aria-valuetext', /^1 out of 100/)
   const map = page.locator('[data-slot="worldview-map-svg"]')
   // Mouse clicks use viewport coordinates, so bring the whole map into view.
   await map.scrollIntoViewIfNeeded()
