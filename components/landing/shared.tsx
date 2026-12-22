@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { WorldviewCta } from '@/components/worldview-cta'
 import Image from 'next/image'
+import { mapHeight } from '@/lib/assessment/map-height'
 import { FadeText } from '@/components/assessment/fade-text'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
@@ -183,7 +184,7 @@ export function PreviewMap({ examples, variant }: VariantProps) {
 
   const anchors = plotted.map((p) => ({
     x: p.outlook! * size.width,
-    y: (1 - p.transformation!) * size.height
+    y: (1 - mapHeight(p.transformation!)) * size.height
   }))
 
   const portraits = placePortraits(anchors, size.width, size.height, diameter)

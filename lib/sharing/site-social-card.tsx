@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { mapHeight } from '@/lib/assessment/map-height'
 
 /**
  * The site-wide social image: the question beside a quiet version of the
@@ -130,7 +131,7 @@ export function keepInside(
 export function siteSocialLayout(points: readonly SiteSocialPoint[]) {
   const position = (point: SiteSocialPoint) => ({
     x: plot.x + point.outlook * plot.width,
-    y: plot.y + (1 - point.transformation) * plot.height
+    y: plot.y + (1 - mapHeight(point.transformation)) * plot.height
   })
 
   const featured = points.filter((point) => point.portrait)
@@ -146,9 +147,9 @@ export function siteSocialLayout(points: readonly SiteSocialPoint[]) {
     dots: points.filter((point) => !point.portrait).map(position),
     portraits: featured.map((point, index) => ({
       ...spots[index]!,
-      // Approved image-only offsets, applied after collision spacing. The
-      // original 454px plot is the basis; saved worldview coordinates stay intact.
-      y: spots[index]!.y + (point.slug === 'garymarcus' ? 90.8 : 0),
+      // Image-only offset, applied after collision spacing, so the Bloom pill
+      // doesn't cover this face. Saved worldview coordinates stay intact.
+      y: spots[index]!.y - (point.slug === 'realdonaldtrump' ? 60 : 0),
       portrait: point.portrait!
     }))
   }

@@ -14,6 +14,7 @@ import {
 } from 'react'
 import { flushSync } from 'react-dom'
 import './prism.css'
+import { mapHeight } from '@/lib/assessment/map-height'
 import { usePortraitHighlight } from './use-portrait-highlight'
 import { usePortraitLayout } from './use-portrait-layout'
 import { usePersonaPrefetch } from './use-persona-prefetch'
@@ -318,7 +319,7 @@ export function Prism({
             style={
               {
                 left: `${p.outlook! * 100}%`,
-                top: `${(1 - p.transformation!) * 100}%`,
+                top: `${(1 - mapHeight(p.transformation!)) * 100}%`,
                 '--label-left-space': `calc(var(--chart-width, 0px) * ${p.outlook!})`
               } as CSSProperties
             }
@@ -338,7 +339,7 @@ export function Prism({
             style={
               {
                 left: `${p.outlook! * 100}%`,
-                top: `${(1 - p.transformation!) * 100}%`,
+                top: `${(1 - mapHeight(p.transformation!)) * 100}%`,
                 '--order': i / Math.max(1, pictured.length - 1)
               } as CSSProperties
             }
@@ -353,7 +354,7 @@ export function Prism({
             className='study-point study-portrait'
             style={{
               left: `${p.outlook! * 100}%`,
-              top: `${(1 - p.transformation!) * 100}%`
+              top: `${(1 - mapHeight(p.transformation!)) * 100}%`
             }}
             data-person-id={p.id}
             data-portrait-failed={portraits[p.avatar] === 'failed'}

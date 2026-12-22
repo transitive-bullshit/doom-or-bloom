@@ -4,9 +4,17 @@ import { useTranslations } from 'next-intl'
 import { Map } from './worldview-map'
 import { emptyComponent } from '@/lib/assessment/projections'
 import { experimentalAxes } from '@/lib/assessment/worldview-experiment'
+import { mapHeight, scoreAtMapHeight } from '@/lib/assessment/map-height'
 import type { MapPoint } from '@/lib/assessment/self-placement'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+
+const arrowSteps: Record<string, number | undefined> = {
+  ArrowUp: 1,
+  ArrowRight: 1,
+  ArrowDown: -1,
+  ArrowLeft: -1
+}
 
 /** Asks where participants expect to land before their result is revealed. */
 export function SelfPlacement({
@@ -21,7 +29,11 @@ export function SelfPlacement({
   const t = useTranslations('Placement')
   const map = useTranslations('Map')
   const [guess, setGuess] = useState<MapPoint | null>(null)
-  const current = guess ?? { x: 0.5, y: 0.5 }
+  // Untouched sliders start at the middle of the map.
+  const current = guess ?? { x: 0.5, y: scoreAtMapHeight(0.5) }
+
+  const place = (key: keyof MapPoint, value: number) =>
+    setGuess({ ...current, [key]: value })
 
   const slider = (
     key: keyof MapPoint,
@@ -35,10 +47,24 @@ export function SelfPlacement({
         type='range'
         min={0}
         max={100}
-        value={Math.round(current[key] * 100)}
-        onChange={(event) =>
-          setGuess({ ...current, [key]: Number(event.target.value) / 100 })
+        // The scale slider follows the map's height; its spoken value and the
+        // saved guess are the score there, as when tapping the map.
+        step={key === 'y' ? 'any' : 1}
+        value={
+          key === 'y' ? mapHeight(current.y) * 100 : Math.round(current.x * 100)
         }
+        onChange={(event) => {
+          const value = Number(event.target.value) / 100
+          place(key, key === 'y' ? scoreAtMapHeight(value) : value)
+        }}
+        // Arrow keys move one score point, however little height that covers.
+        onKeyDown={(event) => {
+          const step = arrowSteps[event.key]
+          if (key !== 'y' || !step) return
+          event.preventDefault()
+          const score = Math.round(current.y * 100) + step
+          place('y', Math.min(100, Math.max(0, score)) / 100)
+        }}
         aria-valuetext={t('sliderValue', {
           value: Math.round(current[key] * 100),
           low,

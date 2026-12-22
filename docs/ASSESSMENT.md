@@ -205,6 +205,12 @@ Missing evidence widens the interpretation range; it does not lower the score. T
 
 Jev distributions over authored qualitative categories may be projected into a position and range. This is an assessment interpretation—not the participant's event probability and not a statistically validated confidence interval. Displayed map ranges are never narrower than ±0.05 around the point, which is the retest variation observed for the same simulated worldview. This minimum is applied at render time, so it also covers saved results.
 
+### Map height
+
+Almost nobody expects little change from AI: on December 23, 2026 the lowest simulated user scored 0.34 on scale, so a linear axis left the bottom third of the map empty. `mapHeight` (`lib/assessment/map-height.ts`) draws scores on a fixed curve instead: close to linear above about 0.45, easing into the bottom edge below it. The middle line falls at a score of about 0.68. Order is preserved and nobody is cut off, so `scoreAtMapHeight` can turn a self-placement tap back into a score.
+
+This is presentation only. Saved results, ranges, distances, closest worldviews, spoken values and reports use the original score. Every worldview map uses it: the landing page, `/users`, results, share links, share cards and the site social image. Blog charts stay linear, because posts describe score halves and equal score cells. Self-placements saved before this change were tapped on a linear map, so compare guesses across it with care.
+
 ### Interview language
 
 The interview, its questions and the result are shown in the participant's language from committed translations; snapshots, prompts sent to Jev and claims stay canonical English, and answers are judged as written ([INTERNATIONALIZATION.md](INTERNATIONALIZATION.md#jev-and-the-participants-language)). Outside English, Jev is told the interview language in one neutral line ([TYPESAFE.md](TYPESAFE.md#participant-language)), and each answer records its `displayLocale`. A typed P(doom) is read in every enabled language. Results across interview languages are not yet treated as comparable.
