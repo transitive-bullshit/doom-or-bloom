@@ -47,6 +47,37 @@ async function canonicalAndRobots(page: Page) {
   }
 }
 
+test('the default social image has a stable URL that outlives its version', async ({
+  page,
+  request
+}) => {
+  await page.goto('/')
+  const head = page.locator('head')
+
+  const url = (await head
+    .locator('meta[property="og:image"]')
+    .getAttribute('content'))!
+
+  await expect(head.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    'content',
+    url
+  )
+
+  const image = new URL(url)
+  expect(image.origin).toBe(site)
+  expect(image.pathname).toBe('/opengraph-image.png')
+  expect(image.search).toMatch(/^\?v=[\w-]+$/u)
+
+  // X may still hold a card with an earlier version.
+  for (const search of [image.search, '?v=earlier']) {
+    const card = await request.get(image.pathname + search)
+    expect(card.status()).toBe(200)
+    expect(card.headers()['content-type']).toBe('image/png')
+    const png = await card.body()
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
+  }
+})
+
 test('the home page names the P(doom) search and describes a free web app', async ({
   page
 }) => {

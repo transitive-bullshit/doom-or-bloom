@@ -13,6 +13,13 @@ import { publicPages, siteTitle, siteUrl, type PublicPageKey } from '@/lib/site'
 import { siteSocialAlt } from '@/lib/sharing/site-social-card'
 
 /**
+ * The site card at its stable path. X caches a page's card, and the imported
+ * file's hashed build URL stops resolving once a deploy replaces the image, so
+ * only its hash (`opengraph-image.<hash>.png`) is used, as the version.
+ */
+const defaultSocialImagePath = `/opengraph-image.png?v=${defaultSocialImage.src.split('.').at(-2)}`
+
+/**
  * `translated` pages list every locale as an hreflang alternate, keyed by its
  * BCP 47 tag (English is x-default), and canonicalize to themselves. Other pages have translated chrome
  * only: their non-English URLs are noindex and canonicalize to English.
@@ -45,11 +52,11 @@ export function pageMetadata({
   const canonical = translated ? locale : defaultLocale
   const fullTitle = siteTitle(title)
 
-  // Import the generated file so its dimensions and cache-busting URL track
+  // The generated file is imported so the default's dimensions and version track
   // regeneration (`pnpm social-image:generate`). Every social image is a PNG.
   const images = [
     {
-      url: `${siteUrl}${image ?? defaultSocialImage.src}`,
+      url: `${siteUrl}${image ?? defaultSocialImagePath}`,
       width: image ? 1200 : defaultSocialImage.width,
       height: image ? 630 : defaultSocialImage.height,
       alt: image ? imageAlt : siteSocialAlt,

@@ -214,8 +214,8 @@ if (process.argv.includes('--check')) {
       assert.equal(ogImage.pathname, `${page.path}/social-image.png`, page.path)
     } else {
       assert.match(
-        ogImage.pathname,
-        /^\/_next\/static\/media\/opengraph-image\.[a-z0-9]+\.png$/,
+        ogImage.pathname + ogImage.search,
+        /^\/opengraph-image\.png\?v=[\w-]+$/,
         page.path
       )
     }
