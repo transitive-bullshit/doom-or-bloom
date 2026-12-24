@@ -12,7 +12,10 @@ test('shared breadcrumbs precede page content and navigate back to the library',
     ['/p-doom', 'P(doom)'],
     ['/blog', 'Blog'],
     // A post's trail ends in its title, which only its page knows.
-    ['/blog/why-p-doom-estimates-vary', 'Why P(doom) estimates vary so much'],
+    [
+      '/blog/why-p-doom-estimates-vary',
+      'What P(doom) means and why estimates vary'
+    ],
     ['/questions', 'Questions'],
     ['/corpus', 'Corpus'],
     ['/user-journeys', 'User Journeys']

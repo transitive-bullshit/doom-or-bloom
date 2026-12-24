@@ -75,7 +75,7 @@ describe('blog posts', () => {
     const guide = blogPost('why-p-doom-estimates-vary')!
 
     expect(guide).toMatchObject({
-      title: 'Why P(doom) estimates vary so much',
+      title: 'What P(doom) means and why estimates vary',
       author: 'Travis Fischer',
       authorUrl: 'https://x.com/transitive_bs'
     })

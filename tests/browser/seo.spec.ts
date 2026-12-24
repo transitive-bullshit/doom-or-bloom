@@ -409,7 +409,7 @@ test('the blog lists posts, and a post carries article data, a card and a feed',
   )
 
   await page
-    .getByRole('link', { name: 'Why P(doom) estimates vary so much' })
+    .getByRole('link', { name: 'What P(doom) means and why estimates vary' })
     .click()
 
   await expect(page).toHaveURL(/\/blog\/why-p-doom-estimates-vary$/)
@@ -417,7 +417,7 @@ test('the blog lists posts, and a post carries article data, a card and a feed',
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'Why P(doom) estimates vary so much'
+      name: 'What P(doom) means and why estimates vary'
     })
   ).toBeVisible()
 
@@ -459,7 +459,7 @@ test('the blog lists posts, and a post carries article data, a card and a feed',
   const nodes = await structuredData(page)
 
   expect(ofType(nodes, 'BlogPosting')[0]).toMatchObject({
-    headline: 'Why P(doom) estimates vary so much',
+    headline: 'What P(doom) means and why estimates vary',
     url: `${site}/blog/why-p-doom-estimates-vary`,
     mainEntityOfPage: { '@id': `${site}/blog/why-p-doom-estimates-vary` },
     datePublished: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
@@ -539,7 +539,7 @@ test('the renamed P(doom) post redirects permanently to its new URL', async ({
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'Why P(doom) estimates vary so much'
+      name: 'What P(doom) means and why estimates vary'
     })
   ).toBeVisible()
 })
@@ -909,7 +909,7 @@ test('the sitemap lists English-only pages in English and translated posts in ev
   expect(llms).toContain('## Blog')
 
   expect(llms).toContain(
-    `- [Why P(doom) estimates vary so much](${site}/blog/why-p-doom-estimates-vary)`
+    `- [What P(doom) means and why estimates vary](${site}/blog/why-p-doom-estimates-vary)`
   )
 
   expect(llms).toContain(`(${site}/p-doom)`)
