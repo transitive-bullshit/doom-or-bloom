@@ -39,6 +39,25 @@ Every person has two keys. The **id** (lowercase words and hyphens, such as `sup
 7. If the featured set changed, capture and inspect a before/after review, then apply both the frozen points and [site social image](SEO.md#site-social-image). Offline regeneration alone keeps the previous distribution. If the person is in a benchmark set and their brief changed, rebuild their paid R2 and R3 references ([benchmark](benchmark.md)).
 8. Add an entry to the [simulated-user log](research/simulated-user-log.md) linking the research record.
 
+### Incremental research and map comparison
+
+Run `node --import tsx scripts/refresh-personas.ts` to list public profiles, their last completed research time and a one-day overlap for date-only searches. Until a first review exists, the December 2026 baseline provides a fallback generation date for legacy profiles. A new person without a baseline needs a full search. Pass an optional JSON file mapping slugs to candidate URL arrays to remove previously reviewed links, existing evidence, transcripts and repeated candidates. This command only prepares the search and review.
+
+Check original authorship, publication date, claim and context. Exclude recycled appearances, old reposts, paraphrases of existing evidence, simulation output and new reporting with no substantive new statement. Check the X source order in the personal X data skill where available. Keep numerical P(doom) overrides under the separate verification rule below.
+
+Append a row per completed review to `lib/journeys/reviews.json`. Use `slug`, `through` (UTC search cutoff), `reviewed` (screened URLs) and `additions` (approved sources with speaker, summary and ISO publication date). Leave additions empty for a completed check with no new evidence. A failed search leaves the cutoff alone. Keep the original briefs intact. The catalog validates and merges the rows, stores `lastRefreshedAt` on the brief and includes it in future snapshots. Unselected candidates stay out of the prompt. Older snapshots can lack the field. The ledger controls future searches independently of changes to the selected assessment. Do not add accepted evidence a second time to the original brief.
+
+Before and after a refresh, export the selected map to separate files. The export verifies each snapshot digest and uses the same result axes as the assessment. Generate new live interviews for changed briefs following the budget and resume rules below. Weekly live costs are capped at $10 total across all calls including retries and unsettled reservations. Use the budget report from each batch to reduce the remaining cap. Refresh previews and run the content and unit checks before publishing.
+
+```sh
+node --conditions=react-server --import tsx scripts/export-persona-map.ts .env.development.local before.json
+# Run the reviewed live updates here.
+node --conditions=react-server --import tsx scripts/export-persona-map.ts .env.development.local after.json
+python3 scripts/compare-personas.py before.json after.json --incremental -o comparison.png > changes.json
+```
+
+For a full rerun omit `--incremental` so stale selections fail. The plot retains the baseline roster and featured membership, with new people listed separately in the JSON. Incremental statistics cover rerun pairs only. Missing or unplaced profiles require investigation. Axes use linear scores before the site's display curve. An outlier flag marks a Euclidean move above the third quartile plus 1.5 times the interquartile range. Inspect the actual answers, including changes in the questions asked, before interpreting movement. Restore a previous selection with the [rollback commands](PERSISTENCE.md#personas-and-seeding).
+
 ### Source changes and publication
 
 Public profiles show sources from the database copy of the brief. Generation refreshes the local copy, and import copies it to the target along with the run; `personas:sync-metadata` and `personas:reevaluate plan --restate` never touch briefs. A new source therefore reaches production only by regenerating the person and importing the run. Until then the live profile keeps its earlier sources, and a saved simulation is never rewritten.

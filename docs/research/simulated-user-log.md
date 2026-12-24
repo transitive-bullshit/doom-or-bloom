@@ -201,3 +201,7 @@ Added all six requested alignment and slowdown posts, preserving his interpretab
 Added [Nassim Nicholas Taleb](nassim-taleb-persona-2026-10-23.md) as a non-featured simulated user, grounded in seven primary sources including the requested white-collar displacement warning. Four verified public statements preserve his dated views on reasoning, useful capabilities and professional disruption. The research record documents attribution limits, assets, scoped local generation and validation; no personal numerical P(doom) is supplied.
 
 With the owner’s subsequent direct-main and production authorization, imported his exact selected local run into production. The complete payload, source brief and digest match, and all other 214 production profile selections are unchanged. The authorized Git push publishes the profile assets and rebuilds its static route from the imported results.
+
+## December 24, 2026
+
+The [incremental source review](refresh/README.md) covers all 215 published people. [Jacob Coxon](coxon-persona-2026-12-24.md) joins as an unfeatured profile with a resignation thread and three interviews.

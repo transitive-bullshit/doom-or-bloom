@@ -214,6 +214,16 @@ The existing canonical journey bundle has reduced projection inputs, not complet
 
 Live runs save full `simulation_v1` snapshots from the runner while the state exists. Before inference, a private `generation_input_v1` snapshot and running operation capture the input and provenance. These are synchronous offline runs, with a 30-minute publication deadline and no automatic retry; participant POST deadlines remain unchanged. A successful validated regeneration inserts a new public simulation and atomically advances the persona's selected pointer. Failed runs retain bounded private operational records and leave the previous selection unchanged. Duplicate seeding or retrying publication of the same run must not create duplicate assessments or roll a selection back over a newer published run. Record a generation ordering/provenance key to reject stale publication attempts.
 
+**Restore one simulation.** List the public runs for one slug. Choose the assessment UUID from the `id` column, review the plan and pass its token to apply it. Use the same environment for all three commands.
+
+```sh
+node --conditions=react-server --import tsx scripts/rollback-persona.ts list --env .env.development.local --slug <slug>
+node --conditions=react-server --import tsx scripts/rollback-persona.ts plan --env .env.development.local --slug <slug> --to <id>
+node --conditions=react-server --import tsx scripts/rollback-persona.ts write --env .env.development.local --slug <slug> --to <id> --token <token>
+```
+
+The write atomically selects the run and copies its recorded brief into the profile. The digest, persona and result must validate. Runs without recorded briefs cannot be restored this way. Any intervening profile change requires a new plan. The generation ordering timestamp retains its maximum so older runs cannot reselect themselves. This leaves all snapshots, presentation metadata and repository briefs intact. To undo, select the previous assessment ID with a fresh plan. A later seed or import may replace the current brief. Follow the normal cache and deployment workflow for public changes.
+
 Homepage, `/users/<slug>`, persona social images, and nearest-persona comparison values resolve the same selected run. Preserve simulated labeling and the distinction between current authored sources and the source snapshot used for that run. Direct public assessment URLs always retain their original frozen run. Importing existing data requires no paid inference.
 
 ## Public pages and social images

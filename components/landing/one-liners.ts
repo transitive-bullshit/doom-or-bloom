@@ -530,9 +530,13 @@ export const oneLiners: Record<string, string> = {
   // Aella
   aella_girl:
     'Writer and survey researcher who supports an international pause on frontier AI and works to bring AI risk to mainstream audiences.',
-  // Neha Muramalla
+  // Jacob Coxon
+  hilbertspaess:
+    'Pretraining researcher who has criticized the race at OpenAI and Anthropic to build self-improving superintelligence.',
+  // Nassim Nicholas Taleb
   nntaleb:
     'Essayist and probability researcher who examines AI’s limits and its effects on work and society.',
+  // Neha Muramalla
   nehamuramalla:
     'MIT student who writes about advanced AI safety and calls for verifiable international cooperation to pace frontier development.',
   // Drew Spartz

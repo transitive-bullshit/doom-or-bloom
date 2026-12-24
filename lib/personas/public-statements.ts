@@ -56,6 +56,7 @@ import zeroxSero from '@/content/profiles/0xsero.json'
 import aispecies from '@/content/profiles/aispecies.json'
 import nehamuramalla from '@/content/profiles/nehamuramalla.json'
 import nntaleb from '@/content/profiles/nntaleb.json'
+import hilbertspaess from '@/content/profiles/hilbertspaess.json'
 import alexandrWang from '@/content/profiles/alexandr_wang.json'
 import ankkala from '@/content/profiles/ankkala.json'
 import applesJimmy from '@/content/profiles/apples_jimmy.json'
@@ -208,6 +209,7 @@ const files = [
   aispecies,
   nehamuramalla,
   nntaleb,
+  hilbertspaess,
   alexandrWang,
   ankkala,
   applesJimmy,

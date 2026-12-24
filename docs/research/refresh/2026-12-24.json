@@ -1,0 +1,1722 @@
+[
+  {
+    "slug": "0xblacklight",
+    "featured": false,
+    "run": "b0b8cf6a-9d3b-411d-adf2-fc834a8a5e8d",
+    "generated": "2026-10-06T01:27:37.184Z",
+    "x": 0.48749999999999993,
+    "y": 0.64625
+  },
+  {
+    "slug": "0xsero",
+    "featured": false,
+    "run": "3fdf6ebf-f53d-4cb9-927d-657b0238bd3f",
+    "generated": "2026-10-04T21:52:10.385Z",
+    "x": 0.595625,
+    "y": 0.88
+  },
+  {
+    "slug": "_mira___mira_",
+    "featured": false,
+    "run": "7b0c8cac-e2c8-4815-926e-aaeaac761242",
+    "generated": "2026-10-06T01:27:37.184Z",
+    "x": 0.6137499999999999,
+    "y": 0.47795000000000004
+  },
+  {
+    "slug": "_sholtodouglas",
+    "featured": true,
+    "run": "a87cfb21-ac97-4abc-9f3d-3f07d212babe",
+    "generated": "2026-10-03T20:05:23.138Z",
+    "x": 0.6875,
+    "y": 0.8156249999999999
+  },
+  {
+    "slug": "_xjdr",
+    "featured": false,
+    "run": "7bf1a2bc-1f58-4d4e-b8fb-8919e4f09dd1",
+    "generated": "2026-10-06T01:27:37.184Z",
+    "x": 0.671875,
+    "y": 0.4581249999999999
+  },
+  {
+    "slug": "a1zhang",
+    "featured": false,
+    "run": "ef62fa2c-b522-44b8-a3cb-3d72ad8dc554",
+    "generated": "2026-10-06T01:27:37.184Z",
+    "x": 0.569375,
+    "y": 0.5
+  },
+  {
+    "slug": "aarondfrancis",
+    "featured": false,
+    "run": "bdc5a47e-9acd-4f4d-be3f-263c7ed48c12",
+    "generated": "2026-10-06T01:28:09.028Z",
+    "x": 0.8481249999999999,
+    "y": 0.411875
+  },
+  {
+    "slug": "adamdotdev",
+    "featured": false,
+    "run": "0a752e95-8be7-4835-a909-913469c86b63",
+    "generated": "2026-10-06T01:28:09.028Z",
+    "x": 0.47687499999999994,
+    "y": 0.4005625
+  },
+  {
+    "slug": "aella_girl",
+    "featured": false,
+    "run": "78183d0e-f0bf-4096-b8e1-96dbb1281117",
+    "generated": "2026-10-03T20:05:29.429Z",
+    "x": 0.03812500000000002,
+    "y": 0.9674999999999998
+  },
+  {
+    "slug": "aisafetymemes",
+    "featured": false,
+    "run": "8be06186-e21e-4217-ad84-519bab43b584",
+    "generated": "2026-10-03T20:05:29.916Z",
+    "x": 0.05812500000000004,
+    "y": 0.9718749999999998
+  },
+  {
+    "slug": "aispecies",
+    "featured": false,
+    "run": "ec828530-f70a-4783-a933-1ddf6a9d3012",
+    "generated": "2026-10-05T02:08:30.455Z",
+    "x": 0.11249999999999999,
+    "y": 0.925625
+  },
+  {
+    "slug": "ajeya_cotra",
+    "featured": false,
+    "run": "200a03b5-f33e-494e-97b4-743f2da79dd8",
+    "generated": "2026-10-03T20:05:34.623Z",
+    "x": 0.20437499999999997,
+    "y": 0.941875
+  },
+  {
+    "slug": "alexandr_wang",
+    "featured": false,
+    "run": "766dfa51-2728-469e-a983-8942f191b026",
+    "generated": "2026-10-04T21:49:59.697Z",
+    "x": 0.8893749999999999,
+    "y": 0.92375
+  },
+  {
+    "slug": "altryne",
+    "featured": false,
+    "run": "1171087e-243d-40a9-a14c-2e138d8b978e",
+    "generated": "2026-10-06T01:28:09.028Z",
+    "x": 0.6793749999999998,
+    "y": 0.3956249999999999
+  },
+  {
+    "slug": "amcafee",
+    "featured": true,
+    "run": "b5f44cb9-ef34-475e-9fc5-9041deffdb2a",
+    "generated": "2026-10-06T01:28:09.028Z",
+    "x": 0.89125,
+    "y": 0.70875
+  },
+  {
+    "slug": "andrewcurran_",
+    "featured": false,
+    "run": "b7f1023d-2e59-4be3-9bdf-2be80637c320",
+    "generated": "2026-10-06T01:28:38.137Z",
+    "x": 0.71,
+    "y": 0.95
+  },
+  {
+    "slug": "andrewyng",
+    "featured": true,
+    "run": "d02b01fa-0116-4779-8aff-f1ebf59738c1",
+    "generated": "2026-10-06T01:28:38.137Z",
+    "x": 0.895625,
+    "y": 0.6468750000000001
+  },
+  {
+    "slug": "andyayrey",
+    "featured": false,
+    "run": "2f5d8624-bf9b-4bc6-8033-7400109edc99",
+    "generated": "2026-10-06T01:28:38.137Z",
+    "x": 0.686875,
+    "y": 0.8612500000000001
+  },
+  {
+    "slug": "ankkala",
+    "featured": false,
+    "run": "a40fe4b0-3796-423a-97b2-d85df3169b5e",
+    "generated": "2026-10-04T21:49:01.334Z",
+    "x": 0.899375,
+    "y": 0.644375
+  },
+  {
+    "slug": "anthrupad",
+    "featured": false,
+    "run": "a0fda608-48dc-4b35-aa94-eeac7ded0ec6",
+    "generated": "2026-10-06T01:28:38.137Z",
+    "x": 0.5293749999999999,
+    "y": 0.878125
+  },
+  {
+    "slug": "apples_jimmy",
+    "featured": false,
+    "run": "6e69ad68-96f8-41ab-8a1b-ccfe99b3a01c",
+    "generated": "2026-10-04T21:45:56.776Z",
+    "x": 0.880625,
+    "y": 0.744375
+  },
+  {
+    "slug": "badlogicgames",
+    "featured": true,
+    "run": "668d66dd-1b20-4c21-b195-6cd1bf174d69",
+    "generated": "2026-10-06T01:29:12.287Z",
+    "x": 0.4893750000000001,
+    "y": 0.5
+  },
+  {
+    "slug": "balajis",
+    "featured": false,
+    "run": "4444b9b4-9a65-4e09-a074-c2c167f822f7",
+    "generated": "2026-10-03T20:05:45.815Z",
+    "x": 0.6456250000000001,
+    "y": 0.6650000000000001
+  },
+  {
+    "slug": "barackobama",
+    "featured": true,
+    "run": "6b7d4a71-9452-4d48-b6ed-d027a3637561",
+    "generated": "2026-10-03T20:05:46.644Z",
+    "x": 0.595625,
+    "y": 0.665
+  },
+  {
+    "slug": "basedjensen",
+    "featured": false,
+    "run": "b5b7dba1-6d89-4ca3-8465-40d494867611",
+    "generated": "2026-10-04T21:50:56.328Z",
+    "x": 0.9149999999999999,
+    "y": 0.8918750000000001
+  },
+  {
+    "slug": "bayeslord",
+    "featured": false,
+    "run": "c122a274-c773-4bea-8703-91c21678ae32",
+    "generated": "2026-10-03T20:05:48.973Z",
+    "x": 0.7925000000000001,
+    "y": 0.9106249999999999
+  },
+  {
+    "slug": "bcmerchant",
+    "featured": false,
+    "run": "b65d6401-a0fc-4c68-bcb0-00b9b7882a8f",
+    "generated": "2026-10-03T20:05:49.896Z",
+    "x": 0.22624999999999995,
+    "y": 0.60125
+  },
+  {
+    "slug": "beffjezos",
+    "featured": false,
+    "run": "0ad9d2de-fdd4-4598-a5e4-8afce3622418",
+    "generated": "2026-10-06T01:29:12.287Z",
+    "x": 0.89,
+    "y": 0.7925
+  },
+  {
+    "slug": "benthompson",
+    "featured": false,
+    "run": "3ff57d2b-a153-4461-84d2-6859f46c6483",
+    "generated": "2026-10-06T01:29:12.287Z",
+    "x": 0.704375,
+    "y": 0.663125
+  },
+  {
+    "slug": "bernhardsson",
+    "featured": false,
+    "run": "c0f2d8fb-51c2-4c51-a84c-537d9541191f",
+    "generated": "2026-10-06T01:29:12.287Z",
+    "x": 0.7218749999999998,
+    "y": 0.485625
+  },
+  {
+    "slug": "billgates",
+    "featured": true,
+    "run": "efb1785c-8b98-494e-8165-684fb2e7e427",
+    "generated": "2026-10-06T01:29:44.396Z",
+    "x": 0.6493749999999999,
+    "y": 0.8274999999999999
+  },
+  {
+    "slug": "blancheminerva",
+    "featured": false,
+    "run": "7256a0c1-fdc8-4381-aa22-95a11f003d6c",
+    "generated": "2026-10-06T01:29:44.396Z",
+    "x": 0.48750000000000004,
+    "y": 0.505625
+  },
+  {
+    "slug": "bonegpt",
+    "featured": false,
+    "run": "ba09bd5b-5fc8-4235-9ae5-36e678180579",
+    "generated": "2026-10-06T01:29:44.396Z",
+    "x": 0.6387499999999999,
+    "y": 0.8093749999999998
+  },
+  {
+    "slug": "bryan_johnson",
+    "featured": false,
+    "run": "aed55392-6f54-48a5-82f5-8110e98680cc",
+    "generated": "2026-10-04T21:49:59.697Z",
+    "x": 0.17625,
+    "y": 0.9693749999999999
+  },
+  {
+    "slug": "bubbleboi",
+    "featured": false,
+    "run": "2270bdc7-16eb-4e2a-8115-66cea4229927",
+    "generated": "2026-10-04T21:50:56.328Z",
+    "x": 0.95,
+    "y": 0.7287499999999999
+  },
+  {
+    "slug": "caseynewton",
+    "featured": false,
+    "run": "686e10ba-afe5-4427-9dc4-a76023703178",
+    "generated": "2026-10-03T20:06:00.348Z",
+    "x": 0.27125,
+    "y": 0.81125
+  },
+  {
+    "slug": "chargoddard",
+    "featured": false,
+    "run": "2743bc63-2bc0-4c18-8dcc-50450a322efe",
+    "generated": "2026-10-06T01:29:44.396Z",
+    "x": 0.6349999999999999,
+    "y": 0.5
+  },
+  {
+    "slug": "cloneofsimo",
+    "featured": false,
+    "run": "c3083a5f-78ae-4571-921e-4d6bb05535c9",
+    "generated": "2026-10-03T20:06:02.632Z",
+    "x": 0.7850000000000001,
+    "y": 0.6075
+  },
+  {
+    "slug": "code_star",
+    "featured": false,
+    "run": "33cb5650-6765-4fce-98ec-dc5b31b9a37a",
+    "generated": "2026-10-06T01:30:21.572Z",
+    "x": 0.7,
+    "y": 0.40874999999999995
+  },
+  {
+    "slug": "cory-doctorow",
+    "featured": false,
+    "run": "5bdae279-f164-4eb0-a52e-7b7548509a00",
+    "generated": "2026-10-03T20:06:09.532Z",
+    "x": 0.33499999999999996,
+    "y": 0.60625
+  },
+  {
+    "slug": "ctjlewis",
+    "featured": false,
+    "run": "18b6a879-ab3a-453b-be6a-979e71b2a096",
+    "generated": "2026-10-06T01:30:21.572Z",
+    "x": 0.794375,
+    "y": 0.7587499999999999
+  },
+  {
+    "slug": "dacemoglumit",
+    "featured": true,
+    "run": "363cdd62-b995-4412-a5be-e06924c9b44e",
+    "generated": "2026-10-08T10:31:29.288Z",
+    "x": 0.3637500000000001,
+    "y": 0.63375
+  },
+  {
+    "slug": "daniellefong",
+    "featured": false,
+    "run": "c29f7494-701a-4e0e-bea4-22a9d1497a0e",
+    "generated": "2026-10-03T20:06:12.541Z",
+    "x": 0.823125,
+    "y": 0.8025
+  },
+  {
+    "slug": "danshipper",
+    "featured": false,
+    "run": "915eaa68-1f93-4d3d-8b8a-7ce76b17452d",
+    "generated": "2026-10-06T01:30:21.572Z",
+    "x": 0.7112499999999999,
+    "y": 0.62125
+  },
+  {
+    "slug": "darioamodei",
+    "featured": true,
+    "run": "0cc64f24-cf72-4960-bf26-e4de1757c8ff",
+    "generated": "2026-10-06T01:30:21.572Z",
+    "x": 0.34750000000000003,
+    "y": 0.88125
+  },
+  {
+    "slug": "davidad",
+    "featured": false,
+    "run": "1d0b4297-98ce-4f19-9482-4dfe28572ca5",
+    "generated": "2026-10-06T01:31:03.174Z",
+    "x": 0.7475,
+    "y": 0.944375
+  },
+  {
+    "slug": "davidsacks",
+    "featured": true,
+    "run": "cd417e28-dec6-4dd5-8e7a-821b1cb2610c",
+    "generated": "2026-10-03T20:06:21.236Z",
+    "x": 0.910625,
+    "y": 0.5987499999999999
+  },
+  {
+    "slug": "deepfates",
+    "featured": false,
+    "run": "6d2ee91d-8ce7-4e2f-bfb9-bdec1c91ef37",
+    "generated": "2026-10-03T20:06:21.080Z",
+    "x": 0.7037500000000001,
+    "y": 0.74375
+  },
+  {
+    "slug": "demishassabis",
+    "featured": true,
+    "run": "da88c330-8a3a-4909-8a82-21389dc8278a",
+    "generated": "2026-10-06T01:31:03.174Z",
+    "x": 0.7368750000000001,
+    "y": 0.805
+  },
+  {
+    "slug": "dexhorthy",
+    "featured": false,
+    "run": "170af3e4-0d68-47e7-9069-089f833390f4",
+    "generated": "2026-10-06T01:31:03.174Z",
+    "x": 0.64375,
+    "y": 0.39187500000000003
+  },
+  {
+    "slug": "dhh",
+    "featured": false,
+    "run": "95b53c97-ed85-4b5f-a29d-b2c6637a81ce",
+    "generated": "2026-10-03T20:06:23.337Z",
+    "x": 0.9287500000000001,
+    "y": 0.5531250000000002
+  },
+  {
+    "slug": "distributedkv",
+    "featured": false,
+    "run": "bf717d6a-0922-4257-ba80-8b7218657777",
+    "generated": "2026-10-04T21:44:55.787Z",
+    "x": 0.930625,
+    "y": 0.9381249999999999
+  },
+  {
+    "slug": "djcows",
+    "featured": false,
+    "run": "731e1c87-5287-41f9-a9f1-ab28354bc88e",
+    "generated": "2026-10-06T05:36:33.054Z",
+    "x": 0.5543750000000001,
+    "y": 0.83
+  },
+  {
+    "slug": "dkokotajlo",
+    "featured": true,
+    "run": "c1c89fda-46a8-4cc6-8eb6-61076a570b8b",
+    "generated": "2026-10-03T20:06:23.047Z",
+    "x": 0.10562500000000002,
+    "y": 0.9612499999999999
+  },
+  {
+    "slug": "doodlestein",
+    "featured": false,
+    "run": "a17bbb94-dbee-4a9b-8a81-f2194a8229fd",
+    "generated": "2026-10-06T01:31:03.174Z",
+    "x": 0.7049999999999998,
+    "y": 0.7781250000000001
+  },
+  {
+    "slug": "doomslide",
+    "featured": false,
+    "run": "340ebf27-8a64-4338-a5eb-cbd6e31ec8f8",
+    "generated": "2026-10-06T01:31:33.849Z",
+    "x": 0.24750000000000005,
+    "y": 0.7062499999999999
+  },
+  {
+    "slug": "dremnik",
+    "featured": false,
+    "run": "680e163b-6a49-44dc-980c-5b3c33322670",
+    "generated": "2026-10-06T01:31:33.849Z",
+    "x": 0.46875,
+    "y": 0.688125
+  },
+  {
+    "slug": "drfeifei",
+    "featured": true,
+    "run": "7f38a813-f4aa-485d-8d8a-93449b658487",
+    "generated": "2026-10-03T20:06:39.159Z",
+    "x": 0.8125,
+    "y": 0.6125
+  },
+  {
+    "slug": "dwarkesh_sp",
+    "featured": true,
+    "run": "3c3579b4-a44c-407b-9dfa-78f2a35d3e0e",
+    "generated": "2026-10-03T20:06:34.129Z",
+    "x": 0.4262500000000001,
+    "y": 0.8187500000000001
+  },
+  {
+    "slug": "dylan522p",
+    "featured": false,
+    "run": "d4d7809d-1aac-4d0f-820f-ab3932e2a342",
+    "generated": "2026-10-04T21:50:56.328Z",
+    "x": 0.6137500000000001,
+    "y": 0.8706250000000001
+  },
+  {
+    "slug": "edzitron",
+    "featured": true,
+    "run": "a72c7a67-bb5a-4d88-b3ec-557488c10bdf",
+    "generated": "2026-10-03T20:06:34.322Z",
+    "x": 0.15625,
+    "y": 0.3818750000000001
+  },
+  {
+    "slug": "elder_plinius",
+    "featured": false,
+    "run": "75ba49e0-d12f-4047-84d1-995912592af5",
+    "generated": "2026-10-06T01:31:33.849Z",
+    "x": 0.785,
+    "y": 0.6225
+  },
+  {
+    "slug": "eli_lifland",
+    "featured": false,
+    "run": "c8a7972f-4047-4d22-9fd5-4f864e87b788",
+    "generated": "2026-10-11T09:46:24.192Z",
+    "x": 0.11187499999999997,
+    "y": 0.94875
+  },
+  {
+    "slug": "elizabeth-warren",
+    "featured": false,
+    "run": "ccbc5017-e5ec-4414-92a4-61abc4560718",
+    "generated": "2026-10-03T20:06:37.724Z",
+    "x": 0.319375,
+    "y": 0.6106874999999999
+  },
+  {
+    "slug": "ellie_huxtable",
+    "featured": false,
+    "run": "cd66ce1d-face-4baf-9b21-0fa93ba7f6fc",
+    "generated": "2026-10-06T01:32:06.472Z",
+    "x": 0.6350000000000001,
+    "y": 0.5
+  },
+  {
+    "slug": "elonmusk",
+    "featured": true,
+    "run": "1f67f7a3-b953-4fb4-a041-b63c25f70a67",
+    "generated": "2026-10-03T20:06:42.215Z",
+    "x": 0.86125,
+    "y": 0.9468749999999999
+  },
+  {
+    "slug": "emilymbender",
+    "featured": true,
+    "run": "45127f08-867d-4505-906e-d8d4c2e9ca2a",
+    "generated": "2026-10-03T20:06:44.586Z",
+    "x": 0.281875,
+    "y": 0.53625
+  },
+  {
+    "slug": "emollick",
+    "featured": false,
+    "run": "6dec53ff-b489-46e2-beb3-69b1bcca3613",
+    "generated": "2026-10-03T20:06:46.184Z",
+    "x": 0.5343749999999999,
+    "y": 0.586875
+  },
+  {
+    "slug": "emostaque",
+    "featured": false,
+    "run": "1e6f9270-895b-451e-9fc9-74bd8ebd0c3f",
+    "generated": "2026-10-04T21:52:10.385Z",
+    "x": 0.27437500000000004,
+    "y": 0.944375
+  },
+  {
+    "slug": "esyudkowsky",
+    "featured": true,
+    "run": "8d780b1c-1f3f-484c-a78f-08eb9cf2c44a",
+    "generated": "2026-10-03T20:06:46.442Z",
+    "x": 0.03625000000000002,
+    "y": 0.9637499999999999
+  },
+  {
+    "slug": "fabianstelzer",
+    "featured": false,
+    "run": "bcfc18b4-cf65-44d8-b593-fcdac3260412",
+    "generated": "2026-10-06T01:32:06.472Z",
+    "x": 0.5206250000000001,
+    "y": 0.75875
+  },
+  {
+    "slug": "finkd",
+    "featured": true,
+    "run": "f0ca6ace-30fc-48e1-b241-28236ebf4632",
+    "generated": "2026-10-06T01:32:06.472Z",
+    "x": 0.943125,
+    "y": 0.8699999999999999
+  },
+  {
+    "slug": "flowersslop",
+    "featured": false,
+    "run": "46f96089-4e8c-44c4-a6d8-9e83fbd8e5d7",
+    "generated": "2026-10-04T21:47:07.826Z",
+    "x": 0.9631250000000002,
+    "y": 0.9618749999999998
+  },
+  {
+    "slug": "garrisonlovely",
+    "featured": false,
+    "run": "c64843f3-eeb1-418d-afab-804c662a9c1f",
+    "generated": "2026-10-03T20:06:51.343Z",
+    "x": 0.16312500000000002,
+    "y": 0.849375
+  },
+  {
+    "slug": "garymarcus",
+    "featured": true,
+    "run": "fa29be0a-fcdc-4745-832d-0757699967c8",
+    "generated": "2026-10-03T20:06:54.840Z",
+    "x": 0.45562499999999995,
+    "y": 0.6250000000000001
+  },
+  {
+    "slug": "geoffreyhinton",
+    "featured": true,
+    "run": "3e2d0e22-5948-459a-93c9-3ee2da5daec6",
+    "generated": "2026-10-03T20:06:55.546Z",
+    "x": 0.174375,
+    "y": 0.8849999999999999
+  },
+  {
+    "slug": "geoffreyhuntley",
+    "featured": false,
+    "run": "94238135-d921-4e95-872d-0c1130b3a0a1",
+    "generated": "2026-10-06T01:32:06.472Z",
+    "x": 0.6881250000000001,
+    "y": 0.6625000000000001
+  },
+  {
+    "slug": "grady_booch",
+    "featured": false,
+    "run": "a7baa4f0-4c3a-4092-b553-59200e4da74b",
+    "generated": "2026-10-03T20:07:04.706Z",
+    "x": 0.6525,
+    "y": 0.626875
+  },
+  {
+    "slug": "growing_daniel",
+    "featured": false,
+    "run": "2691bf87-897d-4da8-8ab2-2c09e0a7fd85",
+    "generated": "2026-10-04T21:45:56.776Z",
+    "x": 0.60125,
+    "y": 0.8012499999999999
+  },
+  {
+    "slug": "gwern",
+    "featured": false,
+    "run": "95cb3b24-0634-419f-acc6-2d2b3a4113ab",
+    "generated": "2026-10-06T01:32:55.848Z",
+    "x": 0.39,
+    "y": 0.865
+  },
+  {
+    "slug": "ha-joon-chang",
+    "featured": false,
+    "run": "9d7d155d-b13b-491d-805c-0eb251c5a0e6",
+    "generated": "2026-10-03T20:07:03.678Z",
+    "x": 0.38,
+    "y": 0.49471875
+  },
+  {
+    "slug": "hammer_mt",
+    "featured": false,
+    "run": "36be41ed-79e6-4bc6-b9cd-9c987b92dacd",
+    "generated": "2026-10-06T01:32:55.848Z",
+    "x": 0.5775,
+    "y": 0.42999999999999994
+  },
+  {
+    "slug": "hopes_revenge",
+    "featured": false,
+    "run": "61064379-79d7-4e98-be46-1c2195447207",
+    "generated": "2026-10-04T21:49:59.697Z",
+    "x": 0.22999999999999998,
+    "y": 0.80625
+  },
+  {
+    "slug": "ilex_ulmus",
+    "featured": false,
+    "run": "a8351c81-9409-486d-b325-a4c47952a48b",
+    "generated": "2026-10-03T20:07:06.827Z",
+    "x": 0.04687500000000003,
+    "y": 0.9437500000000001
+  },
+  {
+    "slug": "ilyasut",
+    "featured": true,
+    "run": "da311001-043a-4e2a-a275-acac637231e4",
+    "generated": "2026-10-06T01:32:55.848Z",
+    "x": 0.42375,
+    "y": 0.8787499999999999
+  },
+  {
+    "slug": "iterintellectus",
+    "featured": false,
+    "run": "20e20dca-e18b-4fc6-b248-30b5fb625993",
+    "generated": "2026-10-06T01:32:55.848Z",
+    "x": 0.891875,
+    "y": 0.74375
+  },
+  {
+    "slug": "ivanburazin",
+    "featured": false,
+    "run": "c3fcf5b8-7344-4b50-8d9c-1c616f138092",
+    "generated": "2026-10-06T01:33:41.423Z",
+    "x": 0.7493749999999999,
+    "y": 0.54
+  },
+  {
+    "slug": "jasonkneen",
+    "featured": false,
+    "run": "53a56b6a-9465-452b-8a38-d45683fb3910",
+    "generated": "2026-10-04T21:49:01.334Z",
+    "x": 0.7468750000000002,
+    "y": 0.5449999999999999
+  },
+  {
+    "slug": "jd_pressman",
+    "featured": false,
+    "run": "76c44e04-481c-4070-8745-455b3c66ef94",
+    "generated": "2026-10-03T20:07:14.953Z",
+    "x": 0.5525,
+    "y": 0.76375
+  },
+  {
+    "slug": "jeffreyhuber",
+    "featured": false,
+    "run": "80b80e59-371a-4efb-9996-d71e77e75ebe",
+    "generated": "2026-10-06T01:33:41.423Z",
+    "x": 0.7243750000000001,
+    "y": 0.6900000000000001
+  },
+  {
+    "slug": "jensenhuang",
+    "featured": true,
+    "run": "96f29595-7dba-417f-a182-1c2bc07f6d62",
+    "generated": "2026-10-03T20:07:16.618Z",
+    "x": 0.965625,
+    "y": 0.6806249999999999
+  },
+  {
+    "slug": "jeremyphoward",
+    "featured": false,
+    "run": "8f9996fe-47ad-4c49-b189-81458abcbe2e",
+    "generated": "2026-10-06T01:33:41.423Z",
+    "x": 0.541875,
+    "y": 0.5743750000000001
+  },
+  {
+    "slug": "jessegenet",
+    "featured": false,
+    "run": "be376ab1-6ed3-4549-87b9-1afbce4586a4",
+    "generated": "2026-10-06T01:33:41.423Z",
+    "x": 0.698125,
+    "y": 0.37749999999999995
+  },
+  {
+    "slug": "jessi_cata",
+    "featured": false,
+    "run": "be429446-feda-4f3c-9faa-30421b15a951",
+    "generated": "2026-10-06T01:34:16.242Z",
+    "x": 0.229375,
+    "y": 0.9025
+  },
+  {
+    "slug": "jkcarlsmith",
+    "featured": true,
+    "run": "47d1a1c4-ce1c-4589-aab1-4c3f370ce6b0",
+    "generated": "2026-10-03T20:07:23.922Z",
+    "x": 0.26875,
+    "y": 0.93625
+  },
+  {
+    "slug": "jon-stewart",
+    "featured": false,
+    "run": "c193fed0-1d9b-47b9-becf-d7fc87c7c2e4",
+    "generated": "2026-10-03T20:07:24.180Z",
+    "x": 0.20062499999999994,
+    "y": 0.73375
+  },
+  {
+    "slug": "jsrailton",
+    "featured": false,
+    "run": "65499f9a-48be-49cc-bda6-c75e23f86684",
+    "generated": "2026-10-03T20:07:26.308Z",
+    "x": 0.36,
+    "y": 0.501875
+  },
+  {
+    "slug": "juliagalef",
+    "featured": false,
+    "run": "42b87585-0d94-4461-8b49-b72ddc13aa74",
+    "generated": "2026-10-06T01:34:16.242Z",
+    "x": 0.5006250000000001,
+    "y": 0.5
+  },
+  {
+    "slug": "jxmnop",
+    "featured": false,
+    "run": "e772929b-8fb1-49c1-ad88-6b1d586289bd",
+    "generated": "2026-10-06T01:34:16.242Z",
+    "x": 0.474375,
+    "y": 0.5
+  },
+  {
+    "slug": "kalomaze",
+    "featured": false,
+    "run": "8fd3d0df-fd33-4fd6-8d9d-dc54341ef4bf",
+    "generated": "2026-10-06T01:34:16.242Z",
+    "x": 0.425,
+    "y": 0.64625
+  },
+  {
+    "slug": "karan4d",
+    "featured": false,
+    "run": "70a2c03c-869e-4022-a122-674c29ed3b0c",
+    "generated": "2026-10-06T01:34:49.937Z",
+    "x": 0.49375,
+    "y": 0.83875
+  },
+  {
+    "slug": "karpathy",
+    "featured": true,
+    "run": "df4d1ad7-4b4b-4075-8b66-52e304ca252a",
+    "generated": "2026-10-03T20:07:34.977Z",
+    "x": 0.745625,
+    "y": 0.6575
+  },
+  {
+    "slug": "katjagrace",
+    "featured": false,
+    "run": "5ae28b09-6e12-402e-9faf-0187a9796568",
+    "generated": "2026-10-03T20:07:36.966Z",
+    "x": 0.21625,
+    "y": 0.9374999999999999
+  },
+  {
+    "slug": "kelseytuoc",
+    "featured": false,
+    "run": "3a390767-c6d4-4a4b-b4d0-fb4ab333fa9b",
+    "generated": "2026-10-03T20:07:38.366Z",
+    "x": 0.26437499999999997,
+    "y": 0.81375
+  },
+  {
+    "slug": "kevinroose",
+    "featured": false,
+    "run": "79697c62-8e01-4765-8fe6-12d396b614db",
+    "generated": "2026-10-03T20:07:39.912Z",
+    "x": 0.36687499999999995,
+    "y": 0.774375
+  },
+  {
+    "slug": "kyliebytes",
+    "featured": false,
+    "run": "f3fda3d0-244b-4b58-870a-9f98b42be6b6",
+    "generated": "2026-10-06T01:34:49.937Z",
+    "x": 0.39374999999999993,
+    "y": 0.53125
+  },
+  {
+    "slug": "labenz",
+    "featured": false,
+    "run": "99cdc2c3-5fb9-4777-b18a-3b4a9ce56639",
+    "generated": "2026-10-03T20:07:38.409Z",
+    "x": 0.575,
+    "y": 0.951875
+  },
+  {
+    "slug": "lateinteraction",
+    "featured": false,
+    "run": "8ad3e26a-f135-4807-b1b2-bfd42c9d59d1",
+    "generated": "2026-10-06T01:34:49.937Z",
+    "x": 0.693125,
+    "y": 0.510125
+  },
+  {
+    "slug": "lfschiavo",
+    "featured": false,
+    "run": "ca243091-629b-4216-bafa-ce549dc7d0e0",
+    "generated": "2026-10-06T01:34:49.937Z",
+    "x": 0.5318750000000001,
+    "y": 0.72125
+  },
+  {
+    "slug": "liang-wenfeng",
+    "featured": true,
+    "run": "498e9ca4-cfc8-4c8a-ba6c-9a9175f30b7d",
+    "generated": "2026-10-03T20:07:48.581Z",
+    "x": 0.8700000000000001,
+    "y": 0.5775
+  },
+  {
+    "slug": "liminal_bardo",
+    "featured": false,
+    "run": "9d5311a0-7567-4b9e-8bcb-2841ef5e2bcd",
+    "generated": "2026-10-06T01:35:27.135Z",
+    "x": 0.55,
+    "y": 0.4791875
+  },
+  {
+    "slug": "lindayax",
+    "featured": false,
+    "run": "a74e7d10-37d9-4b79-bcb0-72febb43ff28",
+    "generated": "2026-10-04T21:54:37.270Z",
+    "x": 0.9118750000000001,
+    "y": 0.5543750000000001
+  },
+  {
+    "slug": "liron",
+    "featured": false,
+    "run": "797991e8-1741-4d99-889e-8de6cf1164dd",
+    "generated": "2026-10-03T20:07:49.665Z",
+    "x": 0.16000000000000003,
+    "y": 0.963125
+  },
+  {
+    "slug": "luacantu",
+    "featured": false,
+    "run": "1162e462-62db-45bb-8be2-9766ce167def",
+    "generated": "2026-10-04T21:48:04.560Z",
+    "x": 0.74875,
+    "y": 0.665
+  },
+  {
+    "slug": "lumpenspace",
+    "featured": false,
+    "run": "b595a178-d046-4f37-9ab8-995d6b9a4a7a",
+    "generated": "2026-10-06T01:35:27.135Z",
+    "x": 0.6906249999999999,
+    "y": 0.9606249999999998
+  },
+  {
+    "slug": "martin_casado",
+    "featured": false,
+    "run": "e3d8f5a5-8b84-4394-9016-7a1bf1d459b9",
+    "generated": "2026-10-03T20:07:53.549Z",
+    "x": 0.886875,
+    "y": 0.5850000000000001
+  },
+  {
+    "slug": "max_paperclips",
+    "featured": false,
+    "run": "4b2f19c7-5662-47d9-abc4-3d79001018fa",
+    "generated": "2026-10-06T01:35:27.135Z",
+    "x": 0.719375,
+    "y": 0.5868749999999999
+  },
+  {
+    "slug": "mbusigin",
+    "featured": false,
+    "run": "d54f501b-d264-4ea6-a0a6-04dc5b0a9e4d",
+    "generated": "2026-10-06T01:35:27.135Z",
+    "x": 0.665625,
+    "y": 0.4068750000000001
+  },
+  {
+    "slug": "melmitchell1",
+    "featured": false,
+    "run": "9b5c6266-0109-4e04-820c-b853771faadf",
+    "generated": "2026-10-03T20:07:56.662Z",
+    "x": 0.41500000000000004,
+    "y": 0.5824999999999999
+  },
+  {
+    "slug": "menhguin",
+    "featured": false,
+    "run": "5aac6850-46fb-48fe-979c-eab7502fc984",
+    "generated": "2026-10-06T01:35:56.891Z",
+    "x": 0.468125,
+    "y": 0.5975
+  },
+  {
+    "slug": "michaelthiessen",
+    "featured": false,
+    "run": "afa3912f-8a36-45b9-9fb8-626fdffba475",
+    "generated": "2026-10-06T01:35:56.891Z",
+    "x": 0.5631250000000001,
+    "y": 0.42265
+  },
+  {
+    "slug": "mikepfrank",
+    "featured": false,
+    "run": "4f8d27d6-1cac-422a-9066-9880be77a6eb",
+    "generated": "2026-10-06T01:35:56.891Z",
+    "x": 0.5575,
+    "y": 0.7837500000000001
+  },
+  {
+    "slug": "miles_brundage",
+    "featured": false,
+    "run": "4b93806b-6d9f-41f0-a1f7-75058cdb740f",
+    "generated": "2026-10-03T20:08:08.199Z",
+    "x": 0.23500000000000004,
+    "y": 0.850625
+  },
+  {
+    "slug": "naomi-klein",
+    "featured": false,
+    "run": "65617687-f3de-481e-b424-294a3c321303",
+    "generated": "2026-10-03T20:08:04.788Z",
+    "x": 0.23937499999999995,
+    "y": 0.6743750000000001
+  },
+  {
+    "slug": "natolambert",
+    "featured": true,
+    "run": "0f6c1107-2108-4ef4-9660-f1826e9ab1c8",
+    "generated": "2026-10-06T01:35:56.891Z",
+    "x": 0.7318749999999999,
+    "y": 0.599375
+  },
+  {
+    "slug": "nbaschez",
+    "featured": false,
+    "run": "a0fd9416-5145-4f36-afd8-cf4b6e356a4b",
+    "generated": "2026-10-06T01:36:38.317Z",
+    "x": 0.79625,
+    "y": 0.7481249999999999
+  },
+  {
+    "slug": "nehamuramalla",
+    "featured": false,
+    "run": "d97c9b7c-aa92-4ceb-a5d6-a8af28ad7d15",
+    "generated": "2026-10-08T09:19:01.989Z",
+    "x": 0.22625,
+    "y": 0.89875
+  },
+  {
+    "slug": "nick-bostrom",
+    "featured": false,
+    "run": "4b292270-dd6a-4f4c-bf90-e561fc192ce3",
+    "generated": "2026-10-09T02:59:42.242Z",
+    "x": 0.40812499999999996,
+    "y": 0.9137500000000001
+  },
+  {
+    "slug": "nickadobos",
+    "featured": false,
+    "run": "e8f6c707-8b33-4ae5-acf1-a4657ea56c09",
+    "generated": "2026-10-06T01:36:38.317Z",
+    "x": 0.43187499999999995,
+    "y": 0.7875
+  },
+  {
+    "slug": "nntaleb",
+    "featured": false,
+    "run": "7f9f33d8-e600-451b-a7f4-68c203a3307f",
+    "generated": "2026-10-22T19:28:54.354Z",
+    "x": 0.17062500000000003,
+    "y": 0.665
+  },
+  {
+    "slug": "noahpinion",
+    "featured": true,
+    "run": "89ec235a-2a68-47c8-927d-a5151119e5e8",
+    "generated": "2026-10-06T01:36:38.317Z",
+    "x": 0.47187499999999993,
+    "y": 0.8662500000000001
+  },
+  {
+    "slug": "noamshazeer",
+    "featured": true,
+    "run": "4d4d161b-d555-4002-bc12-8f99611bb2dc",
+    "generated": "2026-10-03T20:08:08.209Z",
+    "x": 0.86125,
+    "y": 0.6431249999999998
+  },
+  {
+    "slug": "npcollapse",
+    "featured": false,
+    "run": "71bf9f3e-2bae-4cc0-adc1-22a5c273c484",
+    "generated": "2026-10-03T20:08:14.318Z",
+    "x": 0.008125000000000035,
+    "y": 0.9724999999999999
+  },
+  {
+    "slug": "ohabryka",
+    "featured": false,
+    "run": "905739a3-4ad5-4970-94d0-7b8044f3f268",
+    "generated": "2026-10-03T20:08:16.885Z",
+    "x": 0.028125000000000025,
+    "y": 0.974375
+  },
+  {
+    "slug": "orphcorp",
+    "featured": false,
+    "run": "c4649975-7fe5-4c7b-aa97-604114af6c7f",
+    "generated": "2026-10-06T01:36:38.317Z",
+    "x": 0.28875,
+    "y": 0.616875
+  },
+  {
+    "slug": "parmita",
+    "featured": false,
+    "run": "6e0d76ac-03c7-495f-919c-159d7a8aa434",
+    "generated": "2026-10-04T21:50:56.328Z",
+    "x": 0.9025,
+    "y": 0.50375
+  },
+  {
+    "slug": "paul-krugman",
+    "featured": false,
+    "run": "ff94d9b9-40fb-4ccc-a2ac-de50f8ab4564",
+    "generated": "2026-10-03T20:08:22.590Z",
+    "x": 0.30937499999999996,
+    "y": 0.6862500000000001
+  },
+  {
+    "slug": "perrymetzger",
+    "featured": false,
+    "run": "e3f9bbdb-f15b-4656-82e3-7e5579ac2109",
+    "generated": "2026-10-06T01:37:20.611Z",
+    "x": 0.84625,
+    "y": 0.625
+  },
+  {
+    "slug": "piercelilholt",
+    "featured": false,
+    "run": "32b5070a-12b7-4b46-a45c-b7b78b012850",
+    "generated": "2026-10-04T21:52:10.385Z",
+    "x": 0.6443749999999999,
+    "y": 0.83625
+  },
+  {
+    "slug": "plinz",
+    "featured": false,
+    "run": "e41025e1-7f1e-4ee5-9392-5dd7f62fcfbb",
+    "generated": "2026-10-06T01:37:20.611Z",
+    "x": 0.6481250000000001,
+    "y": 0.9212499999999999
+  },
+  {
+    "slug": "pmarca",
+    "featured": true,
+    "run": "7cadf26c-4acf-4730-b0e7-c8fbe9b1733c",
+    "generated": "2026-10-03T20:08:25.844Z",
+    "x": 0.975625,
+    "y": 0.7493750000000001
+  },
+  {
+    "slug": "polynoamial",
+    "featured": true,
+    "run": "a4cf6ef6-ddb8-4199-b556-650778251b56",
+    "generated": "2026-10-03T20:08:23.962Z",
+    "x": 0.7549999999999999,
+    "y": 0.6275000000000001
+  },
+  {
+    "slug": "poteto",
+    "featured": false,
+    "run": "58093a26-f353-4536-9d3f-8a2ea656d550",
+    "generated": "2026-10-04T21:45:56.776Z",
+    "x": 0.7525000000000001,
+    "y": 0.5
+  },
+  {
+    "slug": "ramez",
+    "featured": false,
+    "run": "9ffd83f0-e2bf-44f6-8714-1719801bf952",
+    "generated": "2026-10-03T20:08:26.504Z",
+    "x": 0.67125,
+    "y": 0.57625
+  },
+  {
+    "slug": "random_walker",
+    "featured": true,
+    "run": "d3a49237-beac-46c8-b7cf-122a21fc2ae0",
+    "generated": "2026-10-03T20:08:35.805Z",
+    "x": 0.5937499999999999,
+    "y": 0.690625
+  },
+  {
+    "slug": "rao2z",
+    "featured": false,
+    "run": "3f2071f2-05f8-45cf-bf2b-8d6cd2c307fe",
+    "generated": "2026-10-03T20:08:28.624Z",
+    "x": 0.6073232323232323,
+    "y": 0.5875
+  },
+  {
+    "slug": "raw_works",
+    "featured": false,
+    "run": "10fc28b9-ca38-42f2-aefb-9916c3d0997e",
+    "generated": "2026-10-06T01:37:20.611Z",
+    "x": 0.5475,
+    "y": 0.5406250000000001
+  },
+  {
+    "slug": "realdonaldtrump",
+    "featured": true,
+    "run": "9581a2dd-ea61-4d41-8e49-09e60c621ff0",
+    "generated": "2026-10-03T20:08:34.643Z",
+    "x": 0.9768749999999999,
+    "y": 0.6849999999999999
+  },
+  {
+    "slug": "realgeorgehotz",
+    "featured": false,
+    "run": "a7364141-0b02-497c-b0e1-a622ae08a44c",
+    "generated": "2026-10-06T01:37:20.611Z",
+    "x": 0.6825,
+    "y": 0.688125
+  },
+  {
+    "slug": "repligate",
+    "featured": false,
+    "run": "6a0132a5-c417-4dab-a446-42026140c576",
+    "generated": "2026-10-06T01:37:57.228Z",
+    "x": 0.76,
+    "y": 0.8875000000000001
+  },
+  {
+    "slug": "richardhanania",
+    "featured": false,
+    "run": "4c1e933a-0c4b-4d6c-bb9c-7cc994addfb2",
+    "generated": "2026-10-03T20:08:40.293Z",
+    "x": 0.896875,
+    "y": 0.595625
+  },
+  {
+    "slug": "richardssutton",
+    "featured": true,
+    "run": "3a4bc041-c60c-46da-8086-135fa4198f26",
+    "generated": "2026-10-06T01:37:57.228Z",
+    "x": 0.8156249999999999,
+    "y": 0.903125
+  },
+  {
+    "slug": "robbensinger",
+    "featured": false,
+    "run": "681489b5-214c-4a40-baf8-1930b8b9961f",
+    "generated": "2026-10-03T20:08:40.534Z",
+    "x": 0.03750000000000002,
+    "y": 0.9668749999999999
+  },
+  {
+    "slug": "roberthaisfield",
+    "featured": false,
+    "run": "8bb0d316-40e5-412d-bc38-11172782cf30",
+    "generated": "2026-10-03T20:08:41.739Z",
+    "x": 0.6512500000000001,
+    "y": 0.4843749999999999
+  },
+  {
+    "slug": "robertskmiles",
+    "featured": false,
+    "run": "2587dbd5-162f-4f9b-b831-6005e6b1778a",
+    "generated": "2026-10-06T01:37:57.228Z",
+    "x": 0.060625000000000026,
+    "y": 0.928125
+  },
+  {
+    "slug": "robertwiblin",
+    "featured": false,
+    "run": "0b3a591f-06db-49f7-aab4-71c7b1133b37",
+    "generated": "2026-10-03T20:08:44.978Z",
+    "x": 0.1775,
+    "y": 0.866875
+  },
+  {
+    "slug": "robinhanson",
+    "featured": false,
+    "run": "3f4e31ca-e0b9-43e4-88e4-ebc4ba7c4eaa",
+    "generated": "2026-10-03T20:08:46.971Z",
+    "x": 0.746875,
+    "y": 0.6362500000000001
+  },
+  {
+    "slug": "robknight__",
+    "featured": false,
+    "run": "2f92bfae-58be-4a29-883d-38bc46b048bf",
+    "generated": "2026-10-06T01:37:57.228Z",
+    "x": 0.6481250000000001,
+    "y": 0.33648124999999995
+  },
+  {
+    "slug": "rokomijic",
+    "featured": false,
+    "run": "25e53fb8-88ab-44a4-b900-5a914f30bc6c",
+    "generated": "2026-10-03T20:08:50.663Z",
+    "x": 0.019375000000000017,
+    "y": 0.98125
+  },
+  {
+    "slug": "rookepoole",
+    "featured": false,
+    "run": "3f6080d8-6c3c-4fef-959c-9a735377b89e",
+    "generated": "2026-10-04T21:47:07.826Z",
+    "x": 0.5093749999999999,
+    "y": 0.62625
+  },
+  {
+    "slug": "ryangreenblatt",
+    "featured": true,
+    "run": "f0b87724-8b45-474f-a6f5-9d01d239bcaf",
+    "generated": "2026-10-06T01:38:36.283Z",
+    "x": 0.239375,
+    "y": 0.9475
+  },
+  {
+    "slug": "sama",
+    "featured": true,
+    "run": "c49c0644-0e89-4854-b364-e779934d1720",
+    "generated": "2026-10-06T00:40:30.837Z",
+    "x": 0.915625,
+    "y": 0.806875
+  },
+  {
+    "slug": "samsja19",
+    "featured": false,
+    "run": "cb164ef6-cef9-4c64-ad8b-f3622c2b1929",
+    "generated": "2026-10-06T01:38:36.283Z",
+    "x": 0.685625,
+    "y": 0.756875
+  },
+  {
+    "slug": "sauers_",
+    "featured": false,
+    "run": "05aff5bf-53d8-4415-b412-7be2c377c7cd",
+    "generated": "2026-10-06T01:38:36.283Z",
+    "x": 0.37250000000000005,
+    "y": 0.745625
+  },
+  {
+    "slug": "sayashk",
+    "featured": false,
+    "run": "d1239700-fc44-431b-a9d2-7b6ca7fc14ce",
+    "generated": "2026-10-03T20:08:59.077Z",
+    "x": 0.548125,
+    "y": 0.7218749999999999
+  },
+  {
+    "slug": "schmidhuberai",
+    "featured": false,
+    "run": "f8fe12d7-0f84-405f-9495-8c331d12bf8f",
+    "generated": "2026-10-06T01:38:36.283Z",
+    "x": 0.75625,
+    "y": 0.8568749999999999
+  },
+  {
+    "slug": "scobleizer",
+    "featured": false,
+    "run": "92337d2f-9482-49b0-a28a-166326999b34",
+    "generated": "2026-10-04T21:50:56.328Z",
+    "x": 0.9412500000000001,
+    "y": 0.8781249999999999
+  },
+  {
+    "slug": "seconds_0",
+    "featured": false,
+    "run": "c2684f19-bc1d-4e86-949a-0cbccd5e9ad7",
+    "generated": "2026-10-06T01:39:18.836Z",
+    "x": 0.678125,
+    "y": 0.5243749999999999
+  },
+  {
+    "slug": "sensanders",
+    "featured": true,
+    "run": "af8cc7cb-c2ed-4473-8e02-c65b31d5c01a",
+    "generated": "2026-10-06T01:39:18.836Z",
+    "x": 0.16875,
+    "y": 0.850625
+  },
+  {
+    "slug": "shakoistslog",
+    "featured": false,
+    "run": "aaefae33-0fe5-4006-ade8-00d333b4c2de",
+    "generated": "2026-10-04T21:54:37.270Z",
+    "x": 0.74125,
+    "y": 0.6118750000000002
+  },
+  {
+    "slug": "sierracatalina",
+    "featured": false,
+    "run": "82f56fa2-953e-45fd-a946-54eb66b72f25",
+    "generated": "2026-10-04T21:44:55.787Z",
+    "x": 0.671875,
+    "y": 0.7474999999999999
+  },
+  {
+    "slug": "signulll",
+    "featured": false,
+    "run": "5b27ae2f-573d-4804-82d5-6291118ccdab",
+    "generated": "2026-10-04T21:59:30.318Z",
+    "x": 0.8506250000000001,
+    "y": 0.8831249999999999
+  },
+  {
+    "slug": "simonw",
+    "featured": true,
+    "run": "03b8704a-344f-4705-8302-9912276ce0b8",
+    "generated": "2026-10-06T01:39:18.836Z",
+    "x": 0.639375,
+    "y": 0.44062500000000004
+  },
+  {
+    "slug": "slatestarcodex",
+    "featured": true,
+    "run": "cfc69c80-47ba-465d-8608-f9cad9dd3311",
+    "generated": "2026-10-07T07:07:41.586Z",
+    "x": 0.32875,
+    "y": 0.9381249999999999
+  },
+  {
+    "slug": "so8res",
+    "featured": true,
+    "run": "50406b8f-e1bb-4f5d-b905-45051f35d2df",
+    "generated": "2026-10-03T20:09:03.541Z",
+    "x": 0.048125000000000015,
+    "y": 0.961875
+  },
+  {
+    "slug": "stuart-russell",
+    "featured": true,
+    "run": "08d39601-e98d-4e0d-8c8a-65d25a2a610f",
+    "generated": "2026-10-03T20:09:04.658Z",
+    "x": 0.2675,
+    "y": 0.795
+  },
+  {
+    "slug": "suavecito585",
+    "featured": false,
+    "run": "cdd7279a-bb33-4177-bd6a-7bcf61364a71",
+    "generated": "2026-10-04T21:52:10.385Z",
+    "x": 0.94625,
+    "y": 0.5981249999999999
+  },
+  {
+    "slug": "swyx",
+    "featured": false,
+    "run": "bb15ec6f-2adf-4684-873e-3ee6009cdef9",
+    "generated": "2026-10-06T01:39:18.836Z",
+    "x": 0.7331250000000001,
+    "y": 0.6443750000000001
+  },
+  {
+    "slug": "tdietterich",
+    "featured": false,
+    "run": "da43be72-c07c-4d48-93a6-5ea0f9bbfb2a",
+    "generated": "2026-10-03T20:09:06.932Z",
+    "x": 0.625625,
+    "y": 0.57
+  },
+  {
+    "slug": "ted-chiang",
+    "featured": false,
+    "run": "133e00a1-d144-44b0-98b7-ced90e489032",
+    "generated": "2026-10-03T20:09:13.935Z",
+    "x": 0.280625,
+    "y": 0.501875
+  },
+  {
+    "slug": "tegmark",
+    "featured": true,
+    "run": "29d32f71-ea91-4506-8350-5096405dc813",
+    "generated": "2026-10-06T01:39:57.228Z",
+    "x": 0.23749999999999993,
+    "y": 0.895
+  },
+  {
+    "slug": "tekbog",
+    "featured": false,
+    "run": "05ce1a0a-217a-47b4-aae6-b858e3772144",
+    "generated": "2026-10-04T21:45:56.776Z",
+    "x": 0.671875,
+    "y": 0.5325
+  },
+  {
+    "slug": "teknium",
+    "featured": false,
+    "run": "d866eaf0-4e6f-41ee-ae8f-3e23b556736e",
+    "generated": "2026-10-03T20:09:15.386Z",
+    "x": 0.796875,
+    "y": 0.4375
+  },
+  {
+    "slug": "tenobrus",
+    "featured": false,
+    "run": "02723fd7-d6b7-4fc7-9a11-5bb8e40ac70a",
+    "generated": "2026-10-03T20:09:15.568Z",
+    "x": 0.309375,
+    "y": 0.8074999999999999
+  },
+  {
+    "slug": "teortaxestex",
+    "featured": false,
+    "run": "a13635e5-3bcd-453d-a09a-b4cd1598cfec",
+    "generated": "2026-10-03T20:09:17.919Z",
+    "x": 0.610625,
+    "y": 0.6500000000000001
+  },
+  {
+    "slug": "thdxr",
+    "featured": false,
+    "run": "cbebf27c-1d7a-4d02-ae90-a9ebd66d304c",
+    "generated": "2026-10-06T01:39:57.228Z",
+    "x": 0.8143750000000001,
+    "y": 0.549375
+  },
+  {
+    "slug": "the_marwell",
+    "featured": false,
+    "run": "ee30ec6c-26d6-4a7c-b27b-40b316fb3085",
+    "generated": "2026-10-03T20:09:23.986Z",
+    "x": 0.688125,
+    "y": 0.68625
+  },
+  {
+    "slug": "theo",
+    "featured": false,
+    "run": "77798e83-7fad-414d-b627-6bf74959b45b",
+    "generated": "2026-10-04T21:54:37.270Z",
+    "x": 0.39999999999999997,
+    "y": 0.7887499999999998
+  },
+  {
+    "slug": "thestalwart",
+    "featured": true,
+    "run": "37118004-c1a6-4909-baee-60fb50b828f4",
+    "generated": "2026-10-06T01:39:57.228Z",
+    "x": 0.5437500000000001,
+    "y": 0.4575
+  },
+  {
+    "slug": "thezvi",
+    "featured": false,
+    "run": "1c03d650-fe21-4c11-9868-d8938c011498",
+    "generated": "2026-10-06T01:39:57.228Z",
+    "x": 0.05500000000000002,
+    "y": 0.9468749999999999
+  },
+  {
+    "slug": "threepointone",
+    "featured": false,
+    "run": "ef6ca15e-f1a2-487a-92c4-ea1e50b23153",
+    "generated": "2026-10-06T01:40:25.270Z",
+    "x": 0.7068749999999999,
+    "y": 0.648125
+  },
+  {
+    "slug": "thsottiaux",
+    "featured": false,
+    "run": "973b37f0-28f3-4fb1-981d-491282a7f170",
+    "generated": "2026-10-04T21:49:59.697Z",
+    "x": 0.8462500000000001,
+    "y": 0.7012499999999999
+  },
+  {
+    "slug": "timnitgebru",
+    "featured": true,
+    "run": "a54cb846-1259-4fad-ad37-ea5ef4081ccd",
+    "generated": "2026-10-03T20:09:26.144Z",
+    "x": 0.3125,
+    "y": 0.5225
+  },
+  {
+    "slug": "tszzl",
+    "featured": true,
+    "run": "ed77ddc0-37e3-45b2-9214-d292b7b31545",
+    "generated": "2026-10-13T12:57:41.170Z",
+    "x": 0.5425,
+    "y": 0.8768749999999998
+  },
+  {
+    "slug": "tunguz",
+    "featured": false,
+    "run": "ce3fbac9-20c6-4381-86bb-858effaa69c0",
+    "generated": "2026-10-04T21:52:10.385Z",
+    "x": 0.50875,
+    "y": 0.7543749999999999
+  },
+  {
+    "slug": "tylercowen",
+    "featured": true,
+    "run": "7035c859-17d8-475e-9107-ed7b9caaf1e6",
+    "generated": "2026-10-03T20:09:38.747Z",
+    "x": 0.7418750000000001,
+    "y": 0.686875
+  },
+  {
+    "slug": "usr_bin_roygbiv",
+    "featured": false,
+    "run": "6634f5c5-625a-4c0f-b670-a05fb0a7e521",
+    "generated": "2026-10-04T21:44:55.787Z",
+    "x": 0.930625,
+    "y": 0.653125
+  },
+  {
+    "slug": "varun_mathur",
+    "featured": false,
+    "run": "ee1e5851-acfd-452f-9a1e-303a24e84799",
+    "generated": "2026-10-06T01:40:25.270Z",
+    "x": 0.7968750000000001,
+    "y": 0.729375
+  },
+  {
+    "slug": "vasuman",
+    "featured": false,
+    "run": "557857dd-948b-49b4-8854-e646b99fd76e",
+    "generated": "2026-10-03T20:09:30.736Z",
+    "x": 0.6849999999999999,
+    "y": 0.34812499999999996
+  },
+  {
+    "slug": "veryvanya",
+    "featured": false,
+    "run": "c6e434de-afd7-40ec-8380-6a2cc9cda06a",
+    "generated": "2026-10-06T01:40:25.270Z",
+    "x": 0.564375,
+    "y": 0.77375
+  },
+  {
+    "slug": "victortaelin",
+    "featured": false,
+    "run": "aa2a35db-ea61-4a9e-87df-9670a115722d",
+    "generated": "2026-10-06T01:40:25.270Z",
+    "x": 0.6318750000000001,
+    "y": 0.73875
+  },
+  {
+    "slug": "vikhyatk",
+    "featured": false,
+    "run": "c1d4ed47-f94a-41ec-966f-586d03eedb07",
+    "generated": "2026-10-06T01:41:03.597Z",
+    "x": 0.7125000000000001,
+    "y": 0.6856249999999999
+  },
+  {
+    "slug": "voidstatekate",
+    "featured": false,
+    "run": "a420d665-ea3a-4cdb-bc11-b2838a6f7b34",
+    "generated": "2026-10-04T21:50:56.328Z",
+    "x": 0.46687500000000004,
+    "y": 0.9118749999999999
+  },
+  {
+    "slug": "voooooogel",
+    "featured": false,
+    "run": "e2ab866b-c854-4856-b1e9-33668b393ce9",
+    "generated": "2026-10-06T01:41:03.597Z",
+    "x": 0.42812500000000003,
+    "y": 0.7187500000000001
+  },
+  {
+    "slug": "willcb",
+    "featured": false,
+    "run": "f811c4e8-d291-4989-b14c-c0cd7514b684",
+    "generated": "2026-10-06T01:41:03.597Z",
+    "x": 0.533125,
+    "y": 0.6425000000000001
+  },
+  {
+    "slug": "willmanidis",
+    "featured": false,
+    "run": "c8cdc810-669c-422e-b289-f83616523531",
+    "generated": "2026-10-03T20:09:40.506Z",
+    "x": 0.540625,
+    "y": 0.6531250000000001
+  },
+  {
+    "slug": "xeophon",
+    "featured": false,
+    "run": "2484b18e-8bd8-4866-a127-a1186e76259e",
+    "generated": "2026-10-06T01:41:03.597Z",
+    "x": 0.5437500000000001,
+    "y": 0.5700000000000001
+  },
+  {
+    "slug": "xfreeze",
+    "featured": false,
+    "run": "e47df9af-4a73-49a9-876d-2a5e19672805",
+    "generated": "2026-10-04T21:45:56.776Z",
+    "x": 0.80125,
+    "y": 0.898125
+  },
+  {
+    "slug": "xlr8harder",
+    "featured": false,
+    "run": "1a3535a3-0567-48fb-9cd7-f25f75cad4e6",
+    "generated": "2026-10-06T01:41:46.447Z",
+    "x": 0.7350000000000001,
+    "y": 0.5212500000000001
+  },
+  {
+    "slug": "xpasky",
+    "featured": false,
+    "run": "62065452-f00f-40b4-b66e-b52008e5270c",
+    "generated": "2026-10-06T01:41:46.447Z",
+    "x": 0.5625,
+    "y": 0.9549999999999998
+  },
+  {
+    "slug": "yaboilyrical",
+    "featured": false,
+    "run": "f34636c8-fccf-432c-adc2-06e7681c0f7f",
+    "generated": "2026-10-06T01:41:46.447Z",
+    "x": 0.525625,
+    "y": 0.7793749999999999
+  },
+  {
+    "slug": "yacinemtb",
+    "featured": false,
+    "run": "aa215eb2-f230-4363-ba9c-63cf9065bd84",
+    "generated": "2026-10-06T01:41:46.447Z",
+    "x": 0.49124999999999996,
+    "y": 0.7281250000000001
+  },
+  {
+    "slug": "ylecun",
+    "featured": true,
+    "run": "de9c28cc-5e31-4a01-90da-e583113d5c3b",
+    "generated": "2026-10-03T20:09:49.983Z",
+    "x": 0.8937500000000002,
+    "y": 0.73
+  },
+  {
+    "slug": "yoshua_bengio",
+    "featured": true,
+    "run": "bafef0a9-ea72-40cb-bbe0-d27aca6b99e6",
+    "generated": "2026-10-03T20:09:52.010Z",
+    "x": 0.23812500000000003,
+    "y": 0.848125
+  },
+  {
+    "slug": "zekramu",
+    "featured": false,
+    "run": "9a486209-08e4-4d40-89d1-c9fd15f44034",
+    "generated": "2026-10-04T21:47:07.826Z",
+    "x": 0.8856249999999999,
+    "y": 0.916875
+  }
+]

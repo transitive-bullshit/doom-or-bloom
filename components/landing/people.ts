@@ -1110,6 +1110,20 @@ const catalog = [
     stance: 'Question the reasoning. Watch the social consequences.',
     tone: 'middle' as const,
     featured: false
+  },
+  {
+    id: 'jacob-coxon',
+    name: 'Jacob Coxon',
+    shortName: 'Jacob Coxon',
+    slug: 'hilbertspaess',
+    xUsername: 'hilbertspaess',
+    xUrl: 'https://x.com/hilbertspaess',
+    avatar: '/personas/coxon.jpg',
+    initials: 'JC',
+    possessivePronoun: 'his' as const,
+    stance: 'Question the race toward self-improving superintelligence.',
+    tone: 'middle' as const,
+    featured: false
   }
 ]
 
