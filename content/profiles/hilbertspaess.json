@@ -1,0 +1,27 @@
+{
+  "slug": "hilbertspaess",
+  "summary": "Pretraining researcher who argues that slowing the race to build self-improving AI could help preserve its benefits.",
+  "statements": [
+    {
+      "quote": "If alignment goes badly, then we could have a catastrophic outcome in the next few years.",
+      "date": "2026-09-09",
+      "venue": "WIRED interview on alignment",
+      "url": "https://www.wired.com/story/anthropic-researcher-quits-jacob-coxon-ai-fears-humanity/",
+      "verified": "2026-12-24"
+    },
+    {
+      "quote": "A baby step would be some sort of agreement between OpenAI and Anthropic as the leading Western labs.",
+      "date": "2026-09-09",
+      "venue": "WIRED interview on pacing agreements",
+      "url": "https://www.wired.com/story/anthropic-researcher-quits-jacob-coxon-ai-fears-humanity/",
+      "verified": "2026-12-24"
+    },
+    {
+      "quote": "If we're careful and sensible, there’s a lot of ways to get tremendous value from these models.",
+      "date": "2026-09-09",
+      "venue": "WIRED interview on potential benefits",
+      "url": "https://www.wired.com/story/anthropic-researcher-quits-jacob-coxon-ai-fears-humanity/",
+      "verified": "2026-12-24"
+    }
+  ]
+}

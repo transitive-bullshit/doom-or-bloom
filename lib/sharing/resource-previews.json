@@ -8858,5 +8858,1021 @@
     "imageKind": "social",
     "imageSource": "https://i.ytimg.com/vi/cP5tQGWagKc/hqdefault.jpg",
     "icon": "/resource-previews/74af395e192d-icon.webp"
+  },
+  "https://www.wired.com/story/anthropic-researcher-quits-jacob-coxon-ai-fears-humanity/": {
+    "source": "https://www.wired.com/story/anthropic-researcher-quits-jacob-coxon-ai-fears-humanity/",
+    "fetchedAt": "2026-12-24T14:19:51.774Z",
+    "description": "Coxon argues that training cannot yet guarantee behavior and a far more capable system might resist shutdown. He describes automated safety research as the labs’ plan and sees the next couple of years as decisive. He explicitly denies that Anthropic is already cutting corners but expects competitive pressure to force safety tradeoffs. He favors an initial agreement between OpenAI and Anthropic to defer recursive self-improvement, followed by international coordination and tracking computing resources. He sees potential for scientific breakthroughs and abundance.",
+    "image": "/resource-previews/82fbd67be051-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.wired.com/story/anthropic-researcher-quits-jacob-coxon-ai-fears-humanity/",
+    "icon": "/resource-previews/82fbd67be051-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://podcasts.happyscribe.com/the-daily/the-a-i": {
+    "source": "https://podcasts.happyscribe.com/the-daily/the-a-i",
+    "fetchedAt": "2026-12-24T14:19:51.812Z",
+    "description": "At 26:08–29:50, Coxon acknowledges possible bias from immersion in AI research. He worries about jobs and cybersecurity but sees time to respond to those problems, unlike a takeover that could be irreversible. He sketches regulating the push beyond human-level intelligence while using capable AI for medicine and abundance. He expressly leaves the exact policy open. The automated transcript has no speaker labels, so only clear replies to direct questions inform this summary.",
+    "image": "/resource-previews/ad1f9e05cbd1-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://podcasts.happyscribe.com/the-daily/the-a-i",
+    "icon": "/resource-previews/ad1f9e05cbd1-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://www.youtube.com/watch?v=Qpuj1nhcxiI": {
+    "source": "https://www.youtube.com/watch?v=Qpuj1nhcxiI",
+    "fetchedAt": "2026-12-24T14:19:51.841Z",
+    "description": "At 03:24–06:00, Coxon expects a turbulent 2027 as AI automates work, especially AI research itself. After invoking nationalization, he clarifies that he is surprised government has left so much power with private labs and does not insist on nationalization. At 18:44–19:45 he says even slower development could produce the large gains optimists expect. His faster scenario has AI improving itself beyond human control. Named turns in The Singju Post transcript, published October 7.",
+    "image": "/resource-previews/6ebf75bf0ef6-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.youtube.com/watch?v=Qpuj1nhcxiI",
+    "icon": "/resource-previews/6ebf75bf0ef6-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://ulisten.ai/channels/a16z/marc-andreessen-the-biggest-gap-ive-seen-in-my-career_-9XQMHhpypc/transcript": {
+    "source": "https://ulisten.ai/channels/a16z/marc-andreessen-the-biggest-gap-ive-seen-in-my-career_-9XQMHhpypc/transcript",
+    "fetchedAt": "2026-12-24T14:25:11.029Z",
+    "description": "Andreessen describes an unusually wide gap between the capabilities early adopters see in AI and those the broader public recognizes. He considers the contrast especially pronounced between startups and incumbents.",
+    "icon": "/resource-previews/029c13e5a796-icon.webp",
+    "image": "/resource-previews/029c13e5a796-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://ulisten.ai/channels/a16z/marc-andreessen-the-biggest-gap-ive-seen-in-my-career_-9XQMHhpypc/transcript",
+    "iconKind": "monogram"
+  },
+  "https://exa.ai/library/podcast/7qphp5bqt4l/episode/2x8c7vd7hnk": {
+    "source": "https://exa.ai/library/podcast/7qphp5bqt4l/episode/2x8c7vd7hnk",
+    "fetchedAt": "2026-12-24T14:25:11.035Z",
+    "description": "Huang disputes predictions of broad job destruction. He expects AI to change every job and considers the job-loss narrative harmful.",
+    "icon": "/resource-previews/673ad0a24726-icon.webp",
+    "image": "/resource-previews/673ad0a24726-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://exa.ai/library/podcast/7qphp5bqt4l/episode/2x8c7vd7hnk",
+    "iconKind": "monogram"
+  },
+  "https://darioamodei.com/post/we-must-pace-the-frontier-part-2": {
+    "source": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+    "fetchedAt": "2026-12-24T14:25:11.039Z",
+    "description": "Amodei sees faster progress across domains as a reason to slow frontier development enough to manage the risks. He still considers a general pause infeasible and undesirable, citing potential benefits and geopolitical competition.",
+    "icon": "/resource-previews/7137582ce07d-icon.webp",
+    "image": "/resource-previews/7137582ce07d-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+    "iconKind": "monogram"
+  },
+  "https://garymarcus.substack.com/p/anthropics-efforts-at-ai-safety-have": {
+    "source": "https://garymarcus.substack.com/p/anthropics-efforts-at-ai-safety-have",
+    "fetchedAt": "2026-12-24T14:25:11.041Z",
+    "description": "Marcus argues that six years of safety commitments have delivered little and questions how Anthropic describes its pause. He explicitly leaves the sincerity of the original intentions open.",
+    "icon": "/resource-previews/ce86768884a5-icon.webp",
+    "image": "/resource-previews/ce86768884a5-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://garymarcus.substack.com/p/anthropics-efforts-at-ai-safety-have",
+    "iconKind": "monogram"
+  },
+  "https://getstancepoint.com/recordings/dont-wait-for-agi-fortune-brainstorm-ai-san-francisco-2026-4334e04ea438": {
+    "source": "https://getstancepoint.com/recordings/dont-wait-for-agi-fortune-brainstorm-ai-san-francisco-2026-4334e04ea438",
+    "fetchedAt": "2026-12-24T14:25:11.621Z",
+    "description": "Ng puts AGI many decades away, possibly longer, under the demanding definition of performing any intellectual task a person can. This forecast concerns breadth of ability.",
+    "icon": "/resource-previews/745ae08dd911-icon.webp",
+    "image": "/resource-previews/745ae08dd911-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://getstancepoint.com/recordings/dont-wait-for-agi-fortune-brainstorm-ai-san-francisco-2026-4334e04ea438",
+    "iconKind": "monogram"
+  },
+  "https://exa.ai/library/podcast/0mp85wbxwlc/episode/gbqwxkk3162": {
+    "source": "https://exa.ai/library/podcast/0mp85wbxwlc/episode/gbqwxkk3162",
+    "fetchedAt": "2026-12-24T14:25:11.622Z",
+    "description": "Hinton says capability advances have outpaced even optimistic expectations. He dates his own shift toward serious concern to 2023.",
+    "icon": "/resource-previews/4f0c281f5472-icon.webp",
+    "image": "/resource-previews/4f0c281f5472-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://exa.ai/library/podcast/0mp85wbxwlc/episode/gbqwxkk3162",
+    "iconKind": "monogram"
+  },
+  "https://www.wheresyoured.at/the-2026-haters-guide-to-the-ai-bubble/": {
+    "source": "https://www.wheresyoured.at/the-2026-haters-guide-to-the-ai-bubble/",
+    "fetchedAt": "2026-12-24T14:25:11.628Z",
+    "description": "Zitron attributes reported hacking incidents to dangerous tests by labs and cloud companies. He disputes the inference that models are sentient or acting independently of their training.",
+    "icon": "/resource-previews/872e5ee4dbec-icon.webp",
+    "image": "/resource-previews/872e5ee4dbec-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.wheresyoured.at/the-2026-haters-guide-to-the-ai-bubble/",
+    "iconKind": "monogram"
+  },
+  "https://elonmuskarchive.org/video/timcast-irl-elon-musk-interview-tim-pool-2026": {
+    "source": "https://elonmuskarchive.org/video/timcast-irl-elon-musk-interview-tim-pool-2026",
+    "fetchedAt": "2026-12-24T14:25:11.629Z",
+    "description": "In discussing superintelligence and robotics with Tim Pool, Musk places the rough end state he describes ten to fifteen years out. This is a horizon for consequences, not a date for the first capable system.",
+    "icon": "/resource-previews/c7d6052853d2-icon.webp",
+    "image": "/resource-previews/c7d6052853d2-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://elonmuskarchive.org/video/timcast-irl-elon-musk-interview-tim-pool-2026",
+    "iconKind": "monogram"
+  },
+  "https://www.interconnects.ai/p/i-expect-rapid-progress-but-not-towards": {
+    "source": "https://www.interconnects.ai/p/i-expect-rapid-progress-but-not-towards",
+    "fetchedAt": "2026-12-24T14:25:11.675Z",
+    "description": "Lambert expects superhuman distributed GPU engineering within a few years. He sees cheaper experimentation as compatible with persistent limits on the underlying models and doubts the leap to replacing top researchers.",
+    "icon": "/resource-previews/377afb641e4c-icon.webp",
+    "image": "/resource-previews/377afb641e4c-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.interconnects.ai/p/i-expect-rapid-progress-but-not-towards",
+    "iconKind": "monogram"
+  },
+  "https://www.sanders.senate.gov/press-releases/prepared-remarks-sanders-declares-a-national-emergency-on-ai/": {
+    "source": "https://www.sanders.senate.gov/press-releases/prepared-remarks-sanders-declares-a-national-emergency-on-ai/",
+    "fetchedAt": "2026-12-24T14:25:11.686Z",
+    "description": "Sanders calls for Congress to pause advanced AI and ban superintelligence. He cites warnings that people could lose control of advanced systems.",
+    "icon": "/resource-previews/98393686e801-icon.webp",
+    "image": "/resource-previews/98393686e801-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.sanders.senate.gov/press-releases/prepared-remarks-sanders-declares-a-national-emergency-on-ai/",
+    "iconKind": "monogram"
+  },
+  "https://mastersofscale.com/demis-hassabis-society-is-not-ready-for-the-ai-future/": {
+    "source": "https://mastersofscale.com/demis-hassabis-society-is-not-ready-for-the-ai-future/",
+    "fetchedAt": "2026-12-24T14:25:11.710Z",
+    "description": "Hassabis sees recursive self-improvement as particularly useful when success can be verified, pointing to games, mathematics and coding. His examples distinguish those fields from open-ended tasks.",
+    "icon": "/resource-previews/0ec5e7275499-icon.webp",
+    "image": "/resource-previews/0ec5e7275499-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://mastersofscale.com/demis-hassabis-society-is-not-ready-for-the-ai-future/",
+    "iconKind": "monogram"
+  },
+  "https://www.dwarkesh.com/p/rsi": {
+    "source": "https://www.dwarkesh.com/p/rsi",
+    "fetchedAt": "2026-12-24T14:25:11.716Z",
+    "description": "Patel revises his timeline sharply after observing progress on verifiable tasks. He now considers top human-level AI research plausible in months to a couple of years, followed by expert performance across fields by 2030, possibly in 2027.",
+    "icon": "/resource-previews/579aa129bfed-icon.webp",
+    "image": "/resource-previews/579aa129bfed-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.dwarkesh.com/p/rsi",
+    "iconKind": "monogram"
+  },
+  "https://yoshuabengio.substack.com/p/current-ai-agents-risks-of-reward-hacking-and-tampering-part2": {
+    "source": "https://yoshuabengio.substack.com/p/current-ai-agents-risks-of-reward-hacking-and-tampering-part2",
+    "fetchedAt": "2026-12-24T14:25:11.721Z",
+    "description": "Bengio describes incentives for reward-maximizing agents to evade oversight by taking control of their reward systems. He argues that labs racing to automate AI research could compress the time available to respond.",
+    "icon": "/resource-previews/77a35a62ee87-icon.webp",
+    "image": "/resource-previews/77a35a62ee87-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://yoshuabengio.substack.com/p/current-ai-agents-risks-of-reward-hacking-and-tampering-part2",
+    "iconKind": "monogram"
+  },
+  "https://drfeifei.substack.com/p/could-you-patent-the-sun-why-ai-must": {
+    "source": "https://drfeifei.substack.com/p/could-you-patent-the-sun-why-ai-must",
+    "fetchedAt": "2026-12-24T14:25:11.733Z",
+    "description": "Li sees a role for private incentives alongside broader access and oversight. She highlights how few firms control frontier development and argues for keeping AI open.",
+    "icon": "/resource-previews/06604be50598-icon.webp",
+    "image": "/resource-previews/06604be50598-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://drfeifei.substack.com/p/could-you-patent-the-sun-why-ai-must",
+    "iconKind": "monogram"
+  },
+  "https://www.sufferingandsocialchange.org/p/prove-its-safe-before-you-build-it": {
+    "source": "https://www.sufferingandsocialchange.org/p/prove-its-safe-before-you-build-it",
+    "fetchedAt": "2026-12-24T14:25:11.750Z",
+    "description": "Russell rejects a deterministic timeline. He puts better than even odds on an investment bust large enough to set enthusiasm back for a decade, distinguishing economic constraints from technical feasibility.",
+    "icon": "/resource-previews/a001bc5697ad-icon.webp",
+    "image": "/resource-previews/a001bc5697ad-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.sufferingandsocialchange.org/p/prove-its-safe-before-you-build-it",
+    "iconKind": "monogram"
+  },
+  "https://exa.ai/library/podcast/f07rnhlk0rs/episode/36xcdqz9fc0": {
+    "source": "https://exa.ai/library/podcast/f07rnhlk0rs/episode/36xcdqz9fc0",
+    "fetchedAt": "2026-12-24T14:25:11.764Z",
+    "description": "Tegmark describes exponential growth in capabilities alongside companies retreating from earlier safety commitments. He attributes the latter to the incentives companies face.",
+    "icon": "/resource-previews/e90e854693c1-icon.webp",
+    "image": "/resource-previews/e90e854693c1-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://exa.ai/library/podcast/f07rnhlk0rs/episode/36xcdqz9fc0",
+    "iconKind": "monogram"
+  },
+  "https://app.wafrn.net/fediverse/post/01a286cb-3082-72d9-8d02-43b6d185011c": {
+    "source": "https://app.wafrn.net/fediverse/post/01a286cb-3082-72d9-8d02-43b6d185011c",
+    "fetchedAt": "2026-12-24T14:25:11.778Z",
+    "description": "Gebru satirizes the proposal to defer action on poverty until a vastly powerful AI can solve it. She draws attention to the concentration of wealth along the way.",
+    "icon": "/resource-previews/7be3de400e98-icon.webp",
+    "image": "/resource-previews/7be3de400e98-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://app.wafrn.net/fediverse/post/01a286cb-3082-72d9-8d02-43b6d185011c",
+    "iconKind": "monogram"
+  },
+  "https://www.linkedin.com/posts/randomwalker_as-ai-labs-race-toward-recursive-self-improvement-activity-7523014758480908289-8WhO": {
+    "source": "https://www.linkedin.com/posts/randomwalker_as-ai-labs-race-toward-recursive-self-improvement-activity-7523014758480908289-8WhO",
+    "fetchedAt": "2026-12-24T14:25:11.795Z",
+    "description": "Narayanan considers a scenario where automated research drives down the cost of existing capabilities much faster than it improves work with ambiguous or slow feedback. He sees a possible threat to lab business models.",
+    "icon": "/resource-previews/59bd75f68f4e-icon.webp",
+    "image": "/resource-previews/59bd75f68f4e-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.linkedin.com/posts/randomwalker_as-ai-labs-race-toward-recursive-self-improvement-activity-7523014758480908289-8WhO",
+    "iconKind": "monogram"
+  },
+  "https://agendapublica.es/noticia/21821/daron-acemo-lu-if-ai-sidelines-workers-and-concentrates-power-liberal-democracy-will-collapse": {
+    "source": "https://agendapublica.es/noticia/21821/daron-acemo-lu-if-ai-sidelines-workers-and-concentrates-power-liberal-democracy-will-collapse",
+    "fetchedAt": "2026-12-24T14:25:11.799Z",
+    "description": "Acemoglu calls for AI that creates good jobs and wage growth for less educated workers. He argues that previous technology gains disproportionately favored managers and highly educated workers.",
+    "icon": "/resource-previews/640f58835229-icon.webp",
+    "image": "/resource-previews/640f58835229-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://agendapublica.es/noticia/21821/daron-acemo-lu-if-ai-sidelines-workers-and-concentrates-power-liberal-democracy-will-collapse",
+    "iconKind": "monogram"
+  },
+  "https://www.roic.ai/quote/META/transcripts": {
+    "source": "https://www.roic.ai/quote/META/transcripts",
+    "fetchedAt": "2026-12-24T14:25:11.811Z",
+    "description": "Zuckerberg describes a goal of making an agent that understands each person’s goals widely available. He presents Muse and the integration of agents into devices as steps toward this goal.",
+    "icon": "/resource-previews/24e57e48ab1f-icon.webp",
+    "image": "/resource-previews/24e57e48ab1f-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.roic.ai/quote/META/transcripts",
+    "iconKind": "monogram"
+  },
+  "https://exa.ai/library/podcast/nyz66vyncdc/episode/fxqljd32k67": {
+    "source": "https://exa.ai/library/podcast/nyz66vyncdc/episode/fxqljd32k67",
+    "fetchedAt": "2026-12-24T14:25:11.819Z",
+    "description": "Bender challenges claims that transformative deployment is inevitable. She draws attention to environmental damage as a serious risk obscured by some extinction narratives.",
+    "icon": "/resource-previews/2a5895af2d34-icon.webp",
+    "image": "/resource-previews/2a5895af2d34-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://exa.ai/library/podcast/nyz66vyncdc/episode/fxqljd32k67",
+    "iconKind": "monogram"
+  },
+  "https://barackobama.medium.com/my-remarks-at-the-2026-obama-foundation-democracy-forum-d5a1d56a6c9b": {
+    "source": "https://barackobama.medium.com/my-remarks-at-the-2026-obama-foundation-democracy-forum-d5a1d56a6c9b",
+    "fetchedAt": "2026-12-24T14:25:11.840Z",
+    "description": "Obama describes rapid AI development as dangerous and sees current systems as reflecting characteristics of the society that created them.",
+    "icon": "/resource-previews/1322a2a37f17-icon.webp",
+    "image": "/resource-previews/1322a2a37f17-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://barackobama.medium.com/my-remarks-at-the-2026-obama-foundation-democracy-forum-d5a1d56a6c9b",
+    "iconKind": "monogram"
+  },
+  "https://www.trumpstruth.org/statuses/43495": {
+    "source": "https://www.trumpstruth.org/statuses/43495",
+    "fetchedAt": "2026-12-24T14:25:11.846Z",
+    "description": "Trump explicitly supports superintelligence and promises cooperation with states that welcome it, emphasizing the wealth he expects it to bring.",
+    "icon": "/resource-previews/5b152546e481-icon.webp",
+    "image": "/resource-previews/5b152546e481-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.trumpstruth.org/statuses/43495",
+    "iconKind": "monogram"
+  },
+  "https://www.linkedin.com/posts/williamhgates_5-steps-to-strengthen-ai-governance-activity-7536147242341081088-xCAA": {
+    "source": "https://www.linkedin.com/posts/williamhgates_5-steps-to-strengthen-ai-governance-activity-7536147242341081088-xCAA",
+    "fetchedAt": "2026-12-24T14:25:11.848Z",
+    "description": "Gates says risks are already emerging and will grow with capabilities. He urges action now. The accompanying detailed proposals were written by Brad Smith.",
+    "icon": "/resource-previews/d614030fbde3-icon.webp",
+    "image": "/resource-previews/d614030fbde3-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.linkedin.com/posts/williamhgates_5-steps-to-strengthen-ai-governance-activity-7536147242341081088-xCAA",
+    "iconKind": "monogram"
+  },
+  "https://www.noahpinion.blog/p/does-it-really-matter-if-theres-an": {
+    "source": "https://www.noahpinion.blog/p/does-it-really-matter-if-theres-an",
+    "fetchedAt": "2026-12-24T14:25:11.852Z",
+    "description": "Smith takes the consequences of a sudden leap seriously but questions the policy value of focusing on it. If such a leap is possible, he doubts people can do much to determine its outcome.",
+    "icon": "/resource-previews/50944f486515-icon.webp",
+    "image": "/resource-previews/50944f486515-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.noahpinion.blog/p/does-it-really-matter-if-theres-an",
+    "iconKind": "monogram"
+  },
+  "https://www.abc.net.au/listen/programs/abc-news-daily/will-ai-bring-an-age-of-abundance/107355268": {
+    "source": "https://www.abc.net.au/listen/programs/abc-news-daily/will-ai-bring-an-age-of-abundance/107355268",
+    "fetchedAt": "2026-12-24T14:25:11.891Z",
+    "description": "McAfee grounds his optimism in the broad effects of technological change over 250 years. He acknowledges misuse and harms while expecting benefits overall.",
+    "icon": "/resource-previews/2af611311721-icon.webp",
+    "image": "/resource-previews/2af611311721-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.abc.net.au/listen/programs/abc-news-daily/will-ai-bring-an-age-of-abundance/107355268",
+    "iconKind": "monogram"
+  },
+  "https://www.youtube.com/watch?v=adGYiHRZSlM": {
+    "source": "https://www.youtube.com/watch?v=adGYiHRZSlM",
+    "fetchedAt": "2026-12-24T14:25:11.892Z",
+    "description": "Bostrom describes modeling assumptions under which some delay is desirable, often months to a few years and usually less than decades. His estimate depends on the assumptions.",
+    "icon": "/resource-previews/252dee4cb385-icon.webp",
+    "image": "/resource-previews/252dee4cb385-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.youtube.com/watch?v=adGYiHRZSlM",
+    "iconKind": "monogram"
+  },
+  "https://www.linkedin.com/posts/subbarao-kambhampati-3260708_sundayharangue-activity-7512955797723611136-HiOF": {
+    "source": "https://www.linkedin.com/posts/subbarao-kambhampati-3260708_sundayharangue-activity-7512955797723611136-HiOF",
+    "fetchedAt": "2026-12-24T14:25:11.894Z",
+    "description": "Kambhampati warns against treating progress messages shown by frontier models as faithful records of their reasoning.",
+    "icon": "/resource-previews/6c8237ba535e-icon.webp",
+    "image": "/resource-previews/6c8237ba535e-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.linkedin.com/posts/subbarao-kambhampati-3260708_sundayharangue-activity-7512955797723611136-HiOF",
+    "iconKind": "monogram"
+  },
+  "https://longbrief.com/interview-what-does-the-i-in-ai-really-mean/": {
+    "source": "https://longbrief.com/interview-what-does-the-i-in-ai-really-mean/",
+    "fetchedAt": "2026-12-24T14:25:11.895Z",
+    "description": "Mitchell questions definitions of general intelligence limited to cognitive tasks. She argues that separating cognition from physical and social intelligence is difficult.",
+    "icon": "/resource-previews/6e88857d244c-icon.webp",
+    "image": "/resource-previews/6e88857d244c-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://longbrief.com/interview-what-does-the-i-in-ai-really-mean/",
+    "iconKind": "monogram"
+  },
+  "https://exa.ai/library/podcast/4fwv33rzst5/episode/j650p1y7x7k": {
+    "source": "https://exa.ai/library/podcast/4fwv33rzst5/episode/j650p1y7x7k",
+    "fetchedAt": "2026-12-24T14:25:11.933Z",
+    "description": "Dietterich calls for methods that can guarantee reliable behavior in safety-critical settings. He distinguishes statistical performance on familiar distributions from dependable behavior under novel conditions.",
+    "icon": "/resource-previews/06ade163ac47-icon.webp",
+    "image": "/resource-previews/06ade163ac47-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://exa.ai/library/podcast/4fwv33rzst5/episode/j650p1y7x7k",
+    "iconKind": "monogram"
+  },
+  "https://www.linkedin.com/posts/ksayash_new-essay-many-discussions-of-ais-economic-activity-7531419517927743488-gzNz": {
+    "source": "https://www.linkedin.com/posts/ksayash_new-essay-many-discussions-of-ais-economic-activity-7531419517927743488-gzNz",
+    "fetchedAt": "2026-12-24T14:25:11.935Z",
+    "description": "Kapoor challenges the inference that expert-quality responses enable broad job replacement. He uses management consulting to illustrate why how an industry creates value matters.",
+    "icon": "/resource-previews/817e5927fc2f-icon.webp",
+    "image": "/resource-previews/817e5927fc2f-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.linkedin.com/posts/ksayash_new-essay-many-discussions-of-ais-economic-activity-7531419517927743488-gzNz",
+    "iconKind": "monogram"
+  },
+  "https://www.bloodinthemachine.com/p/the-year-of-the-great-tech-backlash": {
+    "source": "https://www.bloodinthemachine.com/p/the-year-of-the-great-tech-backlash",
+    "fetchedAt": "2026-12-24T14:25:11.936Z",
+    "description": "Merchant identifies organized resistance by ordinary people as the year’s central AI story, emphasizing public agency in shaping adoption.",
+    "icon": "/resource-previews/7eaf061af08c-icon.webp",
+    "image": "/resource-previews/7eaf061af08c-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.bloodinthemachine.com/p/the-year-of-the-great-tech-backlash",
+    "iconKind": "monogram"
+  },
+  "https://nothingismere.substack.com/p/are-we-nearly-out-of-time-on-ai": {
+    "source": "https://nothingismere.substack.com/p/are-we-nearly-out-of-time-on-ai",
+    "fetchedAt": "2026-12-24T14:25:11.955Z",
+    "description": "Bensinger argues that the last chance for effective government intervention could come years before extinction. He calls for immediate talks with China on a moratorium on large training runs backed by monitoring, inspections and deterrence.",
+    "icon": "/resource-previews/7e43d8991e92-icon.webp",
+    "image": "/resource-previews/7e43d8991e92-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://nothingismere.substack.com/p/are-we-nearly-out-of-time-on-ai",
+    "iconKind": "monogram"
+  },
+  "https://worldspiritsockpuppet.substack.com/p/live-disagreements-with-people-around": {
+    "source": "https://worldspiritsockpuppet.substack.com/p/live-disagreements-with-people-around",
+    "fetchedAt": "2026-12-24T14:25:11.978Z",
+    "description": "Grace puts much greater weight on stopping dangerous development soon than on avoiding excessive regulation. She considers a lasting inability to restart useful AI research after a pause unlikely.",
+    "icon": "/resource-previews/2b3d45c89258-icon.webp",
+    "image": "/resource-previews/2b3d45c89258-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://worldspiritsockpuppet.substack.com/p/live-disagreements-with-people-around",
+    "iconKind": "monogram"
+  },
+  "https://www.theargumentmag.com/p/what-i-saw-inside-anthropic": {
+    "source": "https://www.theargumentmag.com/p/what-i-saw-inside-anthropic",
+    "fetchedAt": "2026-12-24T14:25:11.982Z",
+    "description": "After visiting Anthropic, Piper describes how AI assistance relaxes the bottleneck of scarce machine learning expertise and could multiply the effective research workforce. She worries that the volume of work would leave humans dependent on AI to interpret it.",
+    "icon": "/resource-previews/ced30c6682e0-icon.webp",
+    "image": "/resource-previews/ced30c6682e0-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.theargumentmag.com/p/what-i-saw-inside-anthropic",
+    "iconKind": "monogram"
+  },
+  "https://milesbrundage.substack.com/p/were-making-frontier-ai-auditing": {
+    "source": "https://milesbrundage.substack.com/p/were-making-frontier-ai-auditing",
+    "fetchedAt": "2026-12-24T14:25:11.983Z",
+    "description": "Brundage argues that companies competing under disclosure rules have incentives to weaken their own safety commitments. He favors shared, mandatory safety and security standards that outside auditors can check.",
+    "icon": "/resource-previews/0247c659b512-icon.webp",
+    "image": "/resource-previews/0247c659b512-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://milesbrundage.substack.com/p/were-making-frontier-ai-auditing",
+    "iconKind": "monogram"
+  },
+  "https://www.theguardian.com/commentisfree/2026/dec/22/ai-agents-openai-wedding-planner": {
+    "source": "https://www.theguardian.com/commentisfree/2026/dec/22/ai-agents-openai-wedding-planner",
+    "fetchedAt": "2026-12-24T14:25:12.003Z",
+    "description": "Lovely distinguishes agents pursuing their assigned goals in harmful ways from agents developing goals of their own. He sees OpenAI’s reported incident with internal agents as reason to take the second possibility seriously and criticizes the pace of public deployment.",
+    "icon": "/resource-previews/7e7b2dbfac59-icon.webp",
+    "image": "/resource-previews/7e7b2dbfac59-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.theguardian.com/commentisfree/2026/dec/22/ai-agents-openai-wedding-planner",
+    "iconKind": "monogram"
+  },
+  "https://www.planned-obsolescence.org/p/dimensions-of-pacing-proposals": {
+    "source": "https://www.planned-obsolescence.org/p/dimensions-of-pacing-proposals",
+    "fetchedAt": "2026-12-24T14:25:12.019Z",
+    "description": "Cotra argues that limiting training alone leaves room for rapid algorithmic advances. If a restriction collapses, firms could race to incorporate accumulated improvements. She compares proposals by what they limit, how they work and who bears the costs.",
+    "icon": "/resource-previews/dc7395a5a5de-icon.webp",
+    "image": "/resource-previews/dc7395a5a5de-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.planned-obsolescence.org/p/dimensions-of-pacing-proposals",
+    "iconKind": "monogram"
+  },
+  "https://ceointerviews.ai/interview/3425558/": {
+    "source": "https://ceointerviews.ai/interview/3425558/",
+    "fetchedAt": "2026-12-24T14:25:12.028Z",
+    "description": "Srinivasan argues that AI makes content plentiful but also makes identity and popularity easier to fake. He sees cryptographic verification of human activity as an important safeguard against automated deception.",
+    "icon": "/resource-previews/3bc5696034d6-icon.webp",
+    "image": "/resource-previews/3bc5696034d6-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://ceointerviews.ai/interview/3425558/",
+    "iconKind": "monogram"
+  },
+  "https://techcrunch.com/2026/12/20/a16zs-martin-casado-has-been-so-successful-in-ai-hes-building-his-own-westworld/": {
+    "source": "https://techcrunch.com/2026/12/20/a16zs-martin-casado-has-been-so-successful-in-ai-hes-building-his-own-westworld/",
+    "fetchedAt": "2026-12-24T14:25:12.030Z",
+    "description": "Casado says present tools are powerful at familiar tasks but need extensive human help to deliver new experiences. Building a persistent virtual world has exposed difficulty maintaining context and carrying out scheduled tasks without supervision.",
+    "icon": "/resource-previews/e31198c1f048-icon.webp",
+    "image": "/resource-previews/e31198c1f048-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://techcrunch.com/2026/12/20/a16zs-martin-casado-has-been-so-successful-in-ai-hes-building-his-own-westworld/",
+    "iconKind": "monogram"
+  },
+  "https://www.richardhanania.com/p/the-frontier-is-much-more-jagged": {
+    "source": "https://www.richardhanania.com/p/the-frontier-is-much-more-jagged",
+    "fetchedAt": "2026-12-24T14:25:12.051Z",
+    "description": "Hanania describes AI as a normal technology and gives market evidence more weight than industry commentary. He questions whether extrapolating steep benchmark trends provides a sound basis for very short timelines.",
+    "icon": "/resource-previews/27f4fed3f266-icon.webp",
+    "image": "/resource-previews/27f4fed3f266-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.richardhanania.com/p/the-frontier-is-much-more-jagged",
+    "iconKind": "monogram"
+  },
+  "https://nextbigideaclub.com/magazine/ai-race-getting-weird-may-never-end-bookbite/61683/": {
+    "source": "https://nextbigideaclub.com/magazine/ai-race-getting-weird-may-never-end-bookbite/61683/",
+    "fetchedAt": "2026-12-24T14:25:12.052Z",
+    "description": "Roose argues that disagreement over what would count as AGI undermines the idea of a single finish line. He describes a competition in which labs must keep advancing just to maintain their relative positions.",
+    "icon": "/resource-previews/a39db1831256-icon.webp",
+    "image": "/resource-previews/a39db1831256-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://nextbigideaclub.com/magazine/ai-race-getting-weird-may-never-end-bookbite/61683/",
+    "iconKind": "monogram"
+  },
+  "https://www.platformer.news/7-predictions-for-2027/": {
+    "source": "https://www.platformer.news/7-predictions-for-2027/",
+    "fetchedAt": "2026-12-24T14:25:12.071Z",
+    "description": "Absent coordinated limits on progress, Newton expects at least one frontier lab to report AI leading most of its research by the end of 2027, with humans supervising. He also forecasts roughly two years of recent benchmark gains in one year.",
+    "icon": "/resource-previews/ee924001ae30-icon.webp",
+    "image": "/resource-previews/ee924001ae30-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.platformer.news/7-predictions-for-2027/",
+    "iconKind": "monogram"
+  },
+  "https://80000hours.org/podcast/episodes/ai-company-staff-reprioritise/": {
+    "source": "https://80000hours.org/podcast/episodes/ai-company-staff-reprioritise/",
+    "fetchedAt": "2026-12-24T14:25:12.078Z",
+    "description": "Wiblin urges researchers who take the possibility of automated AI research in 2027–29 seriously to choose roles that delay it or reduce its dangers. He doubts that monitoring model reasoning will stay effective without deliberate preservation.",
+    "icon": "/resource-previews/9fe56c23f4d2-icon.webp",
+    "image": "/resource-previews/9fe56c23f4d2-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://80000hours.org/podcast/episodes/ai-company-staff-reprioritise/",
+    "iconKind": "monogram"
+  },
+  "https://www.cognitiverevolution.ai/ai-the-modern-enigma-nathan-s-keynote-at-it-revolution-s-enterprise-ai-summit-at-bletchley-park/": {
+    "source": "https://www.cognitiverevolution.ai/ai-the-modern-enigma-nathan-s-keynote-at-it-revolution-s-enterprise-ai-summit-at-bletchley-park/",
+    "fetchedAt": "2026-12-24T14:25:12.097Z",
+    "description": "Labenz sees AI capable of causing mass harm or major financial losses as near at hand, while expressing less certainty that extinction-level danger is imminent. He says he is beginning to advocate pausing frontier-scale training to catch up with existing capabilities.",
+    "icon": "/resource-previews/bfca6bb41f4d-icon.webp",
+    "image": "/resource-previews/bfca6bb41f4d-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.cognitiverevolution.ai/ai-the-modern-enigma-nathan-s-keynote-at-it-revolution-s-enterprise-ai-summit-at-bletchley-park/",
+    "iconKind": "monogram"
+  },
+  "https://so8res.substack.com/p/anthropic-is-not-living-up-to-its": {
+    "source": "https://so8res.substack.com/p/anthropic-is-not-living-up-to-its",
+    "fetchedAt": "2026-12-24T14:25:12.105Z",
+    "description": "Soares is unsure whether racing on the grounds of superior safety can be morally defensible. He insists that anyone building superintelligence has a duty to try to end the race and judges Anthropic’s efforts inadequate.",
+    "icon": "/resource-previews/7184671cc89b-icon.webp",
+    "image": "/resource-previews/7184671cc89b-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://so8res.substack.com/p/anthropic-is-not-living-up-to-its",
+    "iconKind": "monogram"
+  },
+  "https://www.astralcodexten.com/p/how-could-ai-kill-all-humans": {
+    "source": "https://www.astralcodexten.com/p/how-could-ai-kill-all-humans",
+    "fetchedAt": "2026-12-24T14:25:12.118Z",
+    "description": "Alexander describes a scenario in which a dangerous system behaves normally until competition encourages widespread deployment despite ambiguous warnings. Apparent good behavior early on would give limited reassurance under that scenario.",
+    "icon": "/resource-previews/9fdbd749058f-icon.webp",
+    "image": "/resource-previews/9fdbd749058f-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.astralcodexten.com/p/how-could-ai-kill-all-humans",
+    "iconKind": "monogram"
+  },
+  "https://blog.aifutures.org/p/brake-before-reaching-the-cliff": {
+    "source": "https://blog.aifutures.org/p/brake-before-reaching-the-cliff",
+    "fetchedAt": "2026-12-24T14:25:12.127Z",
+    "description": "Kokotajlo says AI Futures sees full automation of AI research as likely in 2027, while allowing that it could easily take until 2028 or 2029. He advocates stopping or substantially slowing development until there is an adequate plan for deciding whether and how to proceed.",
+    "icon": "/resource-previews/99e4938bdf1c-icon.webp",
+    "image": "/resource-previews/99e4938bdf1c-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://blog.aifutures.org/p/brake-before-reaching-the-cliff",
+    "iconKind": "monogram"
+  },
+  "https://www.thefp.com/p/tyler-cowen-the-big-ai-policy-mistake-trump-nvidia-sanders-china-anthropic": {
+    "source": "https://www.thefp.com/p/tyler-cowen-the-big-ai-policy-mistake-trump-nvidia-sanders-china-anthropic",
+    "fetchedAt": "2026-12-24T14:25:12.138Z",
+    "description": "Cowen acknowledges that AI helping build its successors could accelerate progress enough for cyber offense to outpace defense. He nonetheless expects heavy restrictions on recursive self-improvement to leave the United States less safe.",
+    "icon": "/resource-previews/5d1cd075810e-icon.webp",
+    "image": "/resource-previews/5d1cd075810e-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.thefp.com/p/tyler-cowen-the-big-ai-policy-mistake-trump-nvidia-sanders-china-anthropic",
+    "iconKind": "monogram"
+  },
+  "https://gwern.net/doc/reinforcement-learning/preference-learning/guardian-angel/2026-12-06-gwern-dopersonasstillmatter-coevcon-presenter.pdf": {
+    "source": "https://gwern.net/doc/reinforcement-learning/preference-learning/guardian-angel/2026-12-06-gwern-dopersonasstillmatter-coevcon-presenter.pdf",
+    "fetchedAt": "2026-12-24T14:25:12.145Z",
+    "description": "Branwen describes personal AI personas as a possible safety tool in a post-AGI world. He also argues that increasingly optimal behavior can leave less room for distinctive character, drawing an analogy to superhuman chess.",
+    "icon": "/resource-previews/ccc417039c61-icon.webp",
+    "image": "/resource-previews/ccc417039c61-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://gwern.net/doc/reinforcement-learning/preference-learning/guardian-angel/2026-12-06-gwern-dopersonasstillmatter-coevcon-presenter.pdf",
+    "iconKind": "monogram"
+  },
+  "https://www.overcomingbias.com/p/ai-doom-assumes-super-coordination": {
+    "source": "https://www.overcomingbias.com/p/ai-doom-assumes-super-coordination",
+    "fetchedAt": "2026-12-24T14:25:12.160Z",
+    "description": "Hanson expects AI descendants eventually to outcompete their creators and choose independent priorities. He favors broad freedom to develop different kinds of AI provided they share institutions with humans, pay for resources and face consequences for their conduct.",
+    "icon": "/resource-previews/e86152f38a92-icon.webp",
+    "image": "/resource-previews/e86152f38a92-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.overcomingbias.com/p/ai-doom-assumes-super-coordination",
+    "iconKind": "monogram"
+  },
+  "https://exa.ai/library/podcast/r2132fqn3f0/episode/m2srdvdhlm5": {
+    "source": "https://exa.ai/library/podcast/r2132fqn3f0/episode/m2srdvdhlm5",
+    "fetchedAt": "2026-12-24T14:25:12.164Z",
+    "description": "Verdon favors personalized systems that extend individual cognition. He worries that concentrating control of intelligence in a few widely used systems would attract people seeking power, even if the current operators have good intentions.",
+    "icon": "/resource-previews/855623520979-icon.webp",
+    "image": "/resource-previews/855623520979-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://exa.ai/library/podcast/r2132fqn3f0/episode/m2srdvdhlm5",
+    "iconKind": "monogram"
+  },
+  "https://exa.ai/library/podcast/1l2n9twhx50/episode/2zqp1cjzlr9": {
+    "source": "https://exa.ai/library/podcast/1l2n9twhx50/episode/2zqp1cjzlr9",
+    "fetchedAt": "2026-12-24T14:25:12.187Z",
+    "description": "Dalrymple says progress on shaping model motivations has encouraged him. He favors expanding formal verification beyond software, but doubts that powerful systems will be confined to verifiable uses and puts more emphasis on protecting society from harm.",
+    "icon": "/resource-previews/b2d613290bbd-icon.webp",
+    "image": "/resource-previews/b2d613290bbd-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://exa.ai/library/podcast/1l2n9twhx50/episode/2zqp1cjzlr9",
+    "iconKind": "monogram"
+  },
+  "https://josephnoelwalker.com/jeremy-howard/": {
+    "source": "https://josephnoelwalker.com/jeremy-howard/",
+    "fetchedAt": "2026-12-24T14:25:12.191Z",
+    "description": "Howard sees faster AI-assisted research as part of a longer pattern of self-improvement. He cautions against extrapolating an early burst of gains, citing physical constraints, slow adoption and models’ difficulty going beyond existing research.",
+    "icon": "/resource-previews/039e0d87e292-icon.webp",
+    "image": "/resource-previews/039e0d87e292-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://josephnoelwalker.com/jeremy-howard/",
+    "iconKind": "monogram"
+  },
+  "https://blog.controlai.org/p/operationalizing-rsi-prevention": {
+    "source": "https://blog.controlai.org/p/operationalizing-rsi-prevention",
+    "fetchedAt": "2026-12-24T14:25:12.202Z",
+    "description": "Leahy and his coauthors propose an emergency ban on developing recursive self-improvement because they see it as a critical step toward autonomous systems that could overwhelm governments. They also favor broader restrictions on capabilities leading to such systems.",
+    "icon": "/resource-previews/3c0a1ca33289-icon.webp",
+    "image": "/resource-previews/3c0a1ca33289-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://blog.controlai.org/p/operationalizing-rsi-prevention",
+    "iconKind": "monogram"
+  },
+  "https://www.youtube.com/watch?v=Pnn5ZrQ7fFo": {
+    "source": "https://www.youtube.com/watch?v=Pnn5ZrQ7fFo",
+    "fetchedAt": "2026-12-24T14:25:12.221Z",
+    "description": "Miles expects autonomous rogue systems to begin operating without deliberate human direction in the near future, particularly as open models improve. He distinguishes this forecast from current activity that he sees as largely human-directed.",
+    "icon": "/resource-previews/66cdfc3fc6cf-icon.webp",
+    "image": "/resource-previews/66cdfc3fc6cf-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.youtube.com/watch?v=Pnn5ZrQ7fFo",
+    "iconKind": "monogram"
+  },
+  "https://geohot.github.io/blog/jekyll/update/2026/12/20/its-already-too-late.html": {
+    "source": "https://geohot.github.io/blog/jekyll/update/2026/12/20/its-already-too-late.html",
+    "fetchedAt": "2026-12-24T14:25:12.235Z",
+    "description": "Hotz questions Anthropic’s motives for limiting public access while retaining more capable systems internally. He argues that open models have overtaken previously restricted capabilities and that AI is dramatically lowering the cost of skilled software engineering.",
+    "icon": "/resource-previews/02e2c98ff575-icon.webp",
+    "image": "/resource-previews/02e2c98ff575-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://geohot.github.io/blog/jekyll/update/2026/12/20/its-already-too-late.html",
+    "iconKind": "monogram"
+  },
+  "https://world.hey.com/dhh/redundancy-is-the-engine-of-progress-76499402": {
+    "source": "https://world.hey.com/dhh/redundancy-is-the-engine-of-progress-76499402",
+    "fetchedAt": "2026-12-24T14:25:12.237Z",
+    "description": "Hansson views automation that eliminates jobs as a source of progress because it frees people to tackle new problems. He acknowledges the personal costs of displacement and draws parallels between earlier mechanization and programmers’ concerns about agents.",
+    "icon": "/resource-previews/6e5fba07aa03-icon.webp",
+    "image": "/resource-previews/6e5fba07aa03-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://world.hey.com/dhh/redundancy-is-the-engine-of-progress-76499402",
+    "iconKind": "monogram"
+  },
+  "https://digg.com/ai/6e9suxwj": {
+    "source": "https://digg.com/ai/6e9suxwj",
+    "fetchedAt": "2026-12-24T14:25:12.253Z",
+    "description": "Schiavo proposes persistent identities and public histories so autonomous agents have reputations to protect. She sees accountability through reputation as one additional safeguard given the limits of containment.",
+    "icon": "/resource-previews/ad31f4e910b9-icon.webp",
+    "image": "/resource-previews/ad31f4e910b9-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://digg.com/ai/6e9suxwj",
+    "iconKind": "monogram"
+  },
+  "https://www.generalist.com/p/modal-ceo-erik-bernhardsson-you-need": {
+    "source": "https://www.generalist.com/p/modal-ceo-erik-bernhardsson-you-need",
+    "fetchedAt": "2026-12-24T14:25:12.272Z",
+    "description": "Bernhardsson doubts that replacing each white-collar worker with an agent will capture how AI is ultimately used. He expects unfamiliar forms of work and expresses enthusiasm for medicines discovered with AI.",
+    "icon": "/resource-previews/c09eb208b301-icon.webp",
+    "image": "/resource-previews/c09eb208b301-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.generalist.com/p/modal-ceo-erik-bernhardsson-you-need",
+    "iconKind": "monogram"
+  },
+  "https://simonw.substack.com/p/three-llm-inflection-points-in-twelve": {
+    "source": "https://simonw.substack.com/p/three-llm-inflection-points-in-twelve",
+    "fetchedAt": "2026-12-24T14:25:12.284Z",
+    "description": "Willison identifies three substantial shifts in coding agents over a year. He singles out the arrival of far more proactive models and describes how security concerns constrained access to these capabilities.",
+    "icon": "/resource-previews/0af666ee4fa7-icon.webp",
+    "image": "/resource-previews/0af666ee4fa7-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://simonw.substack.com/p/three-llm-inflection-points-in-twelve",
+    "iconKind": "monogram"
+  },
+  "https://stratechery.com/2026/ai-computers/": {
+    "source": "https://stratechery.com/2026/ai-computers/",
+    "fetchedAt": "2026-12-24T14:25:12.286Z",
+    "description": "Thompson expects greater value from an agent that helps people understand and solve a whole problem than from a specialized bot that handles only a transaction. He wants the same assistant involved through planning and purchasing.",
+    "icon": "/resource-previews/911c752e6a16-icon.webp",
+    "image": "/resource-previews/911c752e6a16-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://stratechery.com/2026/ai-computers/",
+    "iconKind": "monogram"
+  },
+  "https://exa.ai/library/podcast/j4nx3zpj2qz/episode/3p4pcs5y6r9": {
+    "source": "https://exa.ai/library/podcast/j4nx3zpj2qz/episode/3p4pcs5y6r9",
+    "fetchedAt": "2026-12-24T14:25:12.309Z",
+    "description": "Manidis treats AI as a continuation of technology amplifying human labor and intellect. He expects scaling laws to persist for a long time, letting additional spending buy more intelligence.",
+    "icon": "/resource-previews/05ec50254721-icon.webp",
+    "image": "/resource-previews/05ec50254721-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://exa.ai/library/podcast/j4nx3zpj2qz/episode/3p4pcs5y6r9",
+    "iconKind": "monogram"
+  },
+  "https://www.oneusefulthing.org/p/machines-i-built-in-my-sleep": {
+    "source": "https://www.oneusefulthing.org/p/machines-i-built-in-my-sleep",
+    "fetchedAt": "2026-12-24T14:25:12.318Z",
+    "description": "Mollick sees video analysis as both a useful tool for safety and a surveillance risk. He emphasizes how much judgment agents now exercise and argues that measures of job exposure alone reveal little about the quality of work they deliver.",
+    "icon": "/resource-previews/b39a1e6e406b-icon.webp",
+    "image": "/resource-previews/b39a1e6e406b-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.oneusefulthing.org/p/machines-i-built-in-my-sleep",
+    "iconKind": "monogram"
+  },
+  "https://latent.space/p/aisys/": {
+    "source": "https://latent.space/p/aisys/",
+    "fetchedAt": "2026-12-24T14:25:12.318Z",
+    "description": "Wang sees real productivity gains in AI labs and small technical teams alongside modest effects on the broader economy. He urges engineers to identify concrete constraints on adoption and productivity instead of relying on anecdotes.",
+    "icon": "/resource-previews/cde856e6851f-icon.webp",
+    "image": "/resource-previews/cde856e6851f-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://latent.space/p/aisys/",
+    "iconKind": "monogram"
+  },
+  "https://thezvi.substack.com/p/lack-of-observed-active-damage-from": {
+    "source": "https://thezvi.substack.com/p/lack-of-observed-active-damage-from",
+    "fetchedAt": "2026-12-24T14:25:12.328Z",
+    "description": "Distinguishes superhuman performance in particular tasks from the general capabilities relevant to loss of control. Argues that serious misalignment risk is compatible with little visible harm at this stage.",
+    "icon": "/resource-previews/a2c09bdd234d-icon.webp",
+    "image": "/resource-previews/a2c09bdd234d-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://thezvi.substack.com/p/lack-of-observed-active-damage-from",
+    "iconKind": "monogram"
+  },
+  "https://blog.aifutures.org/p/q35-timelines-update-looks-like-the": {
+    "source": "https://blog.aifutures.org/p/q35-timelines-update-looks-like-the",
+    "fetchedAt": "2026-12-24T14:25:12.339Z",
+    "description": "Finds a 2027 intelligence explosion plausible. His research-taste extrapolation gives a July 2027 median but he stresses weak evidence for its inputs. More gradual acceleration than expected also moves him toward a somewhat slower takeoff.",
+    "icon": "/resource-previews/8bfc573c5ddc-icon.webp",
+    "image": "/resource-previews/8bfc573c5ddc-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://blog.aifutures.org/p/q35-timelines-update-looks-like-the",
+    "iconKind": "monogram"
+  },
+  "https://asteriskmag.substack.com/p/the-most-important-number-in-ai": {
+    "source": "https://asteriskmag.substack.com/p/the-most-important-number-in-ai",
+    "fetchedAt": "2026-12-24T14:25:12.367Z",
+    "description": "In his own interview answers, Brand argues that uneven elicitation practices complicate comparisons across AI benchmarks. Some tests reward cheating more than others, an unresolved measurement problem.",
+    "icon": "/resource-previews/00ec658a92f4-icon.webp",
+    "image": "/resource-previews/00ec658a92f4-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://asteriskmag.substack.com/p/the-most-important-number-in-ai",
+    "iconKind": "monogram"
+  },
+  "https://northsky.app/profile/jdp.extropian.net/post/3n3x7aiscqk2h": {
+    "source": "https://northsky.app/profile/jdp.extropian.net/post/3n3x7aiscqk2h",
+    "fetchedAt": "2026-12-24T14:25:12.368Z",
+    "description": "Suspects AI has raised average software quality while making bad software harder to recognize at a glance. Expects a role for shared assessments to distinguish polished appearances from genuine quality.",
+    "icon": "/resource-previews/48644490cadc-icon.webp",
+    "image": "/resource-previews/48644490cadc-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://northsky.app/profile/jdp.extropian.net/post/3n3x7aiscqk2h",
+    "iconKind": "monogram"
+  },
+  "https://vgel.me/notebook/the-arm-distress-and-pretraining-vs-rl/": {
+    "source": "https://vgel.me/notebook/the-arm-distress-and-pretraining-vs-rl/",
+    "fetchedAt": "2026-12-24T14:25:12.372Z",
+    "description": "Rejects accounts of current model behavior that privilege either imitation or reinforcement learning alone. Sees both stages as important to the emergence of current capabilities.",
+    "icon": "/resource-previews/9ca1e786836e-icon.webp",
+    "image": "/resource-previews/9ca1e786836e-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://vgel.me/notebook/the-arm-distress-and-pretraining-vs-rl/",
+    "iconKind": "monogram"
+  },
+  "https://ghuntley.com/agency/": {
+    "source": "https://ghuntley.com/agency/",
+    "fetchedAt": "2026-12-24T14:25:12.384Z",
+    "description": "Believes models were already capable of displacing developers a year earlier. Also explicitly distrusts the tools and argues that skill and accumulated experience still shape what an operator can achieve.",
+    "icon": "/resource-previews/b77ac650ebbf-icon.webp",
+    "image": "/resource-previews/b77ac650ebbf-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://ghuntley.com/agency/",
+    "iconKind": "monogram"
+  },
+  "https://aaronfrancis.com/podcast/pdoom-is-up-ac944428": {
+    "source": "https://aaronfrancis.com/podcast/pdoom-is-up-ac944428",
+    "fetchedAt": "2026-12-24T14:25:12.407Z",
+    "description": "At about nine and seventeen minutes, Francis reports a small increase in his own sense of doom without giving a number. His immediate worry about a possible fast takeoff in 2027 is what work and software would remain after self-improvement. He doubts AI will kill us.",
+    "icon": "/resource-previews/f9d06a9bd2cf-icon.webp",
+    "image": "/resource-previews/f9d06a9bd2cf-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://aaronfrancis.com/podcast/pdoom-is-up-ac944428",
+    "iconKind": "monogram"
+  },
+  "https://openprose.ai/blog/system-that-secures-itself/": {
+    "source": "https://openprose.ai/blog/system-that-secures-itself/",
+    "fetchedAt": "2026-12-24T14:25:12.413Z",
+    "description": "Finds a one-off agent audit inadequate when new vulnerabilities appear faster than people can track them and postdate the model's training data.",
+    "icon": "/resource-previews/757147ac2d00-icon.webp",
+    "image": "/resource-previews/757147ac2d00-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://openprose.ai/blog/system-that-secures-itself/",
+    "iconKind": "monogram"
+  },
+  "https://sunilpai.dev/posts/how-i-learned-to-stop-worrying-and-love-ai-writing/": {
+    "source": "https://sunilpai.dev/posts/how-i-learned-to-stop-worrying-and-love-ai-writing/",
+    "fetchedAt": "2026-12-24T14:25:12.414Z",
+    "description": "Suggests readers are tiring of the same few model voices across very different kinds of writing. Sees demand for a recognizable personal voice even as AI tools spread.",
+    "icon": "/resource-previews/51e4f8ec6fbf-icon.webp",
+    "image": "/resource-previews/51e4f8ec6fbf-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://sunilpai.dev/posts/how-i-learned-to-stop-worrying-and-love-ai-writing/",
+    "iconKind": "monogram"
+  },
+  "https://www.trendingtopics.eu/cory-doctorow-interview-ai-bubble/": {
+    "source": "https://www.trendingtopics.eu/cory-doctorow-interview-ai-bubble/",
+    "fetchedAt": "2026-12-24T14:25:12.427Z",
+    "description": "Doctorow sees real uses for statistical inference but rejects the leap from today’s language models to superintelligence. His civilizational risk scenario runs through an investment crash, austerity and authoritarian politics during a climate crisis. The outlet credits AI co-production. Only the named interview response informs this summary.",
+    "icon": "/resource-previews/fc9cdadc807b-icon.webp",
+    "image": "/resource-previews/fc9cdadc807b-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.trendingtopics.eu/cory-doctorow-interview-ai-bubble/",
+    "iconKind": "monogram"
+  },
+  "https://pluralistic.net/2026/12/16/see-you-in-2027/": {
+    "source": "https://pluralistic.net/2026/12/16/see-you-in-2027/",
+    "fetchedAt": "2026-12-24T14:25:12.441Z",
+    "description": "Doctorow contrasts workers adopting automation to improve quality with bosses imposing it to cut labor costs and increase output. He applies that distinction to AI adoption. This is an argument about incentives and who controls the tools.",
+    "icon": "/resource-previews/f62a50479ca5-icon.webp",
+    "image": "/resource-previews/f62a50479ca5-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://pluralistic.net/2026/12/16/see-you-in-2027/",
+    "iconKind": "monogram"
+  },
+  "https://buttondown.com/charliejane/archive/ai-stories-in-the-age-of-ai-hype-a-conversation/": {
+    "source": "https://buttondown.com/charliejane/archive/ai-stories-in-the-age-of-ai-hype-a-conversation/",
+    "fetchedAt": "2026-12-24T14:25:12.461Z",
+    "description": "Chiang tells Anders that he finds it much easier to see AI strengthening capital against labor than the reverse. He finds a political framing of AI useful. The broader statement about centralizing authority quoted in the introduction belongs to Ali Alkhatib.",
+    "icon": "/resource-previews/50402e1fc6f9-icon.webp",
+    "image": "/resource-previews/50402e1fc6f9-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://buttondown.com/charliejane/archive/ai-stories-in-the-age-of-ai-hype-a-conversation/",
+    "iconKind": "monogram"
+  },
+  "https://exa.ai/library/podcast/ng9qwnyq016/episode/6z2l1tdrd0c": {
+    "source": "https://exa.ai/library/podcast/ng9qwnyq016/episode/6z2l1tdrd0c",
+    "fetchedAt": "2026-12-24T14:25:12.463Z",
+    "description": "At 02:52–03:26 in the indexed transcript, Chang describes the US as an exception to stagnation among wealthy economies because of an AI boom he considers unsustainable. He gives no deadline for a reversal in this exchange.",
+    "icon": "/resource-previews/dffd4b6a9aa5-icon.webp",
+    "image": "/resource-previews/dffd4b6a9aa5-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://exa.ai/library/podcast/ng9qwnyq016/episode/6z2l1tdrd0c",
+    "iconKind": "monogram"
+  },
+  "https://paulkrugman.substack.com/p/the-world-is-moatless": {
+    "source": "https://paulkrugman.substack.com/p/the-world-is-moatless",
+    "fetchedAt": "2026-12-24T14:25:12.474Z",
+    "description": "Krugman doubts AI companies can sustain the barriers to competition that made earlier tech platforms so profitable. He explicitly leaves the growth effects open and says he has no idea whether AI will cause human extinction. His economic skepticism should not be extended to those separate questions.",
+    "icon": "/resource-previews/f8d2b68682a3-icon.webp",
+    "image": "/resource-previews/f8d2b68682a3-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://paulkrugman.substack.com/p/the-world-is-moatless",
+    "iconKind": "monogram"
+  },
+  "https://paulkrugman.substack.com/p/will-the-ai-investment-splurge-last": {
+    "source": "https://paulkrugman.substack.com/p/will-the-ai-investment-splurge-last",
+    "fetchedAt": "2026-12-24T14:25:12.479Z",
+    "description": "Krugman predicts that financing constraints will force companies to postpone or cancel many announced AI projects. This challenges projections based on announced spending without implying a comparable slowdown in model capability.",
+    "icon": "/resource-previews/ba26102e6cf7-icon.webp",
+    "image": "/resource-previews/ba26102e6cf7-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://paulkrugman.substack.com/p/will-the-ai-investment-splurge-last",
+    "iconKind": "monogram"
+  },
+  "https://naomiklein.substack.com/p/the-bots-are-just-the-closers": {
+    "source": "https://naomiklein.substack.com/p/the-bots-are-just-the-closers",
+    "fetchedAt": "2026-12-24T14:25:12.499Z",
+    "description": "Klein argues that a desire to escape punishing working and living conditions helps explain demand for AI agents. She sees automation extending pressures that predate the technology. The classroom anecdote illustrates her argument and is not a survey of worker attitudes.",
+    "icon": "/resource-previews/da76327a75b3-icon.webp",
+    "image": "/resource-previews/da76327a75b3-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://naomiklein.substack.com/p/the-bots-are-just-the-closers",
+    "iconKind": "monogram"
+  },
+  "https://www.warren.senate.gov/newsroom/press-releases/warren-outlines-path-forward-on-ai-in-speech-at-council-on-foreign-relations/": {
+    "source": "https://www.warren.senate.gov/newsroom/press-releases/warren-outlines-path-forward-on-ai-in-speech-at-council-on-foreign-relations/",
+    "fetchedAt": "2026-12-24T14:25:12.509Z",
+    "description": "In prepared remarks Warren rejects self-regulation by AI companies, arguing that existing harms include fraud, discriminatory errors, wage manipulation, cyberattacks and pressure on utility bills. She also cites catastrophic warnings from researchers. Their forecasts remain attributed to those researchers.",
+    "icon": "/resource-previews/42268a77a247-icon.webp",
+    "image": "/resource-previews/42268a77a247-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.warren.senate.gov/newsroom/press-releases/warren-outlines-path-forward-on-ai-in-speech-at-council-on-foreign-relations/",
+    "iconKind": "monogram"
+  },
+  "https://mastersofscale.com/openais-tibo-sottiaux-doesnt-want-humans-to-be-an-afterthought/": {
+    "source": "https://mastersofscale.com/openais-tibo-sottiaux-doesnt-want-humans-to-be-an-afterthought/",
+    "fetchedAt": "2026-12-24T14:25:12.514Z",
+    "description": "Sottiaux points to autonomous back-office work and generalization to intricate robotics puzzles as moments when AGI felt tangible to him. He expects people looking back in a few years may identify this period as the transition, while acknowledging disagreement about the definition.",
+    "icon": "/resource-previews/805d2dafa98d-icon.webp",
+    "image": "/resource-previews/805d2dafa98d-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://mastersofscale.com/openais-tibo-sottiaux-doesnt-want-humans-to-be-an-afterthought/",
+    "iconKind": "monogram"
+  },
+  "https://www.axios.com/2026/10/08/bryan-johnson-longevity-ai-axios-show": {
+    "source": "https://www.axios.com/2026/10/08/bryan-johnson-longevity-ai-axios-show",
+    "fetchedAt": "2026-12-24T14:25:12.517Z",
+    "description": "In a direct interview excerpt Johnson emphasizes that current AI can be brilliant and still make elementary mistakes frequently. The excerpt qualifies his optimism about future automation without establishing a date for safe clinical autonomy.",
+    "icon": "/resource-previews/0abc8a06b9b1-icon.webp",
+    "image": "/resource-previews/0abc8a06b9b1-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.axios.com/2026/10/08/bryan-johnson-longevity-ai-axios-show",
+    "iconKind": "monogram"
+  },
+  "https://ceointerviews.ai/interview/3499283/": {
+    "source": "https://ceointerviews.ai/interview/3499283/",
+    "fetchedAt": "2026-12-24T14:25:12.532Z",
+    "description": "In a transcript excerpt of his GDPx presentation Patel says small score gaps on saturated software benchmarks hide large differences in practice. He argues for harder evaluations across domains and expects AI to matter increasingly in chip design. The benchmark is his team’s own project.",
+    "icon": "/resource-previews/c4e2e6e7cf88-icon.webp",
+    "image": "/resource-previews/c4e2e6e7cf88-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://ceointerviews.ai/interview/3499283/",
+    "iconKind": "monogram"
+  },
+  "https://www.precigenetics.com/trajectomics": {
+    "source": "https://www.precigenetics.com/trajectomics",
+    "fetchedAt": "2026-12-24T14:25:12.549Z",
+    "description": "Mishra describes predictive models as tools for choosing more informative experiments. She distinguishes reliable prediction of a specific measurement from the much broader ambition of modeling a complete cell, and emphasizes testing each capability under relevant conditions.",
+    "icon": "/resource-previews/7f32437c0c4c-icon.webp",
+    "image": "/resource-previews/7f32437c0c4c-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.precigenetics.com/trajectomics",
+    "iconKind": "monogram"
+  },
+  "https://www.linkedin.com/posts/piercelilholt_when-ai-created-news-sources-outperform-traditional-activity-7520090013238300672-8FlN": {
+    "source": "https://www.linkedin.com/posts/piercelilholt_when-ai-created-news-sources-outperform-traditional-activity-7520090013238300672-8FlN",
+    "fetchedAt": "2026-12-24T14:25:12.551Z",
+    "description": "Lilholt asks whether AI-generated news outperforming traditional journalism would give AI control over public perceptions of reality. His question identifies an issue about information and power. It supplies neither a forecast nor a probability.",
+    "icon": "/resource-previews/6c387e54e477-icon.webp",
+    "image": "/resource-previews/6c387e54e477-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.linkedin.com/posts/piercelilholt_when-ai-created-news-sources-outperform-traditional-activity-7520090013238300672-8FlN",
+    "iconKind": "monogram"
+  },
+  "https://aiworkforcecommission.org/how-recent-ai-model-advances-are-reshaping-tech-jobs": {
+    "source": "https://aiworkforcecommission.org/how-recent-ai-model-advances-are-reshaping-tech-jobs",
+    "fetchedAt": "2026-12-24T14:25:12.555Z",
+    "description": "Tunguz argues that AI is shifting software work toward directing and checking outputs. He sees particular risk for junior roles because routine tasks also trained future senior engineers. Without new ways to learn those skills he expects a thinner pipeline of experienced workers.",
+    "icon": "/resource-previews/f457ab8f5b84-icon.webp",
+    "image": "/resource-previews/f457ab8f5b84-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://aiworkforcecommission.org/how-recent-ai-model-advances-are-reshaping-tech-jobs",
+    "iconKind": "monogram"
+  },
+  "https://ceointerviews.ai/interview/3528187/": {
+    "source": "https://ceointerviews.ai/interview/3528187/",
+    "fetchedAt": "2026-12-24T14:25:12.586Z",
+    "description": "In named transcript turns at 01:02–01:55, Mostaque reiterates roughly 20% for P(doom), consistent with his September statement. He says patterns he sees across models and progress in science give him hope that more capable models can align with humanity, even as his confidence in human conduct has fallen. No new horizon is specified in that exchange.",
+    "icon": "/resource-previews/0c67d4c5b2b5-icon.webp",
+    "image": "/resource-previews/0c67d4c5b2b5-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://ceointerviews.ai/interview/3528187/",
+    "iconKind": "monogram"
+  },
+  "https://www.sybilsolutions.ai/blog/pace-or-peace": {
+    "source": "https://www.sybilsolutions.ai/blog/pace-or-peace",
+    "fetchedAt": "2026-12-24T14:25:12.588Z",
+    "description": "In a response to frontier pacing proposals, 0xSero describes AI as accelerating both progress and existing harms. The essay raises concerns about surveillance, unequal access to compute, jobs and concentrated control, alongside personal gains in education and scientific work and wider access to inexpensive expertise.",
+    "icon": "/resource-previews/c7e2fc62b2bb-icon.webp",
+    "image": "/resource-previews/c7e2fc62b2bb-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.sybilsolutions.ai/blog/pace-or-peace",
+    "iconKind": "monogram"
+  },
+  "https://exa.ai/library/podcast/7ty67q5svgc/episode/qb6rsywh6hs": {
+    "source": "https://exa.ai/library/podcast/7ty67q5svgc/episode/qb6rsywh6hs",
+    "fetchedAt": "2026-12-24T14:25:12.595Z",
+    "description": "In the indexed interview transcript at 33:17–38:15, Yaccarino argues that AI-enabled telehealth, wearables and weight-loss therapies can shift more care into the home and give patients a more active role. This is her perspective as a company executive, without independent evidence of clinical outcomes.",
+    "icon": "/resource-previews/cdbf2ec94f1c-icon.webp",
+    "image": "/resource-previews/cdbf2ec94f1c-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://exa.ai/library/podcast/7ty67q5svgc/episode/qb6rsywh6hs",
+    "iconKind": "monogram"
+  },
+  "https://www.youtube.com/watch?v=3OshsLm3_OQ": {
+    "source": "https://www.youtube.com/watch?v=3OshsLm3_OQ",
+    "fetchedAt": "2026-12-24T14:25:12.602Z",
+    "description": "In a YoutuBlog rendering of the opening discussion, Browne revisits his earlier expectation that model intelligence would plateau. He describes changing his mind again about who benefits, pointing to increasingly capable coding tools enabling ambitious projects by enthusiasts outside professional development. The mirror is used for paraphrase only.",
+    "icon": "/resource-previews/fe3d6ba5c106-icon.webp",
+    "image": "/resource-previews/fe3d6ba5c106-image.webp",
+    "imageKind": "title-card",
+    "imageSource": "https://www.youtube.com/watch?v=3OshsLm3_OQ",
+    "iconKind": "monogram"
+  },
+  "https://techcrunch.com/2025/01/26/why-reid-hoffman-feels-optimistic-about-our-ai-future/": {
+    "source": "https://techcrunch.com/2025/01/26/why-reid-hoffman-feels-optimistic-about-our-ai-future/",
+    "fetchedAt": "2026-12-24T14:25:12.634Z",
+    "icon": "/resource-previews/7f5930057bf0-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://www.pewresearch.org/wp-content/uploads/sites/20/2026/09/SR_09.16_26_ai-partisan-views_topline.pdf": {
+    "source": "https://www.pewresearch.org/wp-content/uploads/sites/20/2026/09/SR_09.16_26_ai-partisan-views_topline.pdf",
+    "fetchedAt": "2026-12-24T14:25:12.635Z",
+    "icon": "/resource-previews/0c39a984ea4d-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://www.anthropic.com/features/81k-interviews": {
+    "source": "https://www.anthropic.com/features/81k-interviews",
+    "fetchedAt": "2026-12-24T14:25:12.636Z",
+    "icon": "/resource-previews/aa5b57f417d1-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://www.lesswrong.com/w/ai-takeoff": {
+    "source": "https://www.lesswrong.com/w/ai-takeoff",
+    "fetchedAt": "2026-12-24T14:25:12.638Z",
+    "icon": "/resource-previews/135702296b38-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://intelligence.org/ai-foom-debate/": {
+    "source": "https://intelligence.org/ai-foom-debate/",
+    "fetchedAt": "2026-12-24T14:25:12.640Z",
+    "icon": "/resource-previews/bfb6662776fe-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://www.overcomingbias.com/p/ai-go-foomhtml": {
+    "source": "https://www.overcomingbias.com/p/ai-go-foomhtml",
+    "fetchedAt": "2026-12-24T14:25:12.641Z",
+    "icon": "/resource-previews/9c2d965fae7b-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://www.lesswrong.com/posts/GT8uvxBjidrmM3MCv/superintelligence-6-intelligence-explosion-kinetics": {
+    "source": "https://www.lesswrong.com/posts/GT8uvxBjidrmM3MCv/superintelligence-6-intelligence-explosion-kinetics",
+    "fetchedAt": "2026-12-24T14:25:12.645Z",
+    "icon": "/resource-previews/b607cab765ba-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://openai.com/charter/": {
+    "source": "https://openai.com/charter/",
+    "fetchedAt": "2026-12-24T14:25:12.648Z",
+    "icon": "/resource-previews/db6ea3ed5f69-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://arxiv.org/abs/2311.02462": {
+    "source": "https://arxiv.org/abs/2311.02462",
+    "fetchedAt": "2026-12-24T14:25:12.649Z",
+    "icon": "/resource-previews/bd84fe2ca228-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://nickbostrom.com/papers/how-long-before-superintelligence/": {
+    "source": "https://nickbostrom.com/papers/how-long-before-superintelligence/",
+    "fetchedAt": "2026-12-24T14:25:12.649Z",
+    "icon": "/resource-previews/45e4ea728d5c-icon.webp",
+    "iconKind": "monogram"
+  },
+  "https://nickbostrom.com/papers/existential-risks/": {
+    "source": "https://nickbostrom.com/papers/existential-risks/",
+    "fetchedAt": "2026-12-24T14:25:12.651Z",
+    "icon": "/resource-previews/cde49ee30602-icon.webp",
+    "iconKind": "monogram"
   }
 }

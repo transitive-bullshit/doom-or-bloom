@@ -1,3 +1,5 @@
+import reviews from './reviews.json'
+import { refreshCatalog } from './refresh'
 import { z } from 'zod'
 import { personaIdentity } from './persona-identity'
 import { publicProbabilityStatementSchema } from '@/lib/assessment/schema'
@@ -20,6 +22,7 @@ import { marwellPublicPersona } from './marwell-public-persona'
 import { spartzPublicPersona } from './spartz-public-persona'
 import { muramallaPublicPersona } from './muramalla-public-persona'
 import { talebPublicPersona } from './taleb-public-persona'
+import { coxonPublicPersona } from './coxon-public-persona'
 import { researchCriticPersonas } from './research-critic-personas'
 import { riskAdvocatePersonas } from './risk-advocate-personas'
 import { safetyPolicyPersonas } from './safety-policy-personas'
@@ -49,6 +52,7 @@ export const personaSchema = z.strictObject({
   proxy: z.string(),
   description: z.string(),
   concern: z.string(),
+  lastRefreshedAt: z.iso.datetime().nullable().optional(),
   statedPdoom: publicProbabilityStatementSchema.optional(),
   sources: z.array(
     z.strictObject({
@@ -100,6 +104,7 @@ const narrativePersonas: Persona[] = [
   spartzPublicPersona,
   muramallaPublicPersona,
   talebPublicPersona,
+  coxonPublicPersona,
   {
     id: 'worried-novice',
     voice: [
@@ -355,9 +360,10 @@ const narrativePersonas: Persona[] = [
   }
 ]
 
-export const personas: Persona[] = z.array(personaSchema).parse(
+const authored = z.array(personaSchema).parse(
   narrativePersonas.map((persona) => ({
     ...persona,
+    ...(persona.sources.length ? { lastRefreshedAt: null } : null),
     ...(persona.slug
       ? {
           slug: persona.slug,
@@ -367,4 +373,9 @@ export const personas: Persona[] = z.array(personaSchema).parse(
       : personaIdentity(persona.id)),
     statedPdoom: publicPdoomStatements[persona.id]
   }))
+)
+
+export const { profiles: personas, seen: reviewedSources } = refreshCatalog(
+  authored,
+  reviews
 )
