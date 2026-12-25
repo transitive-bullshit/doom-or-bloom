@@ -10,7 +10,7 @@ const embedSchema = z.object({
   html: z.string()
 })
 
-export type TextPost = {
+type PostContent = {
   name: string
   username: string
   avatar?: string
@@ -18,8 +18,12 @@ export type TextPost = {
   date?: string
 }
 
+export type TextPost = PostContent & {
+  quoted?: PostContent & { id: string }
+}
+
 // Use only the requested post's text. Never forward X's HTML or widget script.
-export function readEmbed(id: string, input: unknown): TextPost {
+export function readEmbed(id: string, input: unknown) {
   const embed = embedSchema.parse(input)
 
   const username = /^\/([a-zA-Z0-9_]{1,15})\/status\//.exec(
@@ -51,16 +55,66 @@ export function readEmbed(id: string, input: unknown): TextPost {
     (person) => person.xUsername?.toLowerCase() === username.toLowerCase()
   )?.avatar
 
-  return { name: embed.author_name, username, avatar, text, date }
+  const last = body.find('a').last()
+  const href = last.attr('href')
+
+  const trailingLink =
+    href && last.text() === href && text.endsWith(href) ? href : undefined
+
+  return {
+    post: { name: embed.author_name, username, avatar, text, date },
+    trailingLink
+  }
 }
 
-export async function fetchEmbed(id: string) {
+async function loadPost(id: string, signal: AbortSignal) {
   const url = new URL('https://publish.twitter.com/oembed')
   url.searchParams.set('url', 'https://twitter.com/i/status/' + id)
   url.searchParams.set('omit_script', 'true')
   url.searchParams.set('hide_thread', 'true')
-  const response = await fetch(url, { signal: AbortSignal.timeout(4000) })
+  const response = await fetch(url, { signal })
   if (response.status === 404) return null
   if (!response.ok) throw new Error('X oEmbed request failed')
   return readEmbed(id, await response.json())
+}
+
+// X represents quote posts as trailing t.co links in oEmbed. Inspect just the
+// redirect; never request a user-controlled destination or recurse into quotes.
+async function resolveQuote(parentId: string, href: string) {
+  const signal = AbortSignal.timeout(3000)
+  let destination = href
+
+  if (/^https:\/\/t\.co\/[a-zA-Z0-9]{1,32}$/.test(href)) {
+    const response = await fetch(href, { redirect: 'manual', signal })
+    await response.body?.cancel()
+    if (response.status < 300 || response.status >= 400) return
+    destination = response.headers.get('location') ?? ''
+  }
+
+  const id = tweetIdFromUrl(destination)
+
+  if (
+    !id ||
+    id === parentId ||
+    !new URL(destination).pathname.endsWith('/' + id)
+  )
+    return
+
+  const quote = await loadPost(id, signal)
+  if (quote) return { id, ...quote.post }
+}
+
+export async function fetchEmbed(id: string): Promise<TextPost | null> {
+  const result = await loadPost(id, AbortSignal.timeout(4000))
+  if (!result) return null
+  const { post, trailingLink } = result
+  if (!trailingLink) return post
+  const quoted = await resolveQuote(id, trailingLink).catch(() => undefined)
+  if (!quoted) return post
+
+  return {
+    ...post,
+    text: post.text.slice(0, -trailingLink.length).trimEnd(),
+    quoted
+  }
 }

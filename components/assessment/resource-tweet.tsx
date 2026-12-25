@@ -38,11 +38,15 @@ export default function ResourceTweet({
     data: response,
     isLoading,
     error
-  } = useSWR<TweetResponse, Error>(`/api/tweet?id=${id}`, fetchResource, {
-    revalidateOnFocus: false,
-    revalidateIfStale: false,
-    shouldRetryOnError: false
-  })
+  } = useSWR<TweetResponse, Error>(
+    `/api/tweet?id=${id}&quotes=1`,
+    fetchResource,
+    {
+      revalidateOnFocus: false,
+      revalidateIfStale: false,
+      shouldRetryOnError: false
+    }
+  )
 
   const data = response?.data
 
@@ -53,43 +57,14 @@ export default function ResourceTweet({
     return (
       <div className='resource-tweet'>
         <TweetContainer>
-          <a
-            href={resource.url}
-            target='_blank'
-            rel='noreferrer'
-            onClick={onOpen}
-            className='flex flex-col gap-3'
-          >
-            <span className='flex items-center gap-3'>
-              {post.avatar && (
-                <Image
-                  src={post.avatar}
-                  width={44}
-                  height={44}
-                  alt=''
-                  className='rounded-full'
-                />
-              )}
-              <span className='flex flex-col leading-tight'>
-                <strong>{post.name}</strong>
-                <span className='text-sm text-muted-foreground'>
-                  @{post.username}
-                </span>
-              </span>
-              <span className='ml-auto text-sm text-muted-foreground'>X ↗</span>
-            </span>
-            <span className='whitespace-pre-wrap wrap-anywhere text-lg leading-snug'>
-              {post.text}
-            </span>
-            {post.date && (
-              <time
-                dateTime={post.date}
-                className='text-sm text-muted-foreground'
-              >
-                {post.date}
-              </time>
-            )}
-          </a>
+          <PostLink post={post} href={resource.url} onOpen={onOpen} />
+          {post.quoted && (
+            <PostLink
+              post={post.quoted}
+              href={`https://x.com/${post.quoted.username}/status/${post.quoted.id}`}
+              quoted
+            />
+          )}
         </TweetContainer>
       </div>
     )
@@ -107,5 +82,70 @@ export default function ResourceTweet({
     >
       {isLoading || !data ? <TweetSkeleton /> : <EmbeddedTweet tweet={data} />}
     </div>
+  )
+}
+
+function PostLink({
+  post,
+  href,
+  onOpen,
+  quoted = false
+}: {
+  post: TextPost
+  href: string
+  onOpen?: () => void
+  quoted?: boolean
+}) {
+  const size = quoted ? 28 : 44
+
+  return (
+    <a
+      href={href}
+      target='_blank'
+      rel='noreferrer'
+      onClick={onOpen}
+      className={
+        quoted
+          ? 'mt-3! flex flex-col gap-2 rounded-xl border bg-background/60 p-3! hover:bg-accent'
+          : 'flex flex-col gap-3'
+      }
+    >
+      <span className='flex items-center gap-3'>
+        {post.avatar && (
+          <Image
+            src={post.avatar}
+            width={size}
+            height={size}
+            alt=''
+            className='shrink-0 rounded-full'
+          />
+        )}
+        <span className='flex min-w-0 flex-col leading-tight wrap-anywhere'>
+          <strong>{post.name}</strong>
+          <span className='text-sm text-muted-foreground'>
+            @{post.username}
+          </span>
+        </span>
+        <span className='ml-auto! shrink-0 text-sm text-muted-foreground'>
+          X ↗
+        </span>
+      </span>
+      {post.text && (
+        <span
+          className={
+            quoted
+              ? 'text-base leading-snug whitespace-pre-wrap wrap-anywhere'
+              : 'text-lg leading-snug whitespace-pre-wrap wrap-anywhere'
+          }
+        >
+          {post.text}
+        </span>
+      )}
+      {post.date && (
+        <time dateTime={post.date} className='text-sm text-muted-foreground'>
+          {post.date}
+        </time>
+      )}
+    </a>
   )
 }

@@ -14,7 +14,9 @@ const state = vi.hoisted(() => ({
 vi.mock('swr', () => ({ default: () => state }))
 
 vi.mock('react-tweet', () => ({
-  TweetContainer: 'article'
+  TweetContainer: 'article',
+  EmbeddedTweet: ({ tweet }: { tweet: { quoted_tweet: { text: string } } }) =>
+    tweet.quoted_tweet.text
 }))
 
 test('the verified thread survives embed errors but respects unavailable posts', () => {
@@ -63,4 +65,57 @@ test('a recovered post displays its own text instead of the bookmark summary', (
   expect(html).toContain('@elonmusk')
   expect(html).toContain(resource.url)
   expect(html).not.toContain(resource.title)
+})
+
+test('the quoted source has its own link beside the parent link', () => {
+  const id = '2098789109980332057'
+
+  const resource = {
+    title: 'Source',
+    url: 'https://x.com/elonmusk/status/' + id
+  }
+
+  state.data = {
+    data: null,
+    post: {
+      name: 'Elon Musk',
+      username: 'elonmusk',
+      text: 'Dario is right',
+      quoted: {
+        id: '2098773920774074715',
+        name: 'Dario Amodei',
+        username: 'DarioAmodei',
+        text: 'We Must Pace the Frontier'
+      }
+    }
+  }
+
+  const html = renderToStaticMarkup(
+    createElement(ResourceTweet, { id, resource })
+  )
+
+  state.data = null
+  expect(html).toContain(resource.url)
+
+  expect(html).toMatch(
+    /Dario is right.*<\/a><a href="https:\/\/x.com\/DarioAmodei\/status\/2098773920774074715".*We Must Pace the Frontier/
+  )
+})
+
+test('full syndication payloads go straight to react-tweet with their quote intact', () => {
+  const id = '2098789109980332057'
+
+  const resource = {
+    title: 'Source',
+    url: 'https://x.com/elonmusk/status/' + id
+  }
+
+  state.data = { data: { quoted_tweet: { text: 'Native quoted post' } } }
+
+  const html = renderToStaticMarkup(
+    createElement(ResourceTweet, { id, resource })
+  )
+
+  state.data = null
+  expect(html).toContain('Native quoted post')
 })
