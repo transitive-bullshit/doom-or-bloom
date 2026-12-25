@@ -16,14 +16,60 @@ export const coxonPublicPersona: Persona = {
   responseStyle: 'conversational',
   sources: [
     {
-      title:
-        'Resignation from Anthropic and criticism of the race to superintelligence',
+      title: 'Resignation from Anthropic',
       url: 'https://x.com/hilbertspaess/status/2097476196791709843',
-      transcriptUrl: 'https://twitter-thread.com/t/2097476196791709843',
       publishedAt: '2026-09-09',
       speaker: 'Jacob Coxon',
       summary:
-        'Coxon says he resigned after three years doing pretraining research at OpenAI and Anthropic. He criticizes both labs for racing toward self-improving superintelligence. He describes some builders’ fears of extinction by decade’s end, a race driven by distrust and rapidly advancing capabilities. He sees room for US pacing agreements but doubts the global race is on track to stop. He raises a temporary ban on capability improvements as a possible cost of coordination. Root verified in the September project review. The thread mirror supplies the six subsequent posts.'
+        'Coxon says he spent three years doing pretraining research at OpenAI and Anthropic. He criticizes both labs for racing toward self-improving superintelligence.'
+    },
+    {
+      title: 'How quickly AI capabilities could advance',
+      url: 'https://x.com/hilbertspaess/status/2097476201283834281',
+      publishedAt: '2026-09-09',
+      speaker: 'Jacob Coxon',
+      summary:
+        'Coxon expects AI systems to gain the ability to make rapid scientific advances and acquire power and resources.'
+    },
+    {
+      title: 'What AI researchers say in private',
+      url: 'https://x.com/hilbertspaess/status/2097476203863224394',
+      publishedAt: '2026-09-09',
+      speaker: 'Jacob Coxon',
+      summary:
+        'Coxon describes fears he has heard from people building AI about possible extinction by the end of the decade. He gives no personal probability.'
+    },
+    {
+      title: 'Why labs keep racing despite the risks',
+      url: 'https://x.com/hilbertspaess/status/2097476208908972230',
+      publishedAt: '2026-09-09',
+      speaker: 'Jacob Coxon',
+      summary:
+        'Coxon argues that many at OpenAI underestimate the stakes and that Anthropic feels compelled to win because it distrusts other labs.'
+    },
+    {
+      title: 'Who should decide whether to race ahead',
+      url: 'https://x.com/hilbertspaess/status/2097476213942198651',
+      publishedAt: '2026-09-09',
+      speaker: 'Jacob Coxon',
+      summary:
+        'Coxon questions whether a private company should decide to accelerate development and try to solve alignment under time pressure.'
+    },
+    {
+      title: 'Pacing agreements and a possible temporary ban',
+      url: 'https://x.com/hilbertspaess/status/2097476216139968662',
+      publishedAt: '2026-09-09',
+      speaker: 'Jacob Coxon',
+      summary:
+        'Coxon sees room for agreements between US labs but doubts the global race is on track to stop. He raises a temporary ban on capability improvements as a possible cost of coordination.'
+    },
+    {
+      title: 'A question for fellow lab researchers',
+      url: 'https://x.com/hilbertspaess/status/2097476219138867492',
+      publishedAt: '2026-09-09',
+      speaker: 'Jacob Coxon',
+      summary:
+        'Coxon asks researchers to consider what it would mean to train a superintelligent system they do not understand and urges them to call for different conditions.'
     },
     {
       title:

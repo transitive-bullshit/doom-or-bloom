@@ -14,3 +14,7 @@ Exa provided the indexed texts. The podcast recordings were not independently ch
 ## Checks and limits
 
 Birdclaw, its archive, bird and xurl were unavailable. FxTwitter returned HTTP 403. The profile uses local initials and leaves the X account ID and follower count unset. Interview previews use local title cards and site monograms. Content validation, catalog, identity, public statements and social-card tests passed. His December 24 live interview yielded four accepted answers. The new snapshot remains local.
+
+## December 25 profile correction
+
+Bird confirmed Jacob Coxon’s X handle @hilbertspaess, account ID 2013902543974465536, bio “ai research”, pinned resignation post and 330,801 followers. His full-size X portrait replaces the initials. Birdclaw contained all seven posts by this account in the September 9 thread. The current brief cites each directly and retains the three interviews. The original simulation used the earlier thread citation and remains unchanged.
