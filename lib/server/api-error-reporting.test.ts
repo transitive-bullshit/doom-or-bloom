@@ -31,6 +31,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   vi.unstubAllEnvs()
 })
 
@@ -78,6 +79,11 @@ test('tweet network failures log the underlying system code', async () => {
     new Error('PRIVATE_URL', {
       cause: Object.assign(new Error('PRIVATE_HOST'), { code: 'ECONNRESET' })
     })
+  )
+
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>().mockRejectedValue(new Error('oEmbed offline'))
   )
 
   const response = await tweet(new Request('http://localhost/api/tweet?id=123'))
